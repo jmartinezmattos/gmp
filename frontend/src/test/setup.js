@@ -14,4 +14,4 @@ HTMLDialogElement.prototype.close = function () {
 };
 Element.prototype.scrollIntoView = vi.fn();
 
-vi.stubEnv("VITE_DEMO_MODE", "false");
+vi.stubEnv("VITE_CATALOG_SOURCE", "api");

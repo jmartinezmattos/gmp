@@ -1,0 +1,3540 @@
+[
+  {
+    "id": "189CACTN",
+    "reference": "189CACTN",
+    "title": "Chalet familiar con patio y amplio terreno",
+    "location": "La Paz, Canelones",
+    "operation": "Venta",
+    "kind": "Casa",
+    "price": 79000,
+    "currency": "USD",
+    "bedrooms": 2,
+    "bathrooms": 1,
+    "area": 90,
+    "landArea": 500,
+    "areaLabel": "Superficie edificada",
+    "description": "LA PAZ. VENTA\nAgradable casa Familiar tipo chalet.\n2 dormitorios, comedor, baño, cocina, patio techado, gran terreno totalmente perimetrado con muros y portones de rejas.\nEspacio para varios vehículos.\nBuen estado, muy habitable y muy confortable.",
+    "image": "/images/properties/189CACTN/01.jpg",
+    "images": [
+      "/images/properties/189CACTN/01.jpg",
+      "/images/properties/189CACTN/02.jpg",
+      "/images/properties/189CACTN/03.jpg"
+    ],
+    "published": true,
+    "sourceUrl": "http://www.gonzalomartinez.com.uy/bc/ref.asp?op=V&id=189&ref=189CACTN",
+    "sourceDetailUrl": "http://www.gonzalomartinez.com.uy/bc/inmueble.asp?idi=&pag=casa&juntas=s&id=189&ref=189CACTN&op=V",
+    "importedAt": "2026-11-26T17:56:02+00:00",
+    "sourceDetails": [
+      {
+        "section": "UBICACION",
+        "label": "DIRECCION",
+        "value": "LA PAZ"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "PRECIO",
+        "value": "US$79.000"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "ACEPTA PRESTAMO HIPOTECARIO",
+        "value": "NO"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "PERMUTA",
+        "value": "NO"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "ALQUILADO",
+        "value": "NO"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "PRECIO VENTA",
+        "value": "SIN FINANCIACION"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "GASTOS COMUNES",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "SUPERFICIE EDIFICADA",
+        "value": "90m²"
+      },
+      {
+        "section": "DETALLES",
+        "label": "SUPERFICIE TERRENO",
+        "value": "500m²"
+      },
+      {
+        "section": "DETALLES",
+        "label": "METROS FRENTE",
+        "value": "20m"
+      },
+      {
+        "section": "DETALLES",
+        "label": "AÑO DE CONSTRUCCION APROX.",
+        "value": "2005"
+      },
+      {
+        "section": "DETALLES",
+        "label": "ESQUINA",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "PROPIEDAD HORIZONTAL",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "CASA AL FONDO",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "BARRIO PRIVADO",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "COUNTRY",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "PLANTAS",
+        "value": "1"
+      },
+      {
+        "section": "DETALLES",
+        "label": "PLANTA ALTA",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "TECHO",
+        "value": "AZOTEA"
+      },
+      {
+        "section": "DETALLES",
+        "label": "ESTADO",
+        "value": "BUEN ESTADO"
+      },
+      {
+        "section": "DORMITORIOS",
+        "label": "DORMITORIOS",
+        "value": "2"
+      },
+      {
+        "section": "DORMITORIOS",
+        "label": "EN SUITE",
+        "value": "0"
+      },
+      {
+        "section": "DORMITORIOS",
+        "label": "DORMITORIOS CON PLACAR",
+        "value": "0"
+      },
+      {
+        "section": "DORMITORIOS",
+        "label": "DORMITORIO DE SERVICIO",
+        "value": "NO"
+      },
+      {
+        "section": "BAÑOS",
+        "label": "BAÑOS",
+        "value": "1"
+      },
+      {
+        "section": "BAÑOS",
+        "label": "JACUZZI",
+        "value": "NO"
+      },
+      {
+        "section": "BAÑOS",
+        "label": "TOILETTES",
+        "value": "0"
+      },
+      {
+        "section": "BAÑOS",
+        "label": "BAÑO DE SERVICIO",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "KITCHENETTE",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "COCINA CON OFFICE",
+        "value": "SI"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "LIVING",
+        "value": "SI"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "LIVING-COMEDOR",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "COMEDOR",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "ESTAR",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "ESCRITORIO",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "HOGAR",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "LAVADERO",
+        "value": "SI"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "DEPOSITO",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "BALCON",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "TERRAZA",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "ACCESO A AZOTEA",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "PATIO",
+        "value": "SI"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "PARRILLERO",
+        "value": "SI"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "BARBACOA",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "PARQUE",
+        "value": "SI"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "JARDIN",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "SISTEMA DE RIEGO",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "FONDO",
+        "value": "SI"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "CERRAMIENTO PERIMETRAL",
+        "value": "SI"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "SOTANO",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "AMUEBLADO",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "TV",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "PLAZAS (camas)",
+        "value": "0"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "COCINA",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "HELADERA",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "MICROONDAS",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "LAVARROPA",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "LAVAVAJILLA",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "CALEFACCION",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "AIRE ACONDICIONADO",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "GAS POR CAÑERIA",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "TELEFONO",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "WIFI",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "TV CABLE",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "MUCAMA",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "ALARMA",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "PORTERO ELECTRICO",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "VIGILANCIA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "PISCINA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "PISCINA CUBIERTA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "PISCINA CLIMATIZADA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "SAUNA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "SALA JUEGOS",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "GIMNASIO",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "CANCHAS DEPORTIVAS",
+        "value": "NO"
+      },
+      {
+        "section": "ESTACIONAMIENTO",
+        "label": "GARAJE",
+        "value": "NO"
+      },
+      {
+        "section": "ESTACIONAMIENTO",
+        "label": "COCHERA",
+        "value": "NO"
+      }
+    ],
+    "sourceImageUrls": [
+      "https://www.sasua.net/fotostemp3/189CACTN_20260206235053_98_x.jpg",
+      "https://www.sasua.net/fotostemp3/189CACTN_20260206235015_60_x.jpg",
+      "https://www.sasua.net/fotostemp3/189CACTN_20260206235111_75_x.jpg"
+    ],
+    "sourceText": "Ref. 189CACTN casa\nUBICACION\n· | DIRECCION | LA PAZ\nDepto. CANELONES\nPRECIO VENTA\n· | PRECIO | US$79.000\n· | ACEPTA PRESTAMO HIPOTECARIO | NO\n· | PERMUTA | NO\n· | ALQUILADO | NO\n· | SIN FINANCIACION\nGASTOS COMUNES | NO\nDETALLES\n· | SUPERFICIE EDIFICADA | 90m²\n· | SUPERFICIE TERRENO | 500m²\n· | METROS FRENTE | 20m\n· | AÑO DE CONSTRUCCION APROX. | 2005\n· | ESQUINA | NO\n· | PROPIEDAD HORIZONTAL | NO\n· | CASA AL FONDO | NO\n· | BARRIO PRIVADO | NO\n· | COUNTRY | NO\n· | PLANTAS | 1\n· | PLANTA ALTA | NO\n· | TECHO | AZOTEA\n· | ESTADO | BUEN ESTADO\nDORMITORIOS\n· | DORMITORIOS | 2\n· | EN SUITE | 0\n· | DORMITORIOS CON PLACAR | 0\n· | DORMITORIO DE SERVICIO | NO\nBAÑOS\n· | BAÑOS | 1\n· | JACUZZI | NO\n· | TOILETTES | 0\n· | BAÑO DE SERVICIO | NO\nINTERIOR\n· | KITCHENETTE | NO\n· | COCINA CON OFFICE | SI\n· | LIVING | SI\n· | LIVING-COMEDOR | NO\n· | COMEDOR | NO\n· | ESTAR | NO\n· | ESCRITORIO | NO\n· | HOGAR | NO\nEXTERIOR\n· | LAVADERO | SI\n· | DEPOSITO | NO\n· | BALCON | NO\n· | TERRAZA | NO\n· | ACCESO A AZOTEA | NO\n· | PATIO | SI\n· | PARRILLERO | SI\n· | BARBACOA | NO\n· | PARQUE | SI\n· | JARDIN | NO\n· | SISTEMA DE RIEGO | NO\n· | FONDO | SI\n· | CERRAMIENTO PERIMETRAL | SI\n· | SOTANO | NO\nEQUIPAMIENTO\n· | AMUEBLADO | NO\n· | TV | NO\n· | PLAZAS (camas) | 0\n· | COCINA | NO\n· | HELADERA | NO\n· | MICROONDAS | NO\n· | LAVARROPA | NO\n· | LAVAVAJILLA | NO\nSERVICIOS Y ACCESORIOS\n· | CALEFACCION | NO\n· | AIRE ACONDICIONADO | NO\n· | GAS POR CAÑERIA | NO\n· | TELEFONO | NO\n· | WIFI | NO\n· | TV CABLE | NO\n· | MUCAMA | NO\n· | ALARMA | NO\n· | PORTERO ELECTRICO | NO\n· | VIGILANCIA | NO\nAREAS RECREATIVAS\n· | PISCINA | NO\n· | PISCINA CUBIERTA | NO\n· | PISCINA CLIMATIZADA | NO\n· | SAUNA | NO\n· | SALA JUEGOS | NO\n· | GIMNASIO | NO\n· | CANCHAS DEPORTIVAS | NO\nESTACIONAMIENTO\n· | GARAJE | NO\n· | COCHERA | NO"
+  },
+  {
+    "id": "189CAQ",
+    "reference": "189CAQ",
+    "title": "Casa en PH con gran fondo en el centro",
+    "location": "La Paz, Canelones",
+    "operation": "Venta",
+    "kind": "Casa",
+    "price": 79000,
+    "currency": "USD",
+    "bedrooms": 2,
+    "bathrooms": 1,
+    "area": 63,
+    "landArea": 290,
+    "areaLabel": "Superficie edificada",
+    "description": "La Paz, Zona Centro.\nCasa en PH con gran fondo.\nDos dormitorios, cocina-comedor muy amplia con salida al fondo. Habitación exterior multi uso.\nOportunidad!!!",
+    "image": "/images/properties/189CAQ/01.jpg",
+    "images": [
+      "/images/properties/189CAQ/01.jpg",
+      "/images/properties/189CAQ/02.jpg",
+      "/images/properties/189CAQ/03.jpg",
+      "/images/properties/189CAQ/04.jpg",
+      "/images/properties/189CAQ/05.jpg",
+      "/images/properties/189CAQ/06.jpg"
+    ],
+    "published": true,
+    "sourceUrl": "http://www.gonzalomartinez.com.uy/bc/ref.asp?op=V&id=189&ref=189CAQ",
+    "sourceDetailUrl": "http://www.gonzalomartinez.com.uy/bc/inmueble.asp?idi=&pag=casa&juntas=s&id=189&ref=189CAQ&op=V",
+    "importedAt": "2026-11-26T17:56:02+00:00",
+    "sourceDetails": [
+      {
+        "section": "UBICACION",
+        "label": "DIRECCION",
+        "value": "LA PAZ"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "PRECIO",
+        "value": "¡OFERTA! US$79.000"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "ACEPTA PRESTAMO HIPOTECARIO",
+        "value": "SI"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "PERMUTA",
+        "value": "NO"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "ALQUILADO",
+        "value": "NO"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "PRECIO VENTA",
+        "value": "FINANCIACION A CONVENIR"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "GASTOS COMUNES",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "SUPERFICIE EDIFICADA",
+        "value": "63m²"
+      },
+      {
+        "section": "DETALLES",
+        "label": "SUPERFICIE TERRENO",
+        "value": "290m²"
+      },
+      {
+        "section": "DETALLES",
+        "label": "METROS FRENTE",
+        "value": "6m"
+      },
+      {
+        "section": "DETALLES",
+        "label": "AÑO DE CONSTRUCCION APROX.",
+        "value": "1988"
+      },
+      {
+        "section": "DETALLES",
+        "label": "ESQUINA",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "PROPIEDAD HORIZONTAL",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "CASA AL FONDO",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "BARRIO PRIVADO",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "COUNTRY",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "PLANTAS",
+        "value": "1"
+      },
+      {
+        "section": "DETALLES",
+        "label": "PLANTA ALTA",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "TECHO",
+        "value": "LIVIANO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "ESTADO",
+        "value": "REPARACIONES SENCILLAS"
+      },
+      {
+        "section": "DORMITORIOS",
+        "label": "DORMITORIOS",
+        "value": "2"
+      },
+      {
+        "section": "DORMITORIOS",
+        "label": "EN SUITE",
+        "value": "0"
+      },
+      {
+        "section": "DORMITORIOS",
+        "label": "DORMITORIOS CON PLACAR",
+        "value": "0"
+      },
+      {
+        "section": "DORMITORIOS",
+        "label": "DORMITORIO DE SERVICIO",
+        "value": "NO"
+      },
+      {
+        "section": "BAÑOS",
+        "label": "BAÑOS",
+        "value": "1"
+      },
+      {
+        "section": "BAÑOS",
+        "label": "JACUZZI",
+        "value": "NO"
+      },
+      {
+        "section": "BAÑOS",
+        "label": "TOILETTES",
+        "value": "0"
+      },
+      {
+        "section": "BAÑOS",
+        "label": "BAÑO DE SERVICIO",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "KITCHENETTE",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "COCINA CON OFFICE",
+        "value": "SI"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "LIVING",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "LIVING-COMEDOR",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "COMEDOR",
+        "value": "SI"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "ESTAR",
+        "value": "SI"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "ESCRITORIO",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "HOGAR",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "LAVADERO",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "DEPOSITO",
+        "value": "SI"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "BALCON",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "TERRAZA",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "ACCESO A AZOTEA",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "PATIO",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "PARRILLERO",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "BARBACOA",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "PARQUE",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "JARDIN",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "SISTEMA DE RIEGO",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "FONDO",
+        "value": "SI"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "CERRAMIENTO PERIMETRAL",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "SOTANO",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "AMUEBLADO",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "TV",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "PLAZAS (camas)",
+        "value": "0"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "COCINA",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "HELADERA",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "MICROONDAS",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "LAVARROPA",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "LAVAVAJILLA",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "CALEFACCION",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "AIRE ACONDICIONADO",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "GAS POR CAÑERIA",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "TELEFONO",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "WIFI",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "TV CABLE",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "MUCAMA",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "ALARMA",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "PORTERO ELECTRICO",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "VIGILANCIA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "PISCINA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "PISCINA CUBIERTA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "PISCINA CLIMATIZADA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "SAUNA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "SALA JUEGOS",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "GIMNASIO",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "CANCHAS DEPORTIVAS",
+        "value": "NO"
+      },
+      {
+        "section": "ESTACIONAMIENTO",
+        "label": "GARAJE",
+        "value": "NO"
+      },
+      {
+        "section": "ESTACIONAMIENTO",
+        "label": "COCHERA",
+        "value": "NO"
+      }
+    ],
+    "sourceImageUrls": [
+      "https://www.sasua.net/fotostemp3/189CAQ_20261126140607_26_x.jpg",
+      "https://www.sasua.net/fotostemp3/189CAQ_20261126140605_23_x.jpg",
+      "https://www.sasua.net/fotostemp3/189CAQ_20261126140608_23_x.jpg",
+      "https://www.sasua.net/fotostemp3/189CAQ_20261126140610_27_x.jpg",
+      "https://www.sasua.net/fotostemp3/189CAQ_20261126140613_27_x.jpg",
+      "https://www.sasua.net/fotostemp3/189CAQ_20261126140603_86_x.jpg"
+    ],
+    "sourceText": "Ref. 189CAQ casa\nUBICACION\n· | DIRECCION | LA PAZ\nDepto. CANELONES\nPRECIO VENTA\n· | PRECIO | ¡OFERTA! US$79.000\n· | ACEPTA PRESTAMO HIPOTECARIO | SI\n· | PERMUTA | NO\n· | ALQUILADO | NO\n· | FINANCIACION A CONVENIR\nGASTOS COMUNES | NO\nDETALLES\n· | SUPERFICIE EDIFICADA | 63m²\n· | SUPERFICIE TERRENO | 290m²\n· | METROS FRENTE | 6m\n· | AÑO DE CONSTRUCCION APROX. | 1988\n· | ESQUINA | NO\n· | PROPIEDAD HORIZONTAL | NO\n· | CASA AL FONDO | NO\n· | BARRIO PRIVADO | NO\n· | COUNTRY | NO\n· | PLANTAS | 1\n· | PLANTA ALTA | NO\n· | TECHO | LIVIANO\n· | ESTADO | REPARACIONES SENCILLAS\nDORMITORIOS\n· | DORMITORIOS | 2\n· | EN SUITE | 0\n· | DORMITORIOS CON PLACAR | 0\n· | DORMITORIO DE SERVICIO | NO\nBAÑOS\n· | BAÑOS | 1\n· | JACUZZI | NO\n· | TOILETTES | 0\n· | BAÑO DE SERVICIO | NO\nINTERIOR\n· | KITCHENETTE | NO\n· | COCINA CON OFFICE | SI\n· | LIVING | NO\n· | LIVING-COMEDOR | NO\n· | COMEDOR | SI\n· | ESTAR | SI\n· | ESCRITORIO | NO\n· | HOGAR | NO\nEXTERIOR\n· | LAVADERO | NO\n· | DEPOSITO | SI\n· | BALCON | NO\n· | TERRAZA | NO\n· | ACCESO A AZOTEA | NO\n· | PATIO | NO\n· | PARRILLERO | NO\n· | BARBACOA | NO\n· | PARQUE | NO\n· | JARDIN | NO\n· | SISTEMA DE RIEGO | NO\n· | FONDO | SI\n· | CERRAMIENTO PERIMETRAL | NO\n· | SOTANO | NO\nEQUIPAMIENTO\n· | AMUEBLADO | NO\n· | TV | NO\n· | PLAZAS (camas) | 0\n· | COCINA | NO\n· | HELADERA | NO\n· | MICROONDAS | NO\n· | LAVARROPA | NO\n· | LAVAVAJILLA | NO\nSERVICIOS Y ACCESORIOS\n· | CALEFACCION | NO\n· | AIRE ACONDICIONADO | NO\n· | GAS POR CAÑERIA | NO\n· | TELEFONO | NO\n· | WIFI | NO\n· | TV CABLE | NO\n· | MUCAMA | NO\n· | ALARMA | NO\n· | PORTERO ELECTRICO | NO\n· | VIGILANCIA | NO\nAREAS RECREATIVAS\n· | PISCINA | NO\n· | PISCINA CUBIERTA | NO\n· | PISCINA CLIMATIZADA | NO\n· | SAUNA | NO\n· | SALA JUEGOS | NO\n· | GIMNASIO | NO\n· | CANCHAS DEPORTIVAS | NO\nESTACIONAMIENTO\n· | GARAJE | NO\n· | COCHERA | NO"
+  },
+  {
+    "id": "189CALD",
+    "reference": "189CALD",
+    "title": "Casa de tres dormitorios con parrillero",
+    "location": "La Paz, Canelones",
+    "operation": "Venta",
+    "kind": "Casa",
+    "price": 163000,
+    "currency": "USD",
+    "bedrooms": 3,
+    "bathrooms": 2,
+    "area": 140,
+    "landArea": 300,
+    "areaLabel": "Superficie edificada",
+    "description": "LA PAZ depto. de Canelones\nVENTA de\nCasa con 3 dormitorios, living, amplia cocina con estar.\n2 baños. Parrillero.\nFondo con entrada de vehículos.\nTodo en muy buen estado.\nConsultas y visitas\n094 163 486\n094 952 668",
+    "image": "/images/properties/189CALD/01.jpg",
+    "images": [
+      "/images/properties/189CALD/01.jpg",
+      "/images/properties/189CALD/02.jpg",
+      "/images/properties/189CALD/03.jpg",
+      "/images/properties/189CALD/04.jpg",
+      "/images/properties/189CALD/05.jpg",
+      "/images/properties/189CALD/06.jpg",
+      "/images/properties/189CALD/07.jpg",
+      "/images/properties/189CALD/08.jpg",
+      "/images/properties/189CALD/09.jpg",
+      "/images/properties/189CALD/10.jpg",
+      "/images/properties/189CALD/11.jpg",
+      "/images/properties/189CALD/12.jpg"
+    ],
+    "published": true,
+    "sourceUrl": "http://www.gonzalomartinez.com.uy/bc/ref.asp?op=V&id=189&ref=189CALD",
+    "sourceDetailUrl": "http://www.gonzalomartinez.com.uy/bc/inmueble.asp?idi=&pag=casa&juntas=s&id=189&ref=189CALD&op=V",
+    "importedAt": "2026-11-26T17:56:02+00:00",
+    "sourceDetails": [
+      {
+        "section": "UBICACION",
+        "label": "DIRECCION",
+        "value": "LA PAZ"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "PRECIO",
+        "value": "US$163.000"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "ACEPTA PRESTAMO HIPOTECARIO",
+        "value": "SI"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "PERMUTA",
+        "value": "SI"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "ALQUILADO",
+        "value": "NO"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "PRECIO VENTA",
+        "value": "SIN FINANCIACION"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "GASTOS COMUNES",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "SUPERFICIE EDIFICADA",
+        "value": "140m²"
+      },
+      {
+        "section": "DETALLES",
+        "label": "SUPERFICIE TERRENO",
+        "value": "300m²"
+      },
+      {
+        "section": "DETALLES",
+        "label": "AÑO DE CONSTRUCCION APROX.",
+        "value": "2016"
+      },
+      {
+        "section": "DETALLES",
+        "label": "ESQUINA",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "PROPIEDAD HORIZONTAL",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "CASA AL FONDO",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "BARRIO PRIVADO",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "COUNTRY",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "PLANTAS",
+        "value": "1"
+      },
+      {
+        "section": "DETALLES",
+        "label": "PLANTA ALTA",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "TECHO",
+        "value": "AZOTEA"
+      },
+      {
+        "section": "DETALLES",
+        "label": "ESTADO",
+        "value": "IMPECABLE"
+      },
+      {
+        "section": "DORMITORIOS",
+        "label": "DORMITORIOS",
+        "value": "3"
+      },
+      {
+        "section": "DORMITORIOS",
+        "label": "EN SUITE",
+        "value": "0"
+      },
+      {
+        "section": "DORMITORIOS",
+        "label": "DORMITORIOS CON PLACAR",
+        "value": "0"
+      },
+      {
+        "section": "DORMITORIOS",
+        "label": "DORMITORIO DE SERVICIO",
+        "value": "NO"
+      },
+      {
+        "section": "BAÑOS",
+        "label": "BAÑOS",
+        "value": "2"
+      },
+      {
+        "section": "BAÑOS",
+        "label": "JACUZZI",
+        "value": "SI"
+      },
+      {
+        "section": "BAÑOS",
+        "label": "TOILETTES",
+        "value": "0"
+      },
+      {
+        "section": "BAÑOS",
+        "label": "BAÑO DE SERVICIO",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "KITCHENETTE",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "COCINA CON OFFICE",
+        "value": "SI"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "LIVING",
+        "value": "SI"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "LIVING-COMEDOR",
+        "value": "SI"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "COMEDOR",
+        "value": "SI"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "ESTAR",
+        "value": "SI"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "ESCRITORIO",
+        "value": "SI"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "HOGAR",
+        "value": "SI"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "LAVADERO",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "DEPOSITO",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "BALCON",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "TERRAZA",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "ACCESO A AZOTEA",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "PATIO",
+        "value": "SI"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "PARRILLERO",
+        "value": "SI"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "BARBACOA",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "PARQUE",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "JARDIN",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "SISTEMA DE RIEGO",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "FONDO",
+        "value": "SI"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "CERRAMIENTO PERIMETRAL",
+        "value": "SI"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "SOTANO",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "AMUEBLADO",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "TV",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "PLAZAS (camas)",
+        "value": "0"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "COCINA",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "HELADERA",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "MICROONDAS",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "LAVARROPA",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "LAVAVAJILLA",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "CALEFACCION",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "AIRE ACONDICIONADO",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "GAS POR CAÑERIA",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "TELEFONO",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "TV CABLE",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "MUCAMA",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "ALARMA",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "PORTERO ELECTRICO",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "VIGILANCIA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "PISCINA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "PISCINA CUBIERTA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "SAUNA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "SALA JUEGOS",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "GIMNASIO",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "CANCHAS DEPORTIVAS",
+        "value": "NO"
+      },
+      {
+        "section": "ESTACIONAMIENTO",
+        "label": "GARAJE",
+        "value": "NO"
+      },
+      {
+        "section": "ESTACIONAMIENTO",
+        "label": "ESTACIONAMIENTO",
+        "value": "COCHERA PARA 2 AUTOS"
+      }
+    ],
+    "sourceImageUrls": [
+      "https://www.sasua.net/fotostemp2/189CALD_20170527104316_35_g.jpg",
+      "https://www.sasua.net/fotostemp2/189CALD_20170527104347_72_g.jpg",
+      "https://www.sasua.net/fotostemp2/189CALD_20170527104426_16_g.jpg",
+      "https://www.sasua.net/fotostemp2/189CALD_20170527104458_80_g.jpg",
+      "https://www.sasua.net/fotostemp2/189CALD_20170527104546_16_g.jpg",
+      "https://www.sasua.net/fotostemp2/189CALD_20170527105752_74_g.jpg",
+      "https://www.sasua.net/fotostemp2/189CALD_20170527105814_57_g.jpg",
+      "https://www.sasua.net/fotostemp2/189CALD_20170527105909_55_g.jpg",
+      "https://www.sasua.net/fotostemp2/189CALD_20170527105958_84_g.jpg",
+      "https://www.sasua.net/fotostemp2/189CALD_20170527110017_31_g.jpg",
+      "https://www.sasua.net/fotostemp2/189CALD_20170527110105_10_g.jpg",
+      "https://www.sasua.net/fotostemp2/189CALD_20170527110139_21_g.jpg"
+    ],
+    "sourceText": "Ref. 189CALD casa\nUBICACION\n· | DIRECCION | LA PAZ\nDepto. CANELONES\nPRECIO VENTA\n· | PRECIO | US$163.000\n· | ACEPTA PRESTAMO HIPOTECARIO | SI\n· | PERMUTA | SI\n· | ALQUILADO | NO\n· | SIN FINANCIACION\nGASTOS COMUNES | NO\nDETALLES\n· | SUPERFICIE EDIFICADA | 140m²\n· | SUPERFICIE TERRENO | 300m²\n· | AÑO DE CONSTRUCCION APROX. | 2016\n· | ESQUINA | NO\n· | PROPIEDAD HORIZONTAL | NO\n· | CASA AL FONDO | NO\n· | BARRIO PRIVADO | NO\n· | COUNTRY | NO\n· | PLANTAS | 1\n· | PLANTA ALTA | NO\n· | TECHO | AZOTEA\n· | ESTADO | IMPECABLE\nDORMITORIOS\n· | DORMITORIOS | 3\n· | EN SUITE | 0\n· | DORMITORIOS CON PLACAR | 0\n· | DORMITORIO DE SERVICIO | NO\nBAÑOS\n· | BAÑOS | 2\n· | JACUZZI | SI\n· | TOILETTES | 0\n· | BAÑO DE SERVICIO | NO\nINTERIOR\n· | KITCHENETTE | NO\n· | COCINA CON OFFICE | SI\n· | LIVING | SI\n· | LIVING-COMEDOR | SI\n· | COMEDOR | SI\n· | ESTAR | SI\n· | ESCRITORIO | SI\n· | HOGAR | SI\nEXTERIOR\n· | LAVADERO | NO\n· | DEPOSITO | NO\n· | BALCON | NO\n· | TERRAZA | NO\n· | ACCESO A AZOTEA | NO\n· | PATIO | SI\n· | PARRILLERO | SI\n· | BARBACOA | NO\n· | PARQUE | NO\n· | JARDIN | NO\n· | SISTEMA DE RIEGO | NO\n· | FONDO | SI\n· | CERRAMIENTO PERIMETRAL | SI\n· | SOTANO | NO\nEQUIPAMIENTO\n· | AMUEBLADO | NO\n· | TV | NO\n· | PLAZAS (camas) | 0\n· | COCINA | NO\n· | HELADERA | NO\n· | MICROONDAS | NO\n· | LAVARROPA | NO\n· | LAVAVAJILLA | NO\nSERVICIOS Y ACCESORIOS\n· | CALEFACCION | NO\n· | AIRE ACONDICIONADO | NO\n· | GAS POR CAÑERIA | NO\n· | TELEFONO | NO\n· | TV CABLE | NO\n· | MUCAMA | NO\n· | ALARMA | NO\n· | PORTERO ELECTRICO | NO\n· | VIGILANCIA | NO\nAREAS RECREATIVAS\n· | PISCINA | NO\n· | PISCINA CUBIERTA | NO\n· | SAUNA | NO\n· | SALA JUEGOS | NO\n· | GIMNASIO | NO\n· | CANCHAS DEPORTIVAS | NO\nESTACIONAMIENTO\n· | GARAJE | NO\n· | COCHERA PARA 2 AUTOS"
+  },
+  {
+    "id": "189CH24",
+    "reference": "189CH24",
+    "title": "24 hectáreas sobre Ruta 8 en Pando",
+    "location": "Pando, Canelones",
+    "operation": "Venta",
+    "kind": "Terreno",
+    "price": 2500000,
+    "currency": "USD",
+    "bedrooms": 2,
+    "bathrooms": null,
+    "area": 240000,
+    "landArea": 240000,
+    "areaLabel": "Terreno",
+    "description": "Importante terreno en Pando\nEl mejor y ubicado sobre Ruta 8\nIdeal proyectos edilicios o grandes empresas.",
+    "image": "/images/properties/189CH24/01.jpg",
+    "images": ["/images/properties/189CH24/01.jpg"],
+    "published": true,
+    "sourceUrl": "http://www.gonzalomartinez.com.uy/bc/ref.asp?op=V&id=189&ref=189CH24",
+    "sourceDetailUrl": "http://www.gonzalomartinez.com.uy/bc/inmueble.asp?idi=&pag=chacra&juntas=s&id=189&ref=189CH24&op=V",
+    "importedAt": "2026-11-26T17:56:02+00:00",
+    "sourceDetails": [
+      {
+        "section": "UBICACION",
+        "label": "DIRECCION",
+        "value": "PANDO"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "PRECIO",
+        "value": "US$2.500.000"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "ACEPTA PRESTAMO HIPOTECARIO",
+        "value": "NO"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "PERMUTA",
+        "value": "NO"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "ALQUILADO",
+        "value": "NO"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "PRECIO VENTA",
+        "value": "SIN FINANCIACION"
+      },
+      {
+        "section": "DETALLES",
+        "label": "SUPERFICIE",
+        "value": "24Ha"
+      },
+      {
+        "section": "DETALLES",
+        "label": "SOBRE RUTA NACIONAL",
+        "value": "SI"
+      },
+      {
+        "section": "DETALLES",
+        "label": "CON COMODIDADES DE TRABAJO",
+        "value": "SI"
+      },
+      {
+        "section": "DETALLES",
+        "label": "A PORTERA CERRADA",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "ARBOLADA",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "PLANTACIONES",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "ALAMBRADO",
+        "value": "NO"
+      },
+      {
+        "section": "VIVIENDA",
+        "label": "VIVIENDA",
+        "value": "SI"
+      },
+      {
+        "section": "VIVIENDA",
+        "label": "DORMITORIOS VIVIENDA PRINCIPAL",
+        "value": "2"
+      },
+      {
+        "section": "VIVIENDA",
+        "label": "VIVIENDA DE SERVICIO",
+        "value": "NO"
+      },
+      {
+        "section": "VIVIENDA",
+        "label": "DORMITORIOS SERVICIO",
+        "value": "2"
+      },
+      {
+        "section": "SERVICIOS EN LA ZONA",
+        "label": "LUZ",
+        "value": "SI"
+      },
+      {
+        "section": "SERVICIOS EN LA ZONA",
+        "label": "GAS POR CAÑERIA",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS EN LA ZONA",
+        "label": "TELEFONO",
+        "value": "SI"
+      },
+      {
+        "section": "SERVICIOS EN LA ZONA",
+        "label": "TV CABLE",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS EN LA ZONA",
+        "label": "AGUA CORRIENTE",
+        "value": "SI"
+      }
+    ],
+    "sourceImageUrls": [
+      "https://www.sasua.net/fotostemp2/189CH24_20171005104324_60_g.jpg"
+    ],
+    "sourceText": "Ref. 189CH24 chacra\nUBICACION\n· | DIRECCION | PANDO\nDepto. CANELONES\nPRECIO VENTA\n· | PRECIO | US$2.500.000\n· | ACEPTA PRESTAMO HIPOTECARIO | NO\n· | PERMUTA | NO\n· | ALQUILADO | NO\n· | SIN FINANCIACION\nDETALLES\n· | SUPERFICIE | 24Ha\n· | SOBRE RUTA NACIONAL | SI\n· | CON COMODIDADES DE TRABAJO | SI\n· | A PORTERA CERRADA | NO\n· | ARBOLADA | NO\n· | PLANTACIONES | NO\n· | ALAMBRADO | NO\nVIVIENDA\n· | VIVIENDA | SI\n· | DORMITORIOS VIVIENDA PRINCIPAL | 2\n· | VIVIENDA DE SERVICIO | NO\n· | DORMITORIOS SERVICIO | 2\nSERVICIOS EN LA ZONA\n· | LUZ | SI\n· | GAS POR CAÑERIA | NO\n· | TELEFONO | SI\n· | TV CABLE | NO\n· | AGUA CORRIENTE | SI"
+  },
+  {
+    "id": "189CAGC",
+    "reference": "189CAGC",
+    "title": "Casa de altos con cocina renovada",
+    "location": "La Paz, Canelones",
+    "operation": "Venta",
+    "kind": "Casa",
+    "price": 129000,
+    "currency": "USD",
+    "bedrooms": 2,
+    "bathrooms": 1,
+    "area": 90,
+    "landArea": 120,
+    "areaLabel": "Superficie edificada",
+    "description": "LA PAZ\nCASA DE ALTOS\nELEGANTE Y MUY CONFORTABLE\n2 dormitorios, gran living comedor al frente, cocina exquisita toda a nuevo.\nMuy agradable, espacioso y luminoso.\nBuenas condiciones de seguridad\nComo pocas.",
+    "image": "/images/properties/189CAGC/01.jpg",
+    "images": [
+      "/images/properties/189CAGC/01.jpg",
+      "/images/properties/189CAGC/02.jpg"
+    ],
+    "published": true,
+    "sourceUrl": "http://www.gonzalomartinez.com.uy/bc/ref.asp?op=V&id=189&ref=189CAGC",
+    "sourceDetailUrl": "http://www.gonzalomartinez.com.uy/bc/inmueble.asp?idi=&pag=casa&juntas=s&id=189&ref=189CAGC&op=V",
+    "importedAt": "2026-11-26T17:56:02+00:00",
+    "sourceDetails": [
+      {
+        "section": "UBICACION",
+        "label": "DIRECCION",
+        "value": "LA PAZ"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "PRECIO",
+        "value": "US$129.000"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "ACEPTA PRESTAMO HIPOTECARIO",
+        "value": "NO"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "PERMUTA",
+        "value": "NO"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "ALQUILADO",
+        "value": "NO"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "PRECIO VENTA",
+        "value": "SIN FINANCIACION"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "GASTOS COMUNES",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "SUPERFICIE EDIFICADA",
+        "value": "90m²"
+      },
+      {
+        "section": "DETALLES",
+        "label": "SUPERFICIE TERRENO",
+        "value": "120m²"
+      },
+      {
+        "section": "DETALLES",
+        "label": "METROS FRENTE",
+        "value": "10m"
+      },
+      {
+        "section": "DETALLES",
+        "label": "AÑO DE CONSTRUCCION APROX.",
+        "value": "1980"
+      },
+      {
+        "section": "DETALLES",
+        "label": "ESQUINA",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "PROPIEDAD HORIZONTAL",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "CASA AL FONDO",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "BARRIO PRIVADO",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "COUNTRY",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "PLANTAS",
+        "value": "1"
+      },
+      {
+        "section": "DETALLES",
+        "label": "PLANTA ALTA",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "TECHO",
+        "value": "AZOTEA"
+      },
+      {
+        "section": "DETALLES",
+        "label": "ESTADO",
+        "value": "BUEN ESTADO"
+      },
+      {
+        "section": "DORMITORIOS",
+        "label": "DORMITORIOS",
+        "value": "2"
+      },
+      {
+        "section": "DORMITORIOS",
+        "label": "EN SUITE",
+        "value": "0"
+      },
+      {
+        "section": "DORMITORIOS",
+        "label": "DORMITORIOS CON PLACAR",
+        "value": "0"
+      },
+      {
+        "section": "DORMITORIOS",
+        "label": "DORMITORIO DE SERVICIO",
+        "value": "NO"
+      },
+      {
+        "section": "BAÑOS",
+        "label": "BAÑOS",
+        "value": "1"
+      },
+      {
+        "section": "BAÑOS",
+        "label": "JACUZZI",
+        "value": "NO"
+      },
+      {
+        "section": "BAÑOS",
+        "label": "TOILETTES",
+        "value": "0"
+      },
+      {
+        "section": "BAÑOS",
+        "label": "BAÑO DE SERVICIO",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "KITCHENETTE",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "COCINA",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "LIVING",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "LIVING-COMEDOR",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "COMEDOR",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "ESTAR",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "ESCRITORIO",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "HOGAR",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "LAVADERO",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "DEPOSITO",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "BALCON",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "TERRAZA",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "ACCESO A AZOTEA",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "PATIO",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "PARRILLERO",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "BARBACOA",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "PARQUE",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "JARDIN",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "SISTEMA DE RIEGO",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "FONDO",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "CERRAMIENTO PERIMETRAL",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "SOTANO",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "AMUEBLADO",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "TV",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "PLAZAS (camas)",
+        "value": "0"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "COCINA",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "HELADERA",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "MICROONDAS",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "LAVARROPA",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "LAVAVAJILLA",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "CALEFACCION",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "AIRE ACONDICIONADO",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "GAS POR CAÑERIA",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "TELEFONO",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "WIFI",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "TV CABLE",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "MUCAMA",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "ALARMA",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "PORTERO ELECTRICO",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "VIGILANCIA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "PISCINA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "PISCINA CUBIERTA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "PISCINA CLIMATIZADA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "SAUNA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "SALA JUEGOS",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "GIMNASIO",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "CANCHAS DEPORTIVAS",
+        "value": "NO"
+      },
+      {
+        "section": "ESTACIONAMIENTO",
+        "label": "GARAJE",
+        "value": "NO"
+      },
+      {
+        "section": "ESTACIONAMIENTO",
+        "label": "COCHERA",
+        "value": "NO"
+      }
+    ],
+    "sourceImageUrls": [
+      "https://www.sasua.net/fotostemp3/189CAGC_20240525230846_30_x.jpg",
+      "https://www.sasua.net/fotostemp3/189CAGC_20240525230855_29_x.jpg"
+    ],
+    "sourceText": "Ref. 189CAGC casa\nUBICACION\n· | DIRECCION | LA PAZ\nDepto. CANELONES\nPRECIO VENTA\n· | PRECIO | US$129.000\n· | ACEPTA PRESTAMO HIPOTECARIO | NO\n· | PERMUTA | NO\n· | ALQUILADO | NO\n· | SIN FINANCIACION\nGASTOS COMUNES | NO\nDETALLES\n· | SUPERFICIE EDIFICADA | 90m²\n· | SUPERFICIE TERRENO | 120m²\n· | METROS FRENTE | 10m\n· | AÑO DE CONSTRUCCION APROX. | 1980\n· | ESQUINA | NO\n· | PROPIEDAD HORIZONTAL | NO\n· | CASA AL FONDO | NO\n· | BARRIO PRIVADO | NO\n· | COUNTRY | NO\n· | PLANTAS | 1\n· | PLANTA ALTA | NO\n· | TECHO | AZOTEA\n· | ESTADO | BUEN ESTADO\nDORMITORIOS\n· | DORMITORIOS | 2\n· | EN SUITE | 0\n· | DORMITORIOS CON PLACAR | 0\n· | DORMITORIO DE SERVICIO | NO\nBAÑOS\n· | BAÑOS | 1\n· | JACUZZI | NO\n· | TOILETTES | 0\n· | BAÑO DE SERVICIO | NO\nINTERIOR\n· | KITCHENETTE | NO\n· | COCINA | NO\n· | LIVING | NO\n· | LIVING-COMEDOR | NO\n· | COMEDOR | NO\n· | ESTAR | NO\n· | ESCRITORIO | NO\n· | HOGAR | NO\nEXTERIOR\n· | LAVADERO | NO\n· | DEPOSITO | NO\n· | BALCON | NO\n· | TERRAZA | NO\n· | ACCESO A AZOTEA | NO\n· | PATIO | NO\n· | PARRILLERO | NO\n· | BARBACOA | NO\n· | PARQUE | NO\n· | JARDIN | NO\n· | SISTEMA DE RIEGO | NO\n· | FONDO | NO\n· | CERRAMIENTO PERIMETRAL | NO\n· | SOTANO | NO\nEQUIPAMIENTO\n· | AMUEBLADO | NO\n· | TV | NO\n· | PLAZAS (camas) | 0\n· | COCINA | NO\n· | HELADERA | NO\n· | MICROONDAS | NO\n· | LAVARROPA | NO\n· | LAVAVAJILLA | NO\nSERVICIOS Y ACCESORIOS\n· | CALEFACCION | NO\n· | AIRE ACONDICIONADO | NO\n· | GAS POR CAÑERIA | NO\n· | TELEFONO | NO\n· | WIFI | NO\n· | TV CABLE | NO\n· | MUCAMA | NO\n· | ALARMA | NO\n· | PORTERO ELECTRICO | NO\n· | VIGILANCIA | NO\nAREAS RECREATIVAS\n· | PISCINA | NO\n· | PISCINA CUBIERTA | NO\n· | PISCINA CLIMATIZADA | NO\n· | SAUNA | NO\n· | SALA JUEGOS | NO\n· | GIMNASIO | NO\n· | CANCHAS DEPORTIVAS | NO\nESTACIONAMIENTO\n· | GARAJE | NO\n· | COCHERA | NO"
+  },
+  {
+    "id": "189CAGJL",
+    "reference": "189CAGJL",
+    "title": "Chalet con jardín, cochera y barbacoa",
+    "location": "La Paz, Canelones",
+    "operation": "Venta",
+    "kind": "Casa",
+    "price": 110000,
+    "currency": "USD",
+    "bedrooms": 3,
+    "bathrooms": 1,
+    "area": 120,
+    "landArea": 500,
+    "areaLabel": "Superficie edificada",
+    "description": "La Paz VENTA\nCasa tipo chalet con tres dormitorios, jardín, cochera, barbacoa. Terreno perimetrado.",
+    "image": "/images/properties/189CAGJL/01.jpg",
+    "images": [
+      "/images/properties/189CAGJL/01.jpg",
+      "/images/properties/189CAGJL/02.jpg",
+      "/images/properties/189CAGJL/03.jpg",
+      "/images/properties/189CAGJL/04.jpg",
+      "/images/properties/189CAGJL/05.jpg",
+      "/images/properties/189CAGJL/06.jpg",
+      "/images/properties/189CAGJL/07.jpg",
+      "/images/properties/189CAGJL/08.jpg",
+      "/images/properties/189CAGJL/09.jpg",
+      "/images/properties/189CAGJL/10.jpg"
+    ],
+    "published": true,
+    "sourceUrl": "http://www.gonzalomartinez.com.uy/bc/ref.asp?op=V&id=189&ref=189CAGJL",
+    "sourceDetailUrl": "http://www.gonzalomartinez.com.uy/bc/inmueble.asp?idi=&pag=casa&juntas=s&id=189&ref=189CAGJL&op=V",
+    "importedAt": "2026-11-26T17:56:02+00:00",
+    "sourceDetails": [
+      {
+        "section": "UBICACION",
+        "label": "DIRECCION",
+        "value": "LA PAZ"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "PRECIO",
+        "value": "US$110.000"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "ACEPTA PRESTAMO HIPOTECARIO",
+        "value": "NO"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "PERMUTA",
+        "value": "NO"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "ALQUILADO",
+        "value": "NO"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "PRECIO VENTA",
+        "value": "SIN FINANCIACION"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "GASTOS COMUNES",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "SUPERFICIE EDIFICADA",
+        "value": "120m²"
+      },
+      {
+        "section": "DETALLES",
+        "label": "SUPERFICIE TERRENO",
+        "value": "500m²"
+      },
+      {
+        "section": "DETALLES",
+        "label": "METROS FRENTE",
+        "value": "16m"
+      },
+      {
+        "section": "DETALLES",
+        "label": "AÑO DE CONSTRUCCION APROX.",
+        "value": "1970"
+      },
+      {
+        "section": "DETALLES",
+        "label": "ESQUINA",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "PROPIEDAD HORIZONTAL",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "CASA AL FONDO",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "BARRIO PRIVADO",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "COUNTRY",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "PLANTAS",
+        "value": "1"
+      },
+      {
+        "section": "DETALLES",
+        "label": "PLANTA ALTA",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "TECHO",
+        "value": "TEJAS"
+      },
+      {
+        "section": "DETALLES",
+        "label": "ESTADO",
+        "value": "BUEN ESTADO"
+      },
+      {
+        "section": "DORMITORIOS",
+        "label": "DORMITORIOS",
+        "value": "3"
+      },
+      {
+        "section": "DORMITORIOS",
+        "label": "EN SUITE",
+        "value": "0"
+      },
+      {
+        "section": "DORMITORIOS",
+        "label": "DORMITORIOS CON PLACAR",
+        "value": "0"
+      },
+      {
+        "section": "DORMITORIOS",
+        "label": "DORMITORIO DE SERVICIO",
+        "value": "NO"
+      },
+      {
+        "section": "BAÑOS",
+        "label": "BAÑOS",
+        "value": "1"
+      },
+      {
+        "section": "BAÑOS",
+        "label": "JACUZZI",
+        "value": "NO"
+      },
+      {
+        "section": "BAÑOS",
+        "label": "TOILETTES",
+        "value": "0"
+      },
+      {
+        "section": "BAÑOS",
+        "label": "BAÑO DE SERVICIO",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "KITCHENETTE",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "COCINA",
+        "value": "SI"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "LIVING",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "LIVING-COMEDOR",
+        "value": "SI"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "COMEDOR",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "ESTAR",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "ESCRITORIO",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "HOGAR",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "LAVADERO",
+        "value": "SI"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "DEPOSITO",
+        "value": "SI"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "BALCON",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "TERRAZA",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "ACCESO A AZOTEA",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "PATIO",
+        "value": "SI"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "PARRILLERO",
+        "value": "SI"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "BARBACOA",
+        "value": "SI"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "PARQUE",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "JARDIN",
+        "value": "SI"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "SISTEMA DE RIEGO",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "FONDO",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "CERRAMIENTO PERIMETRAL",
+        "value": "SI"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "SOTANO",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "AMUEBLADO",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "TV",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "PLAZAS (camas)",
+        "value": "0"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "COCINA",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "HELADERA",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "MICROONDAS",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "LAVARROPA",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "LAVAVAJILLA",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "CALEFACCION",
+        "value": "A/A"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "AIRE ACONDICIONADO",
+        "value": "SI"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "GAS POR CAÑERIA",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "TELEFONO",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "WIFI",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "TV CABLE",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "MUCAMA",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "ALARMA",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "PORTERO ELECTRICO",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "VIGILANCIA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "PISCINA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "PISCINA CUBIERTA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "PISCINA CLIMATIZADA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "SAUNA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "SALA JUEGOS",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "GIMNASIO",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "CANCHAS DEPORTIVAS",
+        "value": "NO"
+      },
+      {
+        "section": "ESTACIONAMIENTO",
+        "label": "ESTACIONAMIENTO",
+        "value": "GARAJE PARA 1 AUTO"
+      },
+      {
+        "section": "ESTACIONAMIENTO",
+        "label": "ESTACIONAMIENTO",
+        "value": "COCHERA PARA 2 AUTOS"
+      }
+    ],
+    "sourceImageUrls": [
+      "https://www.sasua.net/fotostemp3/189CAGJL_20261022171009_98_x.jpg",
+      "https://www.sasua.net/fotostemp3/189CAGJL_20261022171011_35_x.jpg",
+      "https://www.sasua.net/fotostemp3/189CAGJL_20261022171016_68_x.jpg",
+      "https://www.sasua.net/fotostemp3/189CAGJL_20261022171020_38_x.jpg",
+      "https://www.sasua.net/fotostemp3/189CAGJL_20261022171025_95_x.jpg",
+      "https://www.sasua.net/fotostemp3/189CAGJL_20261022171030_67_x.jpg",
+      "https://www.sasua.net/fotostemp3/189CAGJL_20261022171033_15_x.jpg",
+      "https://www.sasua.net/fotostemp3/189CAGJL_20261022171036_38_x.jpg",
+      "https://www.sasua.net/fotostemp3/189CAGJL_20261022171039_96_x.jpg",
+      "https://www.sasua.net/fotostemp3/189CAGJL_20261022171041_98_x.jpg"
+    ],
+    "sourceText": "Ref. 189CAGJL casa\nUBICACION\n· | DIRECCION | LA PAZ\nDepto. CANELONES\nPRECIO VENTA\n· | PRECIO | US$110.000\n· | ACEPTA PRESTAMO HIPOTECARIO | NO\n· | PERMUTA | NO\n· | ALQUILADO | NO\n· | SIN FINANCIACION\nGASTOS COMUNES | NO\nDETALLES\n· | SUPERFICIE EDIFICADA | 120m²\n· | SUPERFICIE TERRENO | 500m²\n· | METROS FRENTE | 16m\n· | AÑO DE CONSTRUCCION APROX. | 1970\n· | ESQUINA | NO\n· | PROPIEDAD HORIZONTAL | NO\n· | CASA AL FONDO | NO\n· | BARRIO PRIVADO | NO\n· | COUNTRY | NO\n· | PLANTAS | 1\n· | PLANTA ALTA | NO\n· | TECHO | TEJAS\n· | ESTADO | BUEN ESTADO\nDORMITORIOS\n· | DORMITORIOS | 3\n· | EN SUITE | 0\n· | DORMITORIOS CON PLACAR | 0\n· | DORMITORIO DE SERVICIO | NO\nBAÑOS\n· | BAÑOS | 1\n· | JACUZZI | NO\n· | TOILETTES | 0\n· | BAÑO DE SERVICIO | NO\nINTERIOR\n· | KITCHENETTE | NO\n· | COCINA | SI\n· | LIVING | NO\n· | LIVING-COMEDOR | SI\n· | COMEDOR | NO\n· | ESTAR | NO\n· | ESCRITORIO | NO\n· | HOGAR | NO\nEXTERIOR\n· | LAVADERO | SI\n· | DEPOSITO | SI\n· | BALCON | NO\n· | TERRAZA | NO\n· | ACCESO A AZOTEA | NO\n· | PATIO | SI\n· | PARRILLERO | SI\n· | BARBACOA | SI\n· | PARQUE | NO\n· | JARDIN | SI\n· | SISTEMA DE RIEGO | NO\n· | FONDO | NO\n· | CERRAMIENTO PERIMETRAL | SI\n· | SOTANO | NO\nEQUIPAMIENTO\n· | AMUEBLADO | NO\n· | TV | NO\n· | PLAZAS (camas) | 0\n· | COCINA | NO\n· | HELADERA | NO\n· | MICROONDAS | NO\n· | LAVARROPA | NO\n· | LAVAVAJILLA | NO\nSERVICIOS Y ACCESORIOS\n· | CALEFACCION | A/A\n· | AIRE ACONDICIONADO | SI\n· | GAS POR CAÑERIA | NO\n· | TELEFONO | NO\n· | WIFI | NO\n· | TV CABLE | NO\n· | MUCAMA | NO\n· | ALARMA | NO\n· | PORTERO ELECTRICO | NO\n· | VIGILANCIA | NO\nAREAS RECREATIVAS\n· | PISCINA | NO\n· | PISCINA CUBIERTA | NO\n· | PISCINA CLIMATIZADA | NO\n· | SAUNA | NO\n· | SALA JUEGOS | NO\n· | GIMNASIO | NO\n· | CANCHAS DEPORTIVAS | NO\nESTACIONAMIENTO\n· | GARAJE PARA 1 AUTO\n· | COCHERA PARA 2 AUTOS"
+  },
+  {
+    "id": "189CAFce",
+    "reference": "189CAFce",
+    "title": "Casa y dos apartamentos en un padrón",
+    "location": "La Paz, Canelones",
+    "operation": "Venta",
+    "kind": "Casa",
+    "price": 135000,
+    "currency": "USD",
+    "bedrooms": 4,
+    "bathrooms": 3,
+    "area": 190,
+    "landArea": 850,
+    "areaLabel": "Superficie edificada",
+    "description": "La Paz VENTA\nTres unidades en un padrón con rentas.\nSe compone de casa más dos apartamentos y gran terreno.",
+    "image": "/images/properties/189CAFce/01.jpg",
+    "images": [
+      "/images/properties/189CAFce/01.jpg",
+      "/images/properties/189CAFce/02.jpg"
+    ],
+    "published": true,
+    "sourceUrl": "http://www.gonzalomartinez.com.uy/bc/ref.asp?op=V&id=189&ref=189CAFce",
+    "sourceDetailUrl": "http://www.gonzalomartinez.com.uy/bc/inmueble.asp?idi=&pag=casa&juntas=s&id=189&ref=189CAFce&op=V",
+    "importedAt": "2026-11-26T17:56:02+00:00",
+    "sourceDetails": [
+      {
+        "section": "UBICACION",
+        "label": "DIRECCION",
+        "value": "LA PAZ"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "PRECIO",
+        "value": "US$135.000"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "ACEPTA PRESTAMO HIPOTECARIO",
+        "value": "SI"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "PERMUTA",
+        "value": "NO"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "ALQUILADO",
+        "value": "NO"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "PRECIO VENTA",
+        "value": "SIN FINANCIACION"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "GASTOS COMUNES",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "SUPERFICIE EDIFICADA",
+        "value": "190m²"
+      },
+      {
+        "section": "DETALLES",
+        "label": "SUPERFICIE TERRENO",
+        "value": "850m²"
+      },
+      {
+        "section": "DETALLES",
+        "label": "METROS FRENTE",
+        "value": "17m"
+      },
+      {
+        "section": "DETALLES",
+        "label": "AÑO DE CONSTRUCCION APROX.",
+        "value": "1960"
+      },
+      {
+        "section": "DETALLES",
+        "label": "ESQUINA",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "PROPIEDAD HORIZONTAL",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "CASA AL FONDO",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "BARRIO PRIVADO",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "COUNTRY",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "PLANTAS",
+        "value": "1"
+      },
+      {
+        "section": "DETALLES",
+        "label": "PLANTA ALTA",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "TECHO",
+        "value": "LIVIANO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "ESTADO",
+        "value": "BUEN ESTADO"
+      },
+      {
+        "section": "DORMITORIOS",
+        "label": "DORMITORIOS",
+        "value": "4"
+      },
+      {
+        "section": "DORMITORIOS",
+        "label": "EN SUITE",
+        "value": "0"
+      },
+      {
+        "section": "DORMITORIOS",
+        "label": "DORMITORIOS CON PLACAR",
+        "value": "0"
+      },
+      {
+        "section": "DORMITORIOS",
+        "label": "DORMITORIO DE SERVICIO",
+        "value": "NO"
+      },
+      {
+        "section": "BAÑOS",
+        "label": "BAÑOS",
+        "value": "3"
+      },
+      {
+        "section": "BAÑOS",
+        "label": "JACUZZI",
+        "value": "NO"
+      },
+      {
+        "section": "BAÑOS",
+        "label": "TOILETTES",
+        "value": "0"
+      },
+      {
+        "section": "BAÑOS",
+        "label": "BAÑO DE SERVICIO",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "KITCHENETTE",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "COCINA",
+        "value": "SI"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "LIVING",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "LIVING-COMEDOR",
+        "value": "SI"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "COMEDOR",
+        "value": "SI"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "ESTAR",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "ESCRITORIO",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "HOGAR",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "LAVADERO",
+        "value": "SI"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "DEPOSITO",
+        "value": "SI"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "BALCON",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "TERRAZA",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "ACCESO A AZOTEA",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "PATIO",
+        "value": "SI"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "PARRILLERO",
+        "value": "SI"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "BARBACOA",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "PARQUE",
+        "value": "SI"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "JARDIN",
+        "value": "SI"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "SISTEMA DE RIEGO",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "FONDO",
+        "value": "SI"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "CERRAMIENTO PERIMETRAL",
+        "value": "SI"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "SOTANO",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "AMUEBLADO",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "TV",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "PLAZAS (camas)",
+        "value": "0"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "COCINA",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "HELADERA",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "MICROONDAS",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "LAVARROPA",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "LAVAVAJILLA",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "CALEFACCION",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "AIRE ACONDICIONADO",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "GAS POR CAÑERIA",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "TELEFONO",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "WIFI",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "TV CABLE",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "MUCAMA",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "ALARMA",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "PORTERO ELECTRICO",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "VIGILANCIA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "PISCINA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "PISCINA CUBIERTA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "PISCINA CLIMATIZADA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "SAUNA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "SALA JUEGOS",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "GIMNASIO",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "CANCHAS DEPORTIVAS",
+        "value": "NO"
+      },
+      {
+        "section": "ESTACIONAMIENTO",
+        "label": "GARAJE",
+        "value": "NO"
+      },
+      {
+        "section": "ESTACIONAMIENTO",
+        "label": "ESTACIONAMIENTO",
+        "value": "COCHERA PARA 10 AUTOS"
+      }
+    ],
+    "sourceImageUrls": [
+      "https://www.sasua.net/fotostemp/189CAFce_20261022192046_35.jpg",
+      "https://www.sasua.net/fotostemp3/189CAFce_20261022192218_23_x.jpg"
+    ],
+    "sourceText": "Ref. 189CAFCE casa\nUBICACION\n· | DIRECCION | LA PAZ\nDepto. CANELONES\nPRECIO VENTA\n· | PRECIO | US$135.000\n· | ACEPTA PRESTAMO HIPOTECARIO | SI\n· | PERMUTA | NO\n· | ALQUILADO | NO\n· | SIN FINANCIACION\nGASTOS COMUNES | NO\nDETALLES\n· | SUPERFICIE EDIFICADA | 190m²\n· | SUPERFICIE TERRENO | 850m²\n· | METROS FRENTE | 17m\n· | AÑO DE CONSTRUCCION APROX. | 1960\n· | ESQUINA | NO\n· | PROPIEDAD HORIZONTAL | NO\n· | CASA AL FONDO | NO\n· | BARRIO PRIVADO | NO\n· | COUNTRY | NO\n· | PLANTAS | 1\n· | PLANTA ALTA | NO\n· | TECHO | LIVIANO\n· | ESTADO | BUEN ESTADO\nDORMITORIOS\n· | DORMITORIOS | 4\n· | EN SUITE | 0\n· | DORMITORIOS CON PLACAR | 0\n· | DORMITORIO DE SERVICIO | NO\nBAÑOS\n· | BAÑOS | 3\n· | JACUZZI | NO\n· | TOILETTES | 0\n· | BAÑO DE SERVICIO | NO\nINTERIOR\n· | KITCHENETTE | NO\n· | COCINA | SI\n· | LIVING | NO\n· | LIVING-COMEDOR | SI\n· | COMEDOR | SI\n· | ESTAR | NO\n· | ESCRITORIO | NO\n· | HOGAR | NO\nEXTERIOR\n· | LAVADERO | SI\n· | DEPOSITO | SI\n· | BALCON | NO\n· | TERRAZA | NO\n· | ACCESO A AZOTEA | NO\n· | PATIO | SI\n· | PARRILLERO | SI\n· | BARBACOA | NO\n· | PARQUE | SI\n· | JARDIN | SI\n· | SISTEMA DE RIEGO | NO\n· | FONDO | SI\n· | CERRAMIENTO PERIMETRAL | SI\n· | SOTANO | NO\nEQUIPAMIENTO\n· | AMUEBLADO | NO\n· | TV | NO\n· | PLAZAS (camas) | 0\n· | COCINA | NO\n· | HELADERA | NO\n· | MICROONDAS | NO\n· | LAVARROPA | NO\n· | LAVAVAJILLA | NO\nSERVICIOS Y ACCESORIOS\n· | CALEFACCION | NO\n· | AIRE ACONDICIONADO | NO\n· | GAS POR CAÑERIA | NO\n· | TELEFONO | NO\n· | WIFI | NO\n· | TV CABLE | NO\n· | MUCAMA | NO\n· | ALARMA | NO\n· | PORTERO ELECTRICO | NO\n· | VIGILANCIA | NO\nAREAS RECREATIVAS\n· | PISCINA | NO\n· | PISCINA CUBIERTA | NO\n· | PISCINA CLIMATIZADA | NO\n· | SAUNA | NO\n· | SALA JUEGOS | NO\n· | GIMNASIO | NO\n· | CANCHAS DEPORTIVAS | NO\nESTACIONAMIENTO\n· | GARAJE | NO\n· | COCHERA PARA 10 AUTOS"
+  },
+  {
+    "id": "189APRAH2",
+    "reference": "189APRAH2",
+    "title": "Apartamento de dos dormitorios en el centro",
+    "location": "La Paz, Canelones",
+    "operation": "Alquiler",
+    "kind": "Apartamento",
+    "price": 20000,
+    "currency": "UYU",
+    "bedrooms": 2,
+    "bathrooms": 1,
+    "area": 48,
+    "landArea": null,
+    "areaLabel": "Superficie edificada",
+    "description": "Alquiler de apartamento dos dormitorios en el centro de La Paz.\nMuy luminoso, ventilado y seguro.\nTodos los servicios de la ciudad a tus pies y a metros.",
+    "image": "/images/properties/189APRAH2/01.jpg",
+    "images": [
+      "/images/properties/189APRAH2/01.jpg",
+      "/images/properties/189APRAH2/02.jpg",
+      "/images/properties/189APRAH2/03.jpg",
+      "/images/properties/189APRAH2/04.jpg",
+      "/images/properties/189APRAH2/05.jpg",
+      "/images/properties/189APRAH2/06.jpg",
+      "/images/properties/189APRAH2/07.jpg",
+      "/images/properties/189APRAH2/08.jpg"
+    ],
+    "published": true,
+    "sourceUrl": "http://www.gonzalomartinez.com.uy/bc/ref.asp?op=A&id=189&ref=189APRAH2",
+    "sourceDetailUrl": "http://www.gonzalomartinez.com.uy/bc/inmueble.asp?idi=&pag=apartamento&juntas=s&id=189&ref=189APRAH2&op=A",
+    "importedAt": "2026-11-26T17:56:02+00:00",
+    "sourceDetails": [
+      {
+        "section": "UBICACION",
+        "label": "DIRECCION",
+        "value": "LA PAZ"
+      },
+      {
+        "section": "PRECIO ALQUILER",
+        "label": "MENSUALIDAD",
+        "value": "$20.000"
+      },
+      {
+        "section": "PRECIO ALQUILER",
+        "label": "TRASPASO",
+        "value": "NO"
+      },
+      {
+        "section": "GARANTÍAS ACEPTADAS",
+        "label": "FIDECIU (CIU - COMAG)",
+        "value": "SI"
+      },
+      {
+        "section": "GARANTÍAS ACEPTADAS",
+        "label": "CONFIANZA",
+        "value": "SI"
+      },
+      {
+        "section": "GARANTÍAS ACEPTADAS",
+        "label": "PORTO SEGURO",
+        "value": "SI"
+      },
+      {
+        "section": "GARANTÍAS ACEPTADAS",
+        "label": "PERSONAL (INMUEBLE)",
+        "value": "SI"
+      },
+      {
+        "section": "GARANTÍAS ACEPTADAS",
+        "label": "DEPÓSITO",
+        "value": "SI"
+      },
+      {
+        "section": "GARANTÍAS ACEPTADAS",
+        "label": "AVAL BANCARIO",
+        "value": "SI"
+      },
+      {
+        "section": "GARANTÍAS ACEPTADAS",
+        "label": "CGN - CONTADURÍA",
+        "value": "SI"
+      },
+      {
+        "section": "GARANTÍAS ACEPTADAS",
+        "label": "CGN - MVOTMA",
+        "value": "SI"
+      },
+      {
+        "section": "GARANTÍAS ACEPTADAS",
+        "label": "CGN - BPS",
+        "value": "SI"
+      },
+      {
+        "section": "GARANTÍAS ACEPTADAS",
+        "label": "ANDA",
+        "value": "SI"
+      },
+      {
+        "section": "GARANTÍAS ACEPTADAS",
+        "label": "SURA",
+        "value": "SI"
+      },
+      {
+        "section": "GARANTÍAS ACEPTADAS",
+        "label": "SANCOR",
+        "value": "SI"
+      },
+      {
+        "section": "TODOS LOS SERVICIOS DE LA CIUDAD A POCOS METROS.",
+        "label": "GASTOS COMUNES",
+        "value": "CONSULTAR"
+      },
+      {
+        "section": "DETALLES",
+        "label": "SUPERFICIE EDIFICADA",
+        "value": "48m²"
+      },
+      {
+        "section": "DETALLES",
+        "label": "PISO",
+        "value": "2º"
+      },
+      {
+        "section": "DETALLES",
+        "label": "UBICACION",
+        "value": "LATERAL"
+      },
+      {
+        "section": "DETALLES",
+        "label": "AÑO DE CONSTRUCCION APROX.",
+        "value": "2015"
+      },
+      {
+        "section": "DETALLES",
+        "label": "ESTADO",
+        "value": "BUEN ESTADO"
+      },
+      {
+        "section": "DORMITORIOS",
+        "label": "DORMITORIOS",
+        "value": "2"
+      },
+      {
+        "section": "DORMITORIOS",
+        "label": "EN SUITE",
+        "value": "0"
+      },
+      {
+        "section": "DORMITORIOS",
+        "label": "DORMITORIOS CON PLACAR",
+        "value": "0"
+      },
+      {
+        "section": "DORMITORIOS",
+        "label": "DORMITORIO DE SERVICIO",
+        "value": "NO"
+      },
+      {
+        "section": "BAÑOS",
+        "label": "BAÑOS",
+        "value": "1"
+      },
+      {
+        "section": "BAÑOS",
+        "label": "JACUZZI",
+        "value": "NO"
+      },
+      {
+        "section": "BAÑOS",
+        "label": "TOILETTES",
+        "value": "0"
+      },
+      {
+        "section": "BAÑOS",
+        "label": "BAÑO DE SERVICIO",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "KITCHENETTE",
+        "value": "SI"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "COCINA",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "LIVING",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "LIVING-COMEDOR",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "COMEDOR",
+        "value": "SI"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "ESTAR",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "ESCRITORIO",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "HOGAR",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "LAVADERO",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "DEPOSITO",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "BALCON",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "TERRAZA PRINCIPAL",
+        "value": "SI"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "TERRAZA DE SERVICIO",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "ACCESO A AZOTEA",
+        "value": "SI"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "PATIO",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "FONDO",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "JARDIN",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "PARRILLERO",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "BARBACOA",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "AMUEBLADO",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "TV",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "PLAZAS (camas)",
+        "value": "0"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "COCINA",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "HELADERA",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "MICROONDAS",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "LAVARROPA",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "LAVAVAJILLA",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "CALEFACCION",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "AIRE ACONDICIONADO",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "GAS POR CAÑERIA",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "TELEFONO",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "WIFI",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "TV CABLE",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "MUCAMA",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "ALARMA",
+        "value": "NO"
+      },
+      {
+        "section": "COMODIDADES DEL EDIFICIO",
+        "label": "ASCENSOR",
+        "value": "NO"
+      },
+      {
+        "section": "COMODIDADES DEL EDIFICIO",
+        "label": "PORTERIA",
+        "value": "NO"
+      },
+      {
+        "section": "COMODIDADES DEL EDIFICIO",
+        "label": "PORTERO ELECTRICO",
+        "value": "NO"
+      },
+      {
+        "section": "COMODIDADES DEL EDIFICIO",
+        "label": "LAVANDERIA",
+        "value": "NO"
+      },
+      {
+        "section": "COMODIDADES DEL EDIFICIO",
+        "label": "VIGILANCIA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "PISCINA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "PISCINA CUBIERTA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "PISCINA CLIMATIZADA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "SAUNA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "SALA JUEGOS",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "GIMNASIO",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "CANCHAS DEPORTIVAS",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "PARRILLERO",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "BARBACOA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "SOLARIUM",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "SALON COMUNAL",
+        "value": "NO"
+      },
+      {
+        "section": "ESTACIONAMIENTO",
+        "label": "GARAJE",
+        "value": "NO"
+      },
+      {
+        "section": "ESTACIONAMIENTO",
+        "label": "COCHERA",
+        "value": "NO"
+      }
+    ],
+    "sourceImageUrls": [
+      "https://www.sasua.net/fotostemp3/189APRAH2_20241119201535_55_x.jpg",
+      "https://www.sasua.net/fotostemp3/189APRAH2_20241119201537_69_x.jpg",
+      "https://www.sasua.net/fotostemp3/189APRAH2_20241119201538_86_x.jpg",
+      "https://www.sasua.net/fotostemp3/189APRAH2_20241119201540_89_x.jpg",
+      "https://www.sasua.net/fotostemp3/189APRAH2_20241119201541_85_x.jpg",
+      "https://www.sasua.net/fotostemp3/189APRAH2_20241119201543_26_x.jpg",
+      "https://www.sasua.net/fotostemp3/189APRAH2_20241119201544_42_x.jpg",
+      "https://www.sasua.net/fotostemp3/189APRAH2_20241119201546_35_x.jpg"
+    ],
+    "sourceText": "Ref. 189APRAH2 apartamento\nUBICACION\n· | DIRECCION | LA PAZ\nDepto. CANELONES\nPRECIO ALQUILER\n· | MENSUALIDAD | $20.000\n· | TRASPASO | NO\nGARANTÍAS ACEPTADAS\n· | FIDECIU (CIU - COMAG) | SI\n· | CONFIANZA | SI\n· | PORTO SEGURO | SI\n· | PERSONAL (INMUEBLE) | SI\n· | DEPÓSITO | SI\n· | AVAL BANCARIO | SI\n· | CGN - CONTADURÍA | SI\n· | CGN - MVOTMA | SI\n· | CGN - BPS | SI\n· | ANDA | SI\n· | SURA | SI\n· | SANCOR | SI\nALQUILER DE APARTAMANTO DE DOS DORMITORIOS EN EL CENTRO DE LA PAZ.\nMUY LUMINOSO, VENTILADO Y SEGURO.\nTODOS LOS SERVICIOS DE LA CIUDAD A POCOS METROS.\nGASTOS COMUNES | CONSULTAR\nDETALLES\n· | SUPERFICIE EDIFICADA | 48m²\n· | PISO | 2º\n· | UBICACION | LATERAL\n· | AÑO DE CONSTRUCCION APROX. | 2015\n· | ESTADO | BUEN ESTADO\nDORMITORIOS\n· | DORMITORIOS | 2\n· | EN SUITE | 0\n· | DORMITORIOS CON PLACAR | 0\n· | DORMITORIO DE SERVICIO | NO\nBAÑOS\n· | BAÑOS | 1\n· | JACUZZI | NO\n· | TOILETTES | 0\n· | BAÑO DE SERVICIO | NO\nINTERIOR\n· | KITCHENETTE | SI\n· | COCINA | NO\n· | LIVING | NO\n· | LIVING-COMEDOR | NO\n· | COMEDOR | SI\n· | ESTAR | NO\n· | ESCRITORIO | NO\n· | HOGAR | NO\nEXTERIOR\n· | LAVADERO | NO\n· | DEPOSITO | NO\n· | BALCON | NO\n· | TERRAZA PRINCIPAL | SI\n· | TERRAZA DE SERVICIO | NO\n· | ACCESO A AZOTEA | SI\n· | PATIO | NO\n· | FONDO | NO\n· | JARDIN | NO\n· | PARRILLERO | NO\n· | BARBACOA | NO\nEQUIPAMIENTO\n· | AMUEBLADO | NO\n· | TV | NO\n· | PLAZAS (camas) | 0\n· | COCINA | NO\n· | HELADERA | NO\n· | MICROONDAS | NO\n· | LAVARROPA | NO\n· | LAVAVAJILLA | NO\nSERVICIOS Y ACCESORIOS\n· | CALEFACCION | NO\n· | AIRE ACONDICIONADO | NO\n· | GAS POR CAÑERIA | NO\n· | TELEFONO | NO\n· | WIFI | NO\n· | TV CABLE | NO\n· | MUCAMA | NO\n· | ALARMA | NO\nCOMODIDADES DEL EDIFICIO\n· | ASCENSOR | NO\n· | PORTERIA | NO\n· | PORTERO ELECTRICO | NO\n· | LAVANDERIA | NO\n· | VIGILANCIA | NO\nAREAS RECREATIVAS\n· | PISCINA | NO\n· | PISCINA CUBIERTA | NO\n· | PISCINA CLIMATIZADA | NO\n· | SAUNA | NO\n· | SALA JUEGOS | NO\n· | GIMNASIO | NO\n· | CANCHAS DEPORTIVAS | NO\n· | PARRILLERO | NO\n· | BARBACOA | NO\n· | SOLARIUM | NO\n· | SALON COMUNAL | NO\nESTACIONAMIENTO\n· | GARAJE | NO\n· | COCHERA | NO"
+  },
+  {
+    "id": "189CAGV",
+    "reference": "189CAGV",
+    "title": "Residencia sobre avenida con gran terreno",
+    "location": "La Paz, Canelones",
+    "operation": "Venta",
+    "kind": "Casa",
+    "price": 280000,
+    "currency": "USD",
+    "bedrooms": 3,
+    "bathrooms": 1,
+    "area": 180,
+    "landArea": 2500,
+    "areaLabel": "Superficie edificada",
+    "description": "La Paz\nSobre Avenida y en zona comercial\nVENTA o ALQUILER\nde elegante residencia con Gran Terreno.\nOportunidad de inversión.\nInformación y visitas:\n094 163 486 y 094 952 668",
+    "image": "/images/properties/189CAGV/01.jpg",
+    "images": ["/images/properties/189CAGV/01.jpg"],
+    "published": true,
+    "sourceUrl": "http://www.gonzalomartinez.com.uy/bc/ref.asp?op=V&id=189&ref=189CAGV",
+    "sourceDetailUrl": "http://www.gonzalomartinez.com.uy/bc/inmueble.asp?idi=&pag=casa&juntas=s&id=189&ref=189CAGV&op=V",
+    "importedAt": "2026-11-26T17:56:02+00:00",
+    "sourceDetails": [
+      {
+        "section": "UBICACION",
+        "label": "DIRECCION",
+        "value": "LA PAZ"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "PRECIO",
+        "value": "US$280.000"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "ACEPTA PRESTAMO HIPOTECARIO",
+        "value": "NO"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "PERMUTA",
+        "value": "NO"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "ALQUILADO",
+        "value": "NO"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "PRECIO VENTA",
+        "value": "SIN FINANCIACION"
+      },
+      {
+        "section": "PRECIO VENTA",
+        "label": "GASTOS COMUNES",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "SUPERFICIE EDIFICADA",
+        "value": "180m²"
+      },
+      {
+        "section": "DETALLES",
+        "label": "SUPERFICIE TERRENO",
+        "value": "2.500m²"
+      },
+      {
+        "section": "DETALLES",
+        "label": "METROS FRENTE",
+        "value": "20m"
+      },
+      {
+        "section": "DETALLES",
+        "label": "AÑO DE CONSTRUCCION APROX.",
+        "value": "1970"
+      },
+      {
+        "section": "DETALLES",
+        "label": "ESQUINA",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "PROPIEDAD HORIZONTAL",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "CASA AL FONDO",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "BARRIO PRIVADO",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "COUNTRY",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "PLANTAS",
+        "value": "1"
+      },
+      {
+        "section": "DETALLES",
+        "label": "PLANTA ALTA",
+        "value": "NO"
+      },
+      {
+        "section": "DETALLES",
+        "label": "TECHO",
+        "value": "TEJAS"
+      },
+      {
+        "section": "DETALLES",
+        "label": "ESTADO",
+        "value": "BUEN ESTADO"
+      },
+      {
+        "section": "DORMITORIOS",
+        "label": "DORMITORIOS",
+        "value": "3"
+      },
+      {
+        "section": "DORMITORIOS",
+        "label": "EN SUITE",
+        "value": "0"
+      },
+      {
+        "section": "DORMITORIOS",
+        "label": "DORMITORIOS CON PLACAR",
+        "value": "0"
+      },
+      {
+        "section": "DORMITORIOS",
+        "label": "DORMITORIO DE SERVICIO",
+        "value": "NO"
+      },
+      {
+        "section": "BAÑOS",
+        "label": "BAÑOS",
+        "value": "1"
+      },
+      {
+        "section": "BAÑOS",
+        "label": "JACUZZI",
+        "value": "NO"
+      },
+      {
+        "section": "BAÑOS",
+        "label": "TOILETTES",
+        "value": "0"
+      },
+      {
+        "section": "BAÑOS",
+        "label": "BAÑO DE SERVICIO",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "KITCHENETTE",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "COCINA CON OFFICE",
+        "value": "SI"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "LIVING",
+        "value": "SI"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "LIVING-COMEDOR",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "COMEDOR",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "ESTAR",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "ESCRITORIO",
+        "value": "NO"
+      },
+      {
+        "section": "INTERIOR",
+        "label": "HOGAR",
+        "value": "SI"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "LAVADERO",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "DEPOSITO",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "BALCON",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "TERRAZA",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "ACCESO A AZOTEA",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "PATIO",
+        "value": "SI"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "PARRILLERO",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "BARBACOA",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "PARQUE",
+        "value": "SI"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "JARDIN",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "SISTEMA DE RIEGO",
+        "value": "NO"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "FONDO",
+        "value": "SI"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "CERRAMIENTO PERIMETRAL",
+        "value": "SI"
+      },
+      {
+        "section": "EXTERIOR",
+        "label": "SOTANO",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "AMUEBLADO",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "TV",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "PLAZAS (camas)",
+        "value": "0"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "COCINA",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "HELADERA",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "MICROONDAS",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "LAVARROPA",
+        "value": "NO"
+      },
+      {
+        "section": "EQUIPAMIENTO",
+        "label": "LAVAVAJILLA",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "CALEFACCION",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "AIRE ACONDICIONADO",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "GAS POR CAÑERIA",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "TELEFONO",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "WIFI",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "TV CABLE",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "MUCAMA",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "ALARMA",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "PORTERO ELECTRICO",
+        "value": "NO"
+      },
+      {
+        "section": "SERVICIOS Y ACCESORIOS",
+        "label": "VIGILANCIA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "PISCINA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "PISCINA CUBIERTA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "PISCINA CLIMATIZADA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "SAUNA",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "SALA JUEGOS",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "GIMNASIO",
+        "value": "NO"
+      },
+      {
+        "section": "AREAS RECREATIVAS",
+        "label": "CANCHAS DEPORTIVAS",
+        "value": "NO"
+      },
+      {
+        "section": "ESTACIONAMIENTO",
+        "label": "GARAJE",
+        "value": "NO"
+      },
+      {
+        "section": "ESTACIONAMIENTO",
+        "label": "COCHERA",
+        "value": "NO"
+      }
+    ],
+    "sourceImageUrls": [
+      "https://www.sasua.net/fotostemp3/189CAGV_20240423105236_41_x.jpg"
+    ],
+    "sourceText": "Ref. 189CAGV casa\nUBICACION\n· | DIRECCION | LA PAZ\nDepto. CANELONES\nPRECIO VENTA\n· | PRECIO | US$280.000\n· | ACEPTA PRESTAMO HIPOTECARIO | NO\n· | PERMUTA | NO\n· | ALQUILADO | NO\n· | SIN FINANCIACION\nGASTOS COMUNES | NO\nDETALLES\n· | SUPERFICIE EDIFICADA | 180m²\n· | SUPERFICIE TERRENO | 2.500m²\n· | METROS FRENTE | 20m\n· | AÑO DE CONSTRUCCION APROX. | 1970\n· | ESQUINA | NO\n· | PROPIEDAD HORIZONTAL | NO\n· | CASA AL FONDO | NO\n· | BARRIO PRIVADO | NO\n· | COUNTRY | NO\n· | PLANTAS | 1\n· | PLANTA ALTA | NO\n· | TECHO | TEJAS\n· | ESTADO | BUEN ESTADO\nDORMITORIOS\n· | DORMITORIOS | 3\n· | EN SUITE | 0\n· | DORMITORIOS CON PLACAR | 0\n· | DORMITORIO DE SERVICIO | NO\nBAÑOS\n· | BAÑOS | 1\n· | JACUZZI | NO\n· | TOILETTES | 0\n· | BAÑO DE SERVICIO | NO\nINTERIOR\n· | KITCHENETTE | NO\n· | COCINA CON OFFICE | SI\n· | LIVING | SI\n· | LIVING-COMEDOR | NO\n· | COMEDOR | NO\n· | ESTAR | NO\n· | ESCRITORIO | NO\n· | HOGAR | SI\nEXTERIOR\n· | LAVADERO | NO\n· | DEPOSITO | NO\n· | BALCON | NO\n· | TERRAZA | NO\n· | ACCESO A AZOTEA | NO\n· | PATIO | SI\n· | PARRILLERO | NO\n· | BARBACOA | NO\n· | PARQUE | SI\n· | JARDIN | NO\n· | SISTEMA DE RIEGO | NO\n· | FONDO | SI\n· | CERRAMIENTO PERIMETRAL | SI\n· | SOTANO | NO\nEQUIPAMIENTO\n· | AMUEBLADO | NO\n· | TV | NO\n· | PLAZAS (camas) | 0\n· | COCINA | NO\n· | HELADERA | NO\n· | MICROONDAS | NO\n· | LAVARROPA | NO\n· | LAVAVAJILLA | NO\nSERVICIOS Y ACCESORIOS\n· | CALEFACCION | NO\n· | AIRE ACONDICIONADO | NO\n· | GAS POR CAÑERIA | NO\n· | TELEFONO | NO\n· | WIFI | NO\n· | TV CABLE | NO\n· | MUCAMA | NO\n· | ALARMA | NO\n· | PORTERO ELECTRICO | NO\n· | VIGILANCIA | NO\nAREAS RECREATIVAS\n· | PISCINA | NO\n· | PISCINA CUBIERTA | NO\n· | PISCINA CLIMATIZADA | NO\n· | SAUNA | NO\n· | SALA JUEGOS | NO\n· | GIMNASIO | NO\n· | CANCHAS DEPORTIVAS | NO\nESTACIONAMIENTO\n· | GARAJE | NO\n· | COCHERA | NO"
+  }
+]

@@ -21,9 +21,10 @@ import {
   Handshake,
 } from "lucide-react";
 import "./style.css";
-import { demoProperties } from "./demo.js";
+import properties from "./data/properties.json";
+import PropertyGallery from "./PropertyGallery.jsx";
 
-const DEMO = import.meta.env.VITE_DEMO_MODE !== "false";
+const STATIC_CATALOG = import.meta.env.VITE_CATALOG_SOURCE !== "api";
 const whatsapp = (message = "Hola, me gustaría consultar por una propiedad.") =>
   `https://wa.me/59894163486?text=${encodeURIComponent(message)}`;
 const normalize = (text) =>
@@ -33,7 +34,9 @@ const normalize = (text) =>
     .toLowerCase();
 const API = import.meta.env.VITE_API_URL || "";
 const money = (p) =>
-  `${p.currency === "USD" ? "USD" : "$"} ${Number(p.price).toLocaleString("es-UY")}`;
+  p.price == null
+    ? "Consultar precio"
+    : `${p.currency === "USD" ? "USD" : "$"} ${Number(p.price).toLocaleString("es-UY")}`;
 const empty = {
   title: "",
   location: "",
@@ -49,8 +52,8 @@ const empty = {
   published: true,
 };
 async function request(path, options = {}) {
-  if (DEMO && path === "/api/properties")
-    return structuredClone(demoProperties);
+  if (STATIC_CATALOG && path === "/api/properties")
+    return structuredClone(properties);
   const response = await fetch(API + path, options);
   if (!response.ok) {
     let error;
@@ -235,6 +238,7 @@ export default function App() {
   if (sort !== "destacadas")
     visible = [...visible].sort(
       (a, b) =>
+        (a.price == null) - (b.price == null) ||
         a.currency.localeCompare(b.currency) ||
         (sort === "menor" ? a.price - b.price : b.price - a.price),
     );
@@ -650,7 +654,7 @@ export default function App() {
             <p className="result-count">
               {visible.length}{" "}
               {visible.length === 1 ? "propiedad" : "propiedades"} para
-              descubrir {DEMO && <span> · Catálogo de demostración</span>}
+              descubrir
             </p>
             <div className="grid">
               {visible.map((p) => (
@@ -674,7 +678,11 @@ export default function App() {
                           ? "En alquiler"
                           : "En pozo"}
                     </span>
-                    <span className="photo-count">{p.kind}</span>
+                    <span className="photo-count">
+                      {p.images?.length
+                        ? `${p.images.length} ${p.images.length === 1 ? "foto" : "fotos"}`
+                        : p.kind}
+                    </span>
                   </button>
                   <div className="card-body">
                     <p className="location">
@@ -703,7 +711,9 @@ export default function App() {
                       )}
                       <span>
                         <Maximize size={15} />
-                        {p.area.toLocaleString("es-UY")} m²
+                        {p.area != null
+                          ? `${p.area.toLocaleString("es-UY")} m²`
+                          : "Superficie a consultar"}
                       </span>
                       <button
                         aria-label={`Ver ficha de ${p.title}`}
@@ -899,15 +909,7 @@ export default function App() {
       )}
       {selected && (
         <Modal label={selected.title} onClose={() => setSelected(null)}>
-          <img
-            className="detail-image"
-            src={
-              selected.image.startsWith("/api/")
-                ? API + selected.image
-                : selected.image
-            }
-            alt={selected.title}
-          />
+          <PropertyGallery key={selected.id} property={selected} api={API} />
           <div className="detail-body">
             <p className="eyebrow">
               {selected.operation} · {selected.kind}
@@ -915,15 +917,23 @@ export default function App() {
             <h2>{selected.title}</h2>
             <p>{selected.location}</p>
             <p className="price">{money(selected)}</p>
-            <p>
-              {selected.kind !== "Terreno" && (
-                <>
-                  {selected.bedrooms} dormitorios · {selected.bathrooms}{" "}
-                  {selected.bathrooms === 1 ? "baño" : "baños"} ·{" "}
-                </>
-              )}
-              {selected.area.toLocaleString("es-UY")} m²
+            <p className="property-reference">
+              Referencia: {selected.reference || selected.id}
             </p>
+            <p>
+              {selected.bedrooms != null &&
+                selected.kind !== "Terreno" &&
+                `${selected.bedrooms} dormitorios · `}
+              {selected.bathrooms != null &&
+                `${selected.bathrooms} ${selected.bathrooms === 1 ? "baño" : "baños"} · `}
+              {selected.area != null
+                ? `${selected.area.toLocaleString("es-UY")} m²${selected.areaLabel === "Superficie edificada" ? " edificados" : ""}`
+                : "Superficie a consultar"}
+            </p>
+            {selected.landArea != null &&
+              selected.landArea !== selected.area && (
+                <p>Terreno: {selected.landArea.toLocaleString("es-UY")} m²</p>
+              )}
             <p>{selected.description}</p>
             <a
               className="primary"
@@ -936,10 +946,31 @@ export default function App() {
               Consultar por esta propiedad <ArrowUpRight size={18} />
             </a>
             <small>
-              {DEMO
-                ? "Propiedad de demostración. Fotos, precios y disponibilidad son ilustrativos."
-                : "Consultá disponibilidad y condiciones con nuestro equipo."}
+              Consultá disponibilidad y condiciones con nuestro equipo.
             </small>
+            {selected.sourceDetails?.length > 0 && (
+              <details className="property-details">
+                <summary>Ver características completas</summary>
+                <dl>
+                  {selected.sourceDetails.map((field, index) => (
+                    <div key={`${field.section}-${field.label}-${index}`}>
+                      <dt>{field.label.toLocaleLowerCase("es-UY")}</dt>
+                      <dd>{field.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </details>
+            )}
+            {selected.sourceUrl && (
+              <a
+                className="text-link"
+                href={selected.sourceUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Ver publicación original <ArrowUpRight size={16} />
+              </a>
+            )}
           </div>
         </Modal>
       )}

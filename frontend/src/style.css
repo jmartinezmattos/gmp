@@ -859,6 +859,94 @@ dialog::backdrop {
   height: 310px;
   object-fit: cover;
 }
+.gallery-main {
+  position: relative;
+  background: var(--mist);
+}
+.gallery-main .detail-image {
+  display: block;
+  object-fit: contain;
+}
+.gallery-controls {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 4px;
+  border-radius: 5px;
+  color: white;
+  background: #173c50eb;
+  font-size: 12px;
+}
+.gallery-controls button {
+  width: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  color: white;
+  background: transparent;
+}
+.gallery-thumbnails {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 12px;
+}
+.gallery-thumbnails button {
+  flex: 0 0 72px;
+  height: 55px;
+  padding: 2px;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+}
+.gallery-thumbnails button[aria-pressed="true"] {
+  border-color: var(--teal);
+}
+.gallery-thumbnails img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 2px;
+}
+.detail-body > p:not(.price) {
+  white-space: pre-line;
+}
+.property-reference {
+  color: var(--muted);
+  font-size: 11px;
+}
+.property-details {
+  margin-top: 24px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  font-size: 12px;
+}
+.property-details summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 12px 0;
+}
+.property-details dl > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+}
+.property-details dt {
+  color: var(--muted);
+}
+.property-details dt::first-letter {
+  text-transform: uppercase;
+}
+.property-details dd {
+  margin: 0;
+}
 .detail-body {
   padding: 30px;
 }
