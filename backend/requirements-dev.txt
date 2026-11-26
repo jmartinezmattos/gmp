@@ -1,0 +1,2 @@
+# Local/CI tooling and production dependencies, pinned together.
+-r requirements-dev.lock.txt

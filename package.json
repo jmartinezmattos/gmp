@@ -1,0 +1,29 @@
+{
+  "name": "gmp-propiedades",
+  "private": true,
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace frontend",
+    "build": "npm run build --workspace frontend",
+    "dev:backend": "python -m uvicorn backend.app:app --reload --port 8006",
+    "lint": "eslint .",
+    "test": "npm run test --workspace frontend",
+    "test:coverage": "npm run test:coverage --workspace frontend",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "security:js": "npm audit --audit-level=moderate",
+    "check": "npm run lint && npm run format:check && npm test && npm run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^26.6.11",
+    "eslint": "^9.39.5",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1",
+    "typescript": "^7.0.2"
+  }
+}

@@ -221,3 +221,16 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# GMP / frontend / local state
+node_modules/
+frontend/dist/
+coverage/
+.env.*
+!.env.example
+!**/.env.example
+.vercel/
+.playwright-cli/
+output/
+*.db
+*.db-journal

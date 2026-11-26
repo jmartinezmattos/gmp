@@ -1,0 +1,339 @@
+import os
+from datetime import UTC, datetime, timedelta
+from io import BytesIO
+from unittest.mock import Mock
+
+import jwt
+
+os.environ["DATABASE_URL"] = "sqlite://"
+os.environ["ADMIN_TOKEN"] = "test-only-token-with-at-least-32-characters"
+
+import pytest
+from fastapi.testclient import TestClient
+from PIL import Image
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+from sqlalchemy.pool import StaticPool
+
+import backend.app as api
+from backend.app import Base, app, db
+
+
+@pytest.fixture
+def client():
+    engine = create_engine(
+        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+    )
+    Base.metadata.create_all(engine)
+
+    def session():
+        with Session(engine) as value:
+            yield value
+
+    app.dependency_overrides[db] = session
+    with TestClient(app) as value:
+        yield value
+    app.dependency_overrides.clear()
+    engine.dispose()
+
+
+AUTH = {"Authorization": "Bearer test-only-token-with-at-least-32-characters"}
+PAYLOAD = dict(
+    title="Casa de prueba",
+    location="Pocitos, Montevideo",
+    operation="Venta",
+    kind="Casa",
+    price=200000,
+    currency="USD",
+    bedrooms=2,
+    bathrooms=1,
+    area=90,
+    description="Descripción de prueba de la propiedad.",
+    image="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0",
+    published=False,
+)
+
+
+def test_authorization(client):
+    assert client.post("/api/admin/properties", json=PAYLOAD).status_code == 401
+    assert (
+        client.get(
+            "/api/admin/properties", headers={"Authorization": "Bearer incorrecto"}
+        ).status_code
+        == 401
+    )
+
+
+def test_publish_edit_and_hide(client):
+    created = client.post("/api/admin/properties", json=PAYLOAD, headers=AUTH)
+    assert created.status_code == 201, created.text
+    assert client.get("/api/properties").json() == []
+    key = created.json()["id"]
+    published = {**PAYLOAD, "published": True, "title": "Casa actualizada"}
+    assert (
+        client.put(f"/api/admin/properties/{key}", json=published, headers=AUTH).status_code == 200
+    )
+    assert client.get("/api/properties").json()[0]["title"] == "Casa actualizada"
+    assert client.put(f"/api/admin/properties/{key}", json=PAYLOAD, headers=AUTH).status_code == 200
+    assert client.get("/api/properties").json() == []
+
+
+def test_invalid_payload(client):
+    assert (
+        client.post(
+            "/api/admin/properties", json={**PAYLOAD, "price": -1}, headers=AUTH
+        ).status_code
+        == 422
+    )
+    assert (
+        client.post(
+            "/api/admin/properties", json={**PAYLOAD, "image": "javascript:alert(1)"}, headers=AUTH
+        ).status_code
+        == 422
+    )
+    assert (
+        client.post(
+            "/api/admin/properties", json={**PAYLOAD, "unexpected": True}, headers=AUTH
+        ).status_code
+        == 422
+    )
+    assert (
+        client.put("/api/admin/properties/missing", json=PAYLOAD, headers=AUTH).status_code == 404
+    )
+
+
+def test_upload_validation(client):
+    assert (
+        client.post(
+            "/api/admin/images",
+            files={"file": ("image.png", b"not an image", "image/png")},
+            headers=AUTH,
+        ).status_code
+        == 422
+    )
+    assert (
+        client.post(
+            "/api/admin/images",
+            files={"file": ("image.png", b"x" * (5 * 1024 * 1024 + 1), "image/png")},
+            headers=AUTH,
+        ).status_code
+        == 413
+    )
+
+
+def test_cors(client):
+    response = client.options(
+        "/api/admin/properties",
+        headers={"Origin": "https://untrusted.example", "Access-Control-Request-Method": "POST"},
+    )
+    assert "access-control-allow-origin" not in response.headers
+
+
+def test_en_pozo_and_land(client):
+    assert (
+        client.post(
+            "/api/admin/properties", json={**PAYLOAD, "operation": "En pozo"}, headers=AUTH
+        ).status_code
+        == 201
+    )
+    result = client.post(
+        "/api/admin/properties",
+        json={
+            **PAYLOAD,
+            "kind": "Terreno",
+            "bedrooms": 0,
+            "bathrooms": 0,
+            "area": 24000,
+            "published": True,
+        },
+        headers=AUTH,
+    )
+    assert result.status_code == 201
+    assert client.get("/api/properties").json()[0]["kind"] == "Terreno"
+
+
+def test_admin_list_and_headers(client):
+    client.post("/api/admin/properties", json=PAYLOAD, headers=AUTH)
+    response = client.get("/api/admin/properties", headers=AUTH)
+    assert len(response.json()) == 1
+    assert response.headers["cache-control"] == "no-store"
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert client.get("/api/health").json() == {"status": "ok"}
+
+
+def test_missing_admin_configuration(client, monkeypatch):
+    monkeypatch.setenv("ADMIN_TOKEN", "")
+    assert client.get("/api/admin/properties", headers=AUTH).status_code == 503
+
+
+def test_storage_roundtrip_and_reencoding(client, monkeypatch):
+    objects = {}
+    fake = Mock()
+
+    def put(**values):
+        objects[values["Key"]] = values["Body"]
+
+    def get(**values):
+        return {"Body": BytesIO(objects[values["Key"]])}
+
+    fake.put_object.side_effect = put
+    fake.get_object.side_effect = get
+    monkeypatch.setattr(api, "storage", lambda: fake)
+    png = BytesIO()
+    Image.new("RGB", (2400, 20), (10, 40, 30)).save(png, format="PNG")
+    result = client.post(
+        "/api/admin/images",
+        headers=AUTH,
+        files={"file": ("picture.png", png.getvalue(), "image/png")},
+    )
+    assert result.status_code == 200
+    path = result.json()["url"]
+    response = client.get(path)
+    assert response.status_code == 200
+    picture = Image.open(BytesIO(response.content))
+    assert picture.format == "JPEG"
+    assert max(picture.size) <= 2000
+    assert response.headers["content-type"] == "image/jpeg"
+    assert (
+        client.post(
+            "/api/admin/properties", json={**PAYLOAD, "image": path}, headers=AUTH
+        ).status_code
+        == 201
+    )
+
+
+def test_invalid_and_missing_images(client, monkeypatch):
+    assert client.get("/api/images/invalid.jpg").status_code == 404
+    assert client.get("/api/images/00000000-0000-0000-0000-000000000000").status_code == 404
+    fake = Mock()
+    fake.get_object.side_effect = OSError("internal credential details")
+    monkeypatch.setattr(api, "storage", lambda: fake)
+    response = client.get("/api/images/00000000-0000-0000-0000-000000000000.jpg")
+    assert response.status_code == 404
+    assert "credential" not in response.text
+
+
+def test_storage_configuration(client, monkeypatch):
+    for key in [
+        "AWS_ENDPOINT_URL_S3",
+        "S3_ENDPOINT_URL",
+        "AWS_ACCESS_KEY_ID",
+        "AWS_SECRET_ACCESS_KEY",
+    ]:
+        monkeypatch.delenv(key, raising=False)
+    assert client.get("/api/images/00000000-0000-0000-0000-000000000000.jpg").status_code == 503
+    monkeypatch.setenv("AWS_ENDPOINT_URL_S3", "https://storage.example.com")
+    monkeypatch.setenv("AWS_ACCESS_KEY_ID", "test-access-key")
+    monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "test-secret-for-mocked-storage")
+    fake = Mock()
+    monkeypatch.setattr(api.boto3, "client", fake)
+    api.storage()
+    assert fake.call_args.kwargs["config"].s3["addressing_style"] == "path"
+
+
+@pytest.fixture
+def account(client):
+    iterator = app.dependency_overrides[db]()
+    session = next(iterator)
+    user = api.AdminUser(
+        username="test-admin", password_hash=api.password_hasher.hash("local-test-password-only")
+    )
+    session.add(user)
+    session.commit()
+    session.refresh(user)
+    key = user.id
+    iterator.close()
+    return key
+
+
+def test_login_session_and_no_secret_disclosure(client, account):
+    response = client.post(
+        "/api/auth/login", json={"username": "test-admin", "password": "local-test-password-only"}
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["expires_in"] == 3600
+    assert response.headers["cache-control"] == "no-store"
+    assert "local-test-password-only" not in response.text
+    assert "password_hash" not in response.text
+    auth = {"Authorization": f"Bearer {data['access_token']}"}
+    assert client.get("/api/admin/properties", headers=auth).status_code == 200
+    assert client.post("/api/admin/properties", json=PAYLOAD, headers=auth).status_code == 201
+
+
+def test_login_unknown_and_wrong_password(client, account):
+    for username in ["test-admin", "unknown-admin"]:
+        response = client.post(
+            "/api/auth/login", json={"username": username, "password": "incorrect-test-password"}
+        )
+        assert response.status_code == 401
+        assert response.json()["detail"] == "Usuario o contraseña incorrectos"
+    response = client.post(
+        "/api/auth/login", json={"username": "test-admin", "password": "secret-" + ("x" * 300)}
+    )
+    assert response.status_code == 422
+    assert "secret-" not in response.text
+
+
+def test_login_lockout_is_persistent(client, account):
+    for _ in range(5):
+        assert (
+            client.post(
+                "/api/auth/login",
+                json={"username": "test-admin", "password": "incorrect-test-password"},
+            ).status_code
+            == 401
+        )
+    response = client.post(
+        "/api/auth/login", json={"username": "test-admin", "password": "local-test-password-only"}
+    )
+    assert response.status_code == 429
+    assert response.headers["retry-after"] == "900"
+
+
+def test_session_expiration_and_revocation(client, account):
+    now = datetime.now(UTC)
+    expired = jwt.encode(
+        {
+            "sub": account,
+            "iat": now - timedelta(hours=2),
+            "exp": now - timedelta(hours=1),
+            "iss": "gmp-api",
+            "aud": "gmp-admin",
+            "ver": 0,
+        },
+        os.environ["ADMIN_TOKEN"],
+        algorithm="HS256",
+    )
+    assert (
+        client.get(
+            "/api/admin/properties", headers={"Authorization": f"Bearer {expired}"}
+        ).status_code
+        == 401
+    )
+    login = client.post(
+        "/api/auth/login", json={"username": "test-admin", "password": "local-test-password-only"}
+    ).json()
+    iterator = app.dependency_overrides[db]()
+    session = next(iterator)
+    user = session.get(api.AdminUser, account)
+    user.token_version += 1
+    session.commit()
+    iterator.close()
+    assert (
+        client.get(
+            "/api/admin/properties", headers={"Authorization": f"Bearer {login['access_token']}"}
+        ).status_code
+        == 401
+    )
+
+
+def test_login_unconfigured(client, monkeypatch):
+    monkeypatch.setenv("ADMIN_TOKEN", "")
+    assert (
+        client.post(
+            "/api/auth/login",
+            json={"username": "test-admin", "password": "local-test-password-only"},
+        ).status_code
+        == 503
+    )

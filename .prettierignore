@@ -1,0 +1,8 @@
+node_modules
+frontend/dist
+coverage
+.venv
+output
+.playwright-cli
+backend
+package-lock.json

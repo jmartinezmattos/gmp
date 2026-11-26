@@ -1,0 +1,9 @@
+.git
+.venv
+.env*
+**/.env*
+!**/.env.example
+backend/local.db
+output
+**/coverage
+**/__pycache__
