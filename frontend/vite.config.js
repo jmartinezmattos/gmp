@@ -1,5 +1,7 @@
 import { defineConfig } from "vitest/config";
 export default defineConfig({
+  // Only VITE_* variables are exposed; Neon credentials stay on the FastAPI server.
+  envDir: "..",
   server: { proxy: { "/api": "http://127.0.0.1:8006" } },
   test: {
     testTimeout: 15000,

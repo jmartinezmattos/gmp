@@ -234,3 +234,4 @@ coverage/
 output/
 *.db
 *.db-journal
+.neon

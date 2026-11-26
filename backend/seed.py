@@ -5,6 +5,8 @@ from backend.app import Base, Property, engine
 
 
 def seed():
+    if engine.dialect.name != "sqlite":
+        raise SystemExit("El seed de demostración solo se permite en SQLite local.")
     Base.metadata.create_all(engine)
     with Session(engine) as session:
         if session.scalar(select(Property.id).limit(1)):

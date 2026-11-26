@@ -20,8 +20,26 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from PIL import Image, UnidentifiedImageError
 from pwdlib import PasswordHash
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, SecretStr
-from sqlalchemy import Boolean, DateTime, Integer, Numeric, String, Text, create_engine, select
-from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    DateTime,
+    ForeignKey,
+    Integer,
+    Numeric,
+    String,
+    Text,
+    create_engine,
+    select,
+)
+from sqlalchemy.orm import (
+    DeclarativeBase,
+    Mapped,
+    Session,
+    mapped_column,
+    relationship,
+    selectinload,
+)
 from sqlalchemy.pool import NullPool
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -78,11 +96,40 @@ class Property(Base):
     price: Mapped[Decimal] = mapped_column(Numeric(14, 2))
     currency: Mapped[str] = mapped_column(String(3), default="USD")
     bedrooms: Mapped[int] = mapped_column(Integer)
-    bathrooms: Mapped[int] = mapped_column(Integer)
+    bathrooms: Mapped[int | None] = mapped_column(Integer, nullable=True)
     area: Mapped[int] = mapped_column(Integer)
     description: Mapped[str] = mapped_column(Text)
     image: Mapped[str] = mapped_column(String(2048))
     published: Mapped[bool] = mapped_column(Boolean, default=True)
+    reference: Mapped[str | None] = mapped_column(String(64), unique=True, nullable=True)
+    landArea: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    areaLabel: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    sourceUrl: Mapped[str | None] = mapped_column(Text, nullable=True)
+    sourceDetailUrl: Mapped[str | None] = mapped_column(Text, nullable=True)
+    importedAt: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    sourceDetails: Mapped[list] = mapped_column(JSON, default=list)
+    sourceImageUrls: Mapped[list] = mapped_column(JSON, default=list)
+    sourceText: Mapped[str | None] = mapped_column(Text, nullable=True)
+    photos: Mapped[list["PropertyImage"]] = relationship(
+        cascade="all, delete-orphan", order_by="PropertyImage.position"
+    )
+
+    @property
+    def images(self):
+        return [photo.url for photo in self.photos]
+
+
+class PropertyImage(Base):
+    __tablename__ = "property_images"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
+    property_id: Mapped[str] = mapped_column(ForeignKey("properties.id"), index=True)
+    position: Mapped[int] = mapped_column(Integer)
+    storage_key: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    external_url: Mapped[str | None] = mapped_column(String(2048), nullable=True)
+
+    @property
+    def url(self):
+        return f"/api/images/{self.storage_key}" if self.storage_key else self.external_url
 
 
 class PropertyInput(BaseModel):
@@ -94,11 +141,21 @@ class PropertyInput(BaseModel):
     price: Decimal = Field(gt=0, le=99999999999, decimal_places=2)
     currency: Literal["USD", "UYU"] = "USD"
     bedrooms: int = Field(ge=0, le=100)
-    bathrooms: int = Field(ge=0, le=100)
+    bathrooms: int | None = Field(ge=0, le=100)
     area: int = Field(gt=0, le=10000000)
     description: str = Field(min_length=10, max_length=10000)
     image: str = Field(max_length=2048)
     published: bool = True
+    reference: str | None = Field(default=None, max_length=64)
+    landArea: int | None = Field(default=None, ge=0, le=1000000000)
+    areaLabel: str | None = Field(default=None, max_length=80)
+    images: list[str] = Field(default_factory=list, max_length=100)
+    sourceUrl: str | None = Field(default=None, max_length=2048)
+    sourceDetailUrl: str | None = Field(default=None, max_length=2048)
+    importedAt: str | None = Field(default=None, max_length=40)
+    sourceDetails: list[dict[str, str]] = Field(default_factory=list, max_length=300)
+    sourceImageUrls: list[str] = Field(default_factory=list, max_length=100)
+    sourceText: str | None = Field(default=None, max_length=50000)
 
 
 class PropertyOutput(PropertyInput):
@@ -236,7 +293,11 @@ def health():
 @app.get("/api/properties", response_model=list[PropertyOutput])
 def properties(session: Session = Depends(db)):
     return session.scalars(
-        select(Property).where(Property.published.is_(True)).order_by(Property.id).limit(200)
+        select(Property)
+        .options(selectinload(Property.photos))
+        .where(Property.published.is_(True))
+        .order_by(Property.id)
+        .limit(200)
     ).all()
 
 
@@ -244,22 +305,46 @@ def properties(session: Session = Depends(db)):
     "/api/admin/properties", dependencies=[Depends(admin)], response_model=list[PropertyOutput]
 )
 def admin_properties(session: Session = Depends(db)):
-    return session.scalars(select(Property).order_by(Property.id).limit(500)).all()
+    return session.scalars(
+        select(Property).options(selectinload(Property.photos)).order_by(Property.id).limit(500)
+    ).all()
 
 
 def valid_image(value):
-    if (
-        value.startswith("/api/images/")
-        and len(value.split("/")[-1]) == 40
-        and value.endswith(".jpg")
-    ):
-        return
+    if value.startswith("/api/images/"):
+        from uuid import UUID
+
+        key = value.removeprefix("/api/images/")
+        try:
+            if not key.endswith(".jpg") or str(UUID(key[:-4])) != key[:-4]:
+                raise ValueError()
+            return
+        except ValueError:
+            raise HTTPException(422, "Referencia de imagen inválida")
     try:
         url = HttpUrl(value)
         if url.scheme != "https":
             raise ValueError()
     except ValueError:
         raise HTTPException(422, "La imagen debe ser una URL HTTPS o una foto subida")
+
+
+def apply_property(item, payload):
+    urls = list(dict.fromkeys([payload.image, *payload.images]))
+    for url in urls:
+        valid_image(url)
+    for key, value in payload.model_dump(exclude={"images"}).items():
+        setattr(item, key, value)
+    item.photos = [
+        PropertyImage(
+            position=index,
+            storage_key=url.removeprefix("/api/images/")
+            if url.startswith("/api/images/")
+            else None,
+            external_url=None if url.startswith("/api/images/") else url,
+        )
+        for index, url in enumerate(urls)
+    ]
 
 
 @app.post(
@@ -269,8 +354,8 @@ def valid_image(value):
     status_code=201,
 )
 def create(payload: PropertyInput, session: Session = Depends(db)):
-    valid_image(payload.image)
-    item = Property(**payload.model_dump())
+    item = Property()
+    apply_property(item, payload)
     session.add(item)
     session.commit()
     session.refresh(item)
@@ -283,12 +368,10 @@ def create(payload: PropertyInput, session: Session = Depends(db)):
     response_model=PropertyOutput,
 )
 def update(property_id: str, payload: PropertyInput, session: Session = Depends(db)):
-    valid_image(payload.image)
     item = session.get(Property, property_id)
     if not item:
         raise HTTPException(404, "Propiedad no encontrada")
-    for key, value in payload.model_dump().items():
-        setattr(item, key, value)
+    apply_property(item, payload)
     session.commit()
     session.refresh(item)
     return item

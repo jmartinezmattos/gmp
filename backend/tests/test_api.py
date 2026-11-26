@@ -337,3 +337,76 @@ def test_login_unconfigured(client, monkeypatch):
         ).status_code
         == 503
     )
+
+
+def test_gallery_metadata_survives_edit_and_publication(client):
+    payload = {
+        **PAYLOAD,
+        "bathrooms": None,
+        "reference": "GMP-REAL",
+        "landArea": 500,
+        "sourceDetails": [{"section": "DETALLES", "label": "FONDO", "value": "SI"}],
+        "sourceUrl": "http://www.gonzalomartinez.com.uy/bc/ref.asp?ref=GMP-REAL",
+        "images": [PAYLOAD["image"], "https://example.com/second.jpg"],
+    }
+    created = client.post("/api/admin/properties", json=payload, headers=AUTH)
+    assert created.status_code == 201
+    row = created.json()
+    assert row["images"] == payload["images"]
+    assert row["bathrooms"] is None
+    property_id = row.pop("id")
+    row["published"] = True
+    response = client.put(f"/api/admin/properties/{property_id}", json=row, headers=AUTH)
+    assert response.status_code == 200
+    public = client.get("/api/properties").json()[0]
+    for field in ("images", "sourceDetails", "sourceUrl", "reference", "landArea", "bathrooms"):
+        assert public[field] == payload[field]
+
+
+def test_gallery_rejects_unsafe_urls_and_malformed_keys(client):
+    for url in ("javascript:alert(1)", "/api/images/" + "x" * 36 + ".jpg"):
+        response = client.post(
+            "/api/admin/properties", json={**PAYLOAD, "images": [url]}, headers=AUTH
+        )
+        assert response.status_code == 422
+
+
+def test_real_catalog_import_is_idempotent_and_preserves_edits(client, monkeypatch):
+    from botocore.exceptions import ClientError
+
+    from backend import import_catalog as importer
+
+    iterator = app.dependency_overrides[db]()
+    session = next(iterator)
+    monkeypatch.setattr(importer, "engine", session.get_bind())
+    objects = {}
+    fake = Mock()
+
+    def get(**values):
+        if values["Key"] not in objects:
+            raise ClientError({"Error": {"Code": "NoSuchKey"}}, "GetObject")
+        return {"Body": BytesIO(objects[values["Key"]])}
+
+    def put(**values):
+        objects[values["Key"]] = values["Body"]
+
+    fake.get_object.side_effect = get
+    fake.put_object.side_effect = put
+    monkeypatch.setattr(importer, "storage", lambda: fake)
+    importer.import_catalog()
+    importer.import_catalog()
+    assert fake.put_object.call_count == 45
+    catalog = client.get("/api/properties").json()
+    assert len(catalog) == 9
+    assert sum(len(row["images"]) for row in catalog) == 45
+    item = catalog[0]
+    property_id = item.pop("id")
+    item["title"] = "Cambio del administrador"
+    assert (
+        client.put(f"/api/admin/properties/{property_id}", json=item, headers=AUTH).status_code
+        == 200
+    )
+    with pytest.raises(RuntimeError, match="no se sobrescribieron"):
+        importer.import_catalog()
+    assert client.get("/api/properties").json()[0]["title"] == item["title"]
+    iterator.close()

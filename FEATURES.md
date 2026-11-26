@@ -1,12 +1,15 @@
 # Funcionalidades de GMP
 
 - Inicio propio con búsqueda por zona y tipo, venta, alquiler y en pozo.
-- Filtros combinados por barrio, dormitorios y baños; búsqueda tolerante a acentos; orden de precio agrupado por moneda para evitar comparar pesos con dólares.
-- Catálogo responsive con nueve propiedades reales importadas de GMP, sin anuncios duplicados, precios originales y 45 fotografías locales. Ficha ampliada con galería, miniaturas, características originales, referencia, superficie edificada y terreno, diálogo accesible, Escape y devolución de foco.
-- Consulta contextual por WhatsApp con referencia de propiedad. Teléfonos, correo y oficinas de GMP. Los enlaces requieren la aplicación correspondiente y no envían nada por sí solos.
-- Apartados de venta/alquiler para propietarios, presentación de la inmobiliaria y terrenos, con reinicio de filtros incompatibles.
-- Administración privada `/admin`: login, creación, edición, borradores, publicación y carga de una foto con S3 configurado. Sesión en memoria, vencimiento, bloqueo de intentos y revocación por cambio de contraseña.
-- API con validaciones, contraseñas Argon2, PostgreSQL en producción y SQLite exclusivamente local.
-- Catálogo hardcodeado en `frontend/src/data/properties.json`, sin conexión a Neon ni sincronización automática. Se puede activar la API en otra fase con `VITE_CATALOG_SOURCE=api`; el panel no modifica el JSON estático.
+- Filtros combinados por barrio, dormitorios y baños; búsqueda tolerante a acentos; precios ordenados por moneda.
+- Catálogo desde FastAPI y PostgreSQL de Neon: nueve propiedades reales, referencias y precios originales, fuentes y 45 fotos en el bucket privado `uploads`. Snapshot local solo por configuración explícita; los fallos de API muestran un error.
+- Fichas con galería, miniaturas, características originales, superficies, diálogo nativo, Escape y retorno de foco.
+- Consultas contextuales por WhatsApp, teléfonos, correo y oficinas GMP; los enlaces no envían mensajes automáticamente.
+- Apartados de propietarios y terrenos con reinicio de filtros incompatibles.
+- Administración privada: login, alta, edición, borradores, publicación y carga de fotos a S3. Conserva galerías y fuentes; la nueva foto se agrega a la galería y se usa como portada.
+- Argon2, JWT de una hora, bloqueo de intentos, revocación por cambio de contraseña y validación de datos e imágenes. Sin usuarios ni claves predeterminadas.
+- SQLAlchemy y psycopg 3, migraciones SQL versionadas con conexión directa y fotos relacionadas con propiedades mediante claves de objetos.
+- Importación explícita y repetible del inventario real, sin duplicar ni sobrescribir fichas modificadas. Seed de demostración restringido a SQLite local.
+- Verificador de PostgreSQL, API y los bytes de las 45 fotos, privacidad del bucket y ausencia de secretos en el build.
 
-Pendiente para publicar: configurar alojamiento y revisar disponibilidad y textos comerciales. Para la fase con base de datos: configurar Neon, migrar el inventario y las galerías y crear la cuenta administrativa. No incluye reservas, formularios con envío automático ni sincronización con portales. El administrador de la API todavía admite una foto por propiedad.
+Pendiente para publicar: alojamiento y dominio, cuenta administrativa con contraseña propia y revisión de disponibilidad y textos comerciales. El panel todavía no elimina ni reordena fotos. No incluye reservas, formularios con envío automático ni sincronización con portales o el sitio antiguo.

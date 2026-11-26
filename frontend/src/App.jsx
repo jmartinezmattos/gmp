@@ -24,7 +24,7 @@ import "./style.css";
 import properties from "./data/properties.json";
 import PropertyGallery from "./PropertyGallery.jsx";
 
-const STATIC_CATALOG = import.meta.env.VITE_CATALOG_SOURCE !== "api";
+const STATIC_CATALOG = import.meta.env.VITE_CATALOG_SOURCE === "static";
 const whatsapp = (message = "Hola, me gustaría consultar por una propiedad.") =>
   `https://wa.me/59894163486?text=${encodeURIComponent(message)}`;
 const normalize = (text) =>
@@ -277,7 +277,14 @@ export default function App() {
         headers: { Authorization: `Bearer ${token}` },
         body: data,
       });
-      setForm((f) => ({ ...f, image: result.url }));
+      setForm((f) => ({
+        ...f,
+        image: result.url,
+        images: [
+          result.url,
+          ...(f.images || []).filter((url) => url !== result.url),
+        ],
+      }));
       setNotice("Foto subida. Guarda la propiedad para publicarla.");
     } catch (e) {
       setNotice(e.message);
@@ -993,13 +1000,21 @@ export default function App() {
               <label key={key}>
                 {label}
                 <input
-                  required
+                  required={key !== "bathrooms"}
                   type={type}
                   min={["bedrooms", "bathrooms"].includes(key) ? 0 : 1}
                   maxLength={160}
                   step={key === "price" ? "0.01" : "1"}
-                  value={form[key]}
-                  onChange={(e) => setForm({ ...form, [key]: e.target.value })}
+                  value={form[key] ?? ""}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      [key]:
+                        key === "bathrooms" && e.target.value === ""
+                          ? null
+                          : e.target.value,
+                    })
+                  }
                 />
               </label>
             ))}
