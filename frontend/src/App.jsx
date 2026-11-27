@@ -12,6 +12,7 @@ import {
   Menu,
   Plus,
   Pencil,
+  Trash2,
   Building2,
   Phone,
   Mail,
@@ -19,10 +20,12 @@ import {
   Home,
   KeyRound,
   Handshake,
+  Instagram,
 } from "lucide-react";
 import "./style.css";
 import properties from "./data/properties.json";
 import PropertyGallery from "./PropertyGallery.jsx";
+import instagram from "./data/instagram.json";
 
 const STATIC_CATALOG = import.meta.env.VITE_CATALOG_SOURCE === "static";
 const whatsapp = (message = "Hola, me gustaría consultar por una propiedad.") =>
@@ -49,6 +52,7 @@ const empty = {
   area: "",
   description: "",
   image: "",
+  images: [],
   published: true,
 };
 async function request(path, options = {}) {
@@ -68,8 +72,10 @@ async function request(path, options = {}) {
         : `No pudimos completar la solicitud (${response.status}).`,
     );
   }
-  return response.json();
+  return response.status === 204 ? null : response.json();
 }
+const propertyImages = (property) =>
+  [...new Set([property.image, ...(property.images || [])])].filter(Boolean);
 function LoadState({ loading, error, onRetry }) {
   return (
     <>
@@ -87,22 +93,61 @@ function LoadState({ loading, error, onRetry }) {
     </>
   );
 }
-function Modal({ children, onClose, label }) {
+function Modal({
+  children,
+  onClose,
+  label,
+  busy = false,
+  className,
+  initialFocusRef,
+  fallbackFocusRef,
+}) {
   const ref = useRef();
   useEffect(() => {
     const previous = document.activeElement;
+    const fallback = fallbackFocusRef?.current;
     ref.current.showModal();
-    return () => previous?.focus();
-  }, []);
+    initialFocusRef?.current?.focus();
+    return () => {
+      if (previous?.isConnected) previous.focus();
+      else fallback?.focus();
+    };
+  }, [initialFocusRef, fallbackFocusRef]);
   return (
-    <dialog ref={ref} onCancel={onClose} aria-label={label}>
-      <button className="close" onClick={onClose} aria-label="Cerrar">
+    <dialog
+      ref={ref}
+      className={className}
+      onCancel={(event) => {
+        event.preventDefault();
+        if (!busy) onClose();
+      }}
+      aria-label={label}
+    >
+      <button
+        className="close"
+        onClick={onClose}
+        aria-label="Cerrar"
+        disabled={busy}
+      >
         <X />
       </button>
       {children}
     </dialog>
   );
 }
+
+function BrandMark() {
+  return (
+    <>
+      <img src={instagram.assets.profile.image} alt="" width="64" height="64" />
+      <span className="brand-name">
+        Gonzalo Martínez
+        <span>Propiedades</span>
+      </span>
+    </>
+  );
+}
+
 export default function App() {
   const [items, setItems] = useState([]),
     [loading, setLoading] = useState(true),
@@ -124,8 +169,14 @@ export default function App() {
     [logged, setLogged] = useState(false),
     [form, setForm] = useState(null),
     [saving, setSaving] = useState(false),
+    [uploading, setUploading] = useState(false),
+    [deleteTarget, setDeleteTarget] = useState(null),
+    [deleting, setDeleting] = useState(false),
+    [deleteError, setDeleteError] = useState(""),
     [notice, setNotice] = useState(""),
     [nav, setNav] = useState(false);
+  const newPropertyRef = useRef();
+  const cancelDeleteRef = useRef();
   const load = useCallback(async (privateView = false, credential = "") => {
     setLoading(true);
     setError("");
@@ -154,6 +205,7 @@ export default function App() {
     setPassword("");
     setSessionExpires(0);
     setForm(null);
+    setDeleteTarget(null);
     load();
   }, [load]);
   useEffect(() => {
@@ -244,6 +296,7 @@ export default function App() {
     );
   async function save(e) {
     e.preventDefault();
+    if (saving || uploading) return;
     setSaving(true);
     setNotice("");
     try {
@@ -266,30 +319,79 @@ export default function App() {
     }
   }
   async function upload(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    setSaving(true);
+    const files = Array.from(e.target.files);
+    e.target.value = "";
+    if (!files.length || saving || uploading) return;
+    if (propertyImages(form).length + files.length > 100) {
+      setNotice("Podés agregar hasta 100 fotos por propiedad.");
+      return;
+    }
+    const invalid = files.find(
+      (file) =>
+        !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
+        file.size > 4 * 1024 * 1024,
+    );
+    if (invalid) {
+      setNotice(
+        `Revisá «${invalid.name}»: usá JPEG, PNG o WebP de hasta 4 MB por foto.`,
+      );
+      return;
+    }
+    setUploading(true);
+    const uploaded = [];
+    const failed = [];
+    for (const [index, file] of files.entries()) {
+      setNotice(`Subiendo foto ${index + 1} de ${files.length}…`);
+      try {
+        const data = new FormData();
+        data.append("file", file);
+        const result = await request("/api/admin/images", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+          body: data,
+        });
+        uploaded.push(result.url);
+      } catch (error) {
+        failed.push(`«${file.name}»: ${error.message}`);
+      }
+    }
+    setForm((current) => {
+      if (!current) return current;
+      const images = [...new Set([...propertyImages(current), ...uploaded])];
+      return { ...current, image: images[0] || "", images };
+    });
+    setNotice(
+      `${uploaded.length} de ${files.length} fotos subidas. ${uploaded.length ? "Guardá la propiedad para aplicar los cambios." : ""}${failed.length ? ` No se pudieron subir: ${failed.join("; ")}` : ""}`,
+    );
+    setUploading(false);
+  }
+  function removeImage(url) {
+    setForm((current) => {
+      const images = propertyImages(current).filter((image) => image !== url);
+      return { ...current, image: images[0] || "", images };
+    });
+    setNotice(
+      "Foto quitada de la galería. Guardá la propiedad para aplicar el cambio.",
+    );
+  }
+  async function removeProperty() {
+    if (deleting) return;
+    setDeleting(true);
+    setDeleteError("");
     try {
-      const data = new FormData();
-      data.append("file", file);
-      const result = await request("/api/admin/images", {
-        method: "POST",
+      await request(`/api/admin/properties/${deleteTarget.id}`, {
+        method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
-        body: data,
       });
-      setForm((f) => ({
-        ...f,
-        image: result.url,
-        images: [
-          result.url,
-          ...(f.images || []).filter((url) => url !== result.url),
-        ],
-      }));
-      setNotice("Foto subida. Guarda la propiedad para publicarla.");
-    } catch (e) {
-      setNotice(e.message);
+      setItems((current) =>
+        current.filter((item) => item.id !== deleteTarget.id),
+      );
+      setDeleteTarget(null);
+      setNotice("Propiedad eliminada correctamente.");
+    } catch (error) {
+      setDeleteError(error.message);
     } finally {
-      setSaving(false);
+      setDeleting(false);
     }
   }
   return (
@@ -314,12 +416,7 @@ export default function App() {
           }}
           aria-label="GMP — Gonzalo Martínez Propiedades, inicio"
         >
-          <img
-            src="/brand.svg"
-            alt="GMP Gonzalo Martínez Propiedades"
-            width="244"
-            height="60"
-          />
+          <BrandMark />
         </a>
         <button
           className="mobile-menu"
@@ -343,10 +440,10 @@ export default function App() {
             Nosotros
           </a>
           <a
-            href="/#tierras"
+            href="/#propiedades"
             onClick={() => {
               if (admin) goAdmin(false);
-              setNav(false);
+              lands();
             }}
           >
             Tierras para desarrollos
@@ -361,17 +458,28 @@ export default function App() {
           >
             Hablemos <ArrowUpRight size={17} />
           </a>
+          <a
+            className="nav-instagram"
+            href={instagram.profileUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Instagram oficial de GMP"
+            onClick={() => setNav(false)}
+          >
+            <Instagram size={20} /> <span>Instagram</span>
+          </a>
         </nav>
       </header>
       {admin ? (
         <main className="admin">
           <div className="section-head">
             <div>
-              <p className="eyebrow">ESPACIO PRIVADO</p>
+              <p className="eyebrow">Espacio privado</p>
               <h1>Administrar propiedades</h1>
             </div>
             {logged && (
               <button
+                ref={newPropertyRef}
                 className="primary"
                 onClick={() => {
                   setNotice("");
@@ -435,22 +543,35 @@ export default function App() {
                     src={p.image.startsWith("/api/") ? API + p.image : p.image}
                     alt=""
                   />
-                  <div>
+                  <div className="admin-property-info">
                     <h3>{p.title}</h3>
                     <p>
                       {p.location} · {money(p)}
                     </p>
                     <small>{p.published ? "Publicada" : "Borrador"}</small>
                   </div>
-                  <button
-                    onClick={() => {
-                      setNotice("");
-                      setForm({ ...p });
-                    }}
-                    aria-label={`Editar ${p.title}`}
-                  >
-                    <Pencil size={18} /> Editar
-                  </button>
+                  <div className="admin-actions">
+                    <button
+                      onClick={() => {
+                        setNotice("");
+                        setForm({ ...p });
+                      }}
+                      aria-label={`Editar ${p.title}`}
+                    >
+                      <Pencil size={18} /> Editar
+                    </button>
+                    <button
+                      className="danger"
+                      onClick={() => {
+                        setNotice("");
+                        setDeleteError("");
+                        setDeleteTarget(p);
+                      }}
+                      aria-label={`Eliminar ${p.title}`}
+                    >
+                      <Trash2 size={18} /> Eliminar
+                    </button>
+                  </div>
                 </article>
               ))}
             </div>
@@ -461,24 +582,23 @@ export default function App() {
           <section className="hero">
             <img
               className="hero-photo"
-              src="/images/hero.jpg"
-              alt="Casa luminosa con jardín y espacios abiertos"
+              src="/images/rambla.png"
+              alt="Vista de la rambla de Montevideo al atardecer"
               fetchPriority="high"
             />
             <div className="hero-shade" />
             <div className="hero-content">
               <p className="hero-location">
-                <span /> Cerca de vos, en cada paso.
+                <span /> Gonzalo Martínez Propiedades
               </p>
               <h1>
-                Un nuevo lugar.
+                Un lugar para
                 <br />
-                La misma confianza.
+                lo que viene.
               </h1>
               <p>
-                Encontrá tu próxima casa, tu nueva inversión
-                <br className="desktop" /> o el espacio donde empieza lo que
-                viene.
+                Casas, apartamentos y tierras en La Paz, Canelones y Montevideo.
+                Te acompañamos en cada decisión.
               </p>
               <a className="hero-link" href="#propiedades">
                 Descubrí las propiedades <ArrowUpRight size={20} />
@@ -487,9 +607,9 @@ export default function App() {
             <div className="hero-caption">
               <MapPin size={17} />
               <span>
-                Tu próximo capítulo,
+                La Paz · Canelones · Montevideo
                 <br />
-                <strong>más cerca de lo que imaginás.</strong>
+                <strong>Propiedades con atención personal.</strong>
               </span>
             </div>
           </section>
@@ -505,7 +625,7 @@ export default function App() {
               }}
             >
               <div className="operation-tabs">
-                {["Todas", "Venta", "Alquiler", "En pozo"].map((op) => (
+                {["Todas", "Venta", "Alquiler"].map((op) => (
                   <button
                     type="button"
                     key={op}
@@ -517,9 +637,7 @@ export default function App() {
                       ? "Explorar todo"
                       : op === "Venta"
                         ? "Comprar"
-                        : op === "Alquiler"
-                          ? "Alquilar"
-                          : "En pozo"}
+                        : "Alquilar"}
                   </button>
                 ))}
               </div>
@@ -559,11 +677,11 @@ export default function App() {
           <main id="propiedades">
             <div className="section-head">
               <div>
-                <p className="eyebrow">Una selección para vos</p>
+                <p className="eyebrow">Nuestro catálogo</p>
                 <h2>
                   {kind === "Terreno"
                     ? "Tierras con futuro."
-                    : "Lugares para empezar algo nuevo."}
+                    : "Encontrá tu próximo lugar."}
                 </h2>
               </div>
               <p>
@@ -615,7 +733,7 @@ export default function App() {
             </div>
             <div className="catalog-toolbar">
               <div className="pills">
-                {["Todas", "Venta", "Alquiler", "En pozo"].map((op) => (
+                {["Todas", "Venta", "Alquiler"].map((op) => (
                   <button
                     key={op}
                     onClick={() => setOperation(op)}
@@ -625,9 +743,7 @@ export default function App() {
                       ? "Todas"
                       : op === "Venta"
                         ? "En venta"
-                        : op === "Alquiler"
-                          ? "En alquiler"
-                          : "En pozo"}
+                        : "En alquiler"}
                   </button>
                 ))}
               </div>
@@ -757,11 +873,9 @@ export default function App() {
             <div className="owner-copy">
               <p className="section-kicker">Tu propiedad, nuestro compromiso</p>
               <h2>
-                El próximo paso de tu
+                Una buena conversación.
                 <br />
-                propiedad empieza con
-                <br />
-                una buena conversación.
+                El comienzo de tu próxima operación.
               </h2>
               <p>
                 Si estás pensando en vender o alquilar, contanos sobre tu
@@ -780,8 +894,8 @@ export default function App() {
               </a>
             </div>
             <img
-              src="/images/owners.jpg"
-              alt="Interior luminoso de una vivienda con materiales naturales"
+              src={instagram.assets.interior.image}
+              alt="Comedor abierto al jardín, fotografiado por GMP"
               loading="lazy"
             />
           </section>
@@ -826,18 +940,59 @@ export default function App() {
               </div>
             </div>
           </section>
-          <section className="lands" id="tierras">
-            <div>
-              <p className="section-kicker">Terrenos y oportunidades</p>
-              <h2>Espacio para tus próximos proyectos.</h2>
-              <p>
-                Explorá terrenos para construir o invertir en Canelones y
-                Montevideo.
-              </p>
+          <section
+            className="instagram-section"
+            id="instagram"
+            aria-labelledby="instagram-title"
+          >
+            <div className="instagram-heading">
+              <div>
+                <p className="instagram-label">
+                  <Instagram size={20} /> Instagram de GMP
+                </p>
+                <h2 id="instagram-title">Seguinos en Instagram.</h2>
+                <p>
+                  Recorridos y detalles de las propiedades que compartimos en
+                  nuestra cuenta oficial.
+                </p>
+              </div>
+              <a
+                className="instagram-profile"
+                href={instagram.profileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span>{instagram.handle}</span>
+                <ArrowUpRight size={19} />
+              </a>
             </div>
-            <button className="outline-button" onClick={lands}>
-              Explorar tierras para desarrollos <ArrowUpRight size={18} />
-            </button>
+            <div className="instagram-gallery">
+              {[
+                ["entrance", "Entrada de una vivienda con fachada terracota"],
+                ["garden", "Casa con jardín y techo de tejas"],
+                ["brick", "Vivienda con fachada de ladrillo visto"],
+              ].map(([key, description]) => (
+                <a
+                  key={key}
+                  href={instagram.assets[key].sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Ver en Instagram: ${description}`}
+                >
+                  <img
+                    src={instagram.assets[key].image}
+                    alt={description}
+                    width="640"
+                    height="640"
+                    loading="lazy"
+                  />
+                  <span className="instagram-photo-link">
+                    <Instagram size={16} />
+                    <ArrowUpRight size={18} />
+                  </span>
+                </a>
+              ))}
+            </div>
           </section>
           <section className="contact-section" id="contacto">
             <div>
@@ -862,6 +1017,17 @@ export default function App() {
                 <Mail size={18} />
                 <span>info@gonzalomartinez.com.uy</span>
               </a>
+              <a
+                href={instagram.profileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Instagram size={18} />
+                <span>
+                  <strong>Instagram oficial</strong>
+                  {instagram.handle}
+                </span>
+              </a>
               <div>
                 <MapPin size={18} />
                 <span>
@@ -880,19 +1046,26 @@ export default function App() {
       )}
       <footer>
         <div className="footer-main">
-          <a className="brand" href="/">
-            <img
-              src="/brand.svg"
-              alt="GMP Gonzalo Martínez Propiedades"
-              width="244"
-              height="60"
-              loading="lazy"
-            />
+          <a
+            className="brand"
+            href="/"
+            aria-label="GMP — Gonzalo Martínez Propiedades, inicio"
+          >
+            <BrandMark />
           </a>
           <p>Propiedades. Personas. Nuevos comienzos.</p>
-          <a href="/#propiedades" onClick={() => goAdmin(false)}>
-            Explorá las propiedades <ArrowUpRight size={16} />
-          </a>
+          <div className="footer-links">
+            <a
+              href={instagram.profileUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Instagram size={18} /> Instagram
+            </a>
+            <a href="/#propiedades" onClick={() => goAdmin(false)}>
+              Explorá las propiedades <ArrowUpRight size={16} />
+            </a>
+          </div>
         </div>
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} Gonzalo Martínez Propiedades</span>
@@ -984,7 +1157,8 @@ export default function App() {
       {form && (
         <Modal
           label={form.id ? "Editar propiedad" : "Nueva propiedad"}
-          onClose={() => !saving && setForm(null)}
+          onClose={() => setForm(null)}
+          busy={saving || uploading}
         >
           <form className="property-form" onSubmit={save}>
             <p className="eyebrow">ADMINISTRACIÓN</p>
@@ -1019,7 +1193,7 @@ export default function App() {
               </label>
             ))}
             {[
-              ["operation", "Operación", ["Venta", "Alquiler", "En pozo"]],
+              ["operation", "Operación", ["Venta", "Alquiler"]],
               ["kind", "Tipo", ["Apartamento", "Casa", "Terreno", "Local"]],
               ["currency", "Moneda", ["USD", "UYU"]],
             ].map(([key, label, options]) => (
@@ -1053,18 +1227,88 @@ export default function App() {
               <input
                 required
                 value={form.image}
-                onChange={(e) => setForm({ ...form, image: e.target.value })}
+                disabled={saving || uploading}
+                onChange={(e) => {
+                  const image = e.target.value;
+                  setForm({
+                    ...form,
+                    image,
+                    images: [
+                      image,
+                      ...(form.images || []).filter(
+                        (url) => url !== form.image && url !== image,
+                      ),
+                    ].filter(Boolean),
+                  });
+                }}
               />
             </label>
             <label className="wide">
-              Subir foto (JPEG/PNG/WebP, máximo 5 MB)
+              Subir fotos (JPEG/PNG/WebP, máximo 4 MB por foto)
               <input
                 type="file"
+                multiple
                 accept="image/jpeg,image/png,image/webp"
                 onChange={upload}
-                disabled={saving}
+                disabled={saving || uploading}
               />
             </label>
+            <section
+              className="editor-gallery wide"
+              aria-label="Fotos de la propiedad"
+            >
+              <h3>Fotos de la propiedad ({propertyImages(form).length}/100)</h3>
+              <p>
+                Podés seleccionar varias fotos juntas. Los cambios se aplican al
+                guardar.
+              </p>
+              {propertyImages(form).length ? (
+                <ul>
+                  {propertyImages(form).map((url, index) => (
+                    <li key={url}>
+                      <img
+                        src={url.startsWith("/api/") ? API + url : url}
+                        alt={`Foto ${index + 1} de la propiedad`}
+                      />
+                      {index === 0 ? (
+                        <span className="cover-label">Portada</span>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={saving || uploading}
+                          aria-label={`Usar foto ${index + 1} como portada`}
+                          onClick={() =>
+                            setForm({
+                              ...form,
+                              image: url,
+                              images: [
+                                url,
+                                ...propertyImages(form).filter(
+                                  (image) => image !== url,
+                                ),
+                              ],
+                            })
+                          }
+                        >
+                          Usar como portada
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="danger"
+                        disabled={saving || uploading}
+                        aria-label={`Quitar foto ${index + 1}`}
+                        onClick={() => removeImage(url)}
+                      >
+                        <Trash2 size={16} /> Quitar foto
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p>Agregá al menos una foto antes de guardar.</p>
+              )}
+            </section>
             <label className="check wide">
               <input
                 type="checkbox"
@@ -1078,10 +1322,51 @@ export default function App() {
             <p className="wide" role="status">
               {notice}
             </p>
-            <button className="primary wide" disabled={saving}>
-              {saving ? "Guardando…" : "Guardar propiedad"}
+            <button className="primary wide" disabled={saving || uploading}>
+              {uploading
+                ? "Subiendo fotos…"
+                : saving
+                  ? "Guardando…"
+                  : "Guardar propiedad"}
             </button>
           </form>
+        </Modal>
+      )}
+      {deleteTarget && (
+        <Modal
+          label="Eliminar propiedad"
+          className="delete-confirmation"
+          onClose={() => setDeleteTarget(null)}
+          busy={deleting}
+          initialFocusRef={cancelDeleteRef}
+          fallbackFocusRef={newPropertyRef}
+        >
+          <h2>¿Estás seguro de que deseás borrar esta propiedad?</h2>
+          <p>
+            <strong>{deleteTarget.title}</strong>
+          </p>
+          <p>
+            Se eliminará del catálogo y de la administración. Esta acción no se
+            puede deshacer.
+          </p>
+          {deleteError && <p role="alert">{deleteError}</p>}
+          <div className="confirmation-actions">
+            <button
+              ref={cancelDeleteRef}
+              disabled={deleting}
+              onClick={() => setDeleteTarget(null)}
+            >
+              Cancelar
+            </button>
+            <button
+              className="danger danger-solid"
+              disabled={deleting}
+              onClick={removeProperty}
+            >
+              <Trash2 size={18} />{" "}
+              {deleting ? "Eliminando…" : "Eliminar propiedad"}
+            </button>
+          </div>
         </Modal>
       )}
     </>

@@ -1,0 +1,27 @@
+{
+  "profileUrl": "https://www.instagram.com/gonzalomartinezpropiedades/",
+  "handle": "@gonzalomartinezpropiedades",
+  "capturedAt": "2026-11-26",
+  "assets": {
+    "profile": {
+      "image": "/images/instagram/profile.jpg",
+      "sourceUrl": "https://www.instagram.com/gonzalomartinezpropiedades/"
+    },
+    "entrance": {
+      "image": "/images/instagram/entrance.jpg",
+      "sourceUrl": "https://www.instagram.com/gonzalomartinezpropiedades/p/DfSod7HCYF5/"
+    },
+    "garden": {
+      "image": "/images/instagram/garden.jpg",
+      "sourceUrl": "https://www.instagram.com/gonzalomartinezpropiedades/p/DeiDT9GiVlu/"
+    },
+    "brick": {
+      "image": "/images/instagram/brick.jpg",
+      "sourceUrl": "https://www.instagram.com/gonzalomartinezpropiedades/p/DeK6tEficMm/"
+    },
+    "interior": {
+      "image": "/images/instagram/interior.jpg",
+      "sourceUrl": "https://www.instagram.com/gonzalomartinezpropiedades/p/Dep78c5CW-A/"
+    }
+  }
+}

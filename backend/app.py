@@ -173,7 +173,7 @@ app.add_middleware(
     allow_origins=os.getenv("ALLOWED_ORIGINS", "http://localhost:5175,http://127.0.0.1:5175").split(
         ","
     ),
-    allow_methods=["GET", "POST", "PUT"],
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
 )
 bearer = HTTPBearer(auto_error=False)
@@ -331,6 +331,8 @@ def valid_image(value):
 
 def apply_property(item, payload):
     urls = list(dict.fromkeys([payload.image, *payload.images]))
+    if len(urls) > 100:
+        raise HTTPException(422, "Máximo 100 fotos por propiedad")
     for url in urls:
         valid_image(url)
     for key, value in payload.model_dump(exclude={"images"}).items():
@@ -375,6 +377,20 @@ def update(property_id: str, payload: PropertyInput, session: Session = Depends(
     session.commit()
     session.refresh(item)
     return item
+
+
+@app.delete(
+    "/api/admin/properties/{property_id}",
+    dependencies=[Depends(admin)],
+    status_code=204,
+)
+def delete_property(property_id: str, session: Session = Depends(db)):
+    item = session.get(Property, property_id)
+    if not item:
+        raise HTTPException(404, "Propiedad no encontrada")
+    session.delete(item)
+    session.commit()
+    return Response(status_code=204)
 
 
 def storage():

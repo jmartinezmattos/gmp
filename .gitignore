@@ -235,3 +235,8 @@ output/
 *.db
 *.db-journal
 .neon
+
+# Credenciales administrativas locales
+/.usuario
+
+.vercel

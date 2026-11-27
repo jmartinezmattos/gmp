@@ -1,5 +1,11 @@
 import React from "react";
-import { render, screen, within, waitFor } from "@testing-library/react";
+import {
+  render,
+  screen,
+  within,
+  waitFor,
+  fireEvent,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import App from "./App";
@@ -24,7 +30,7 @@ const samples = [
     id: "b",
     title: "Proyecto nuevo en Pocitos",
     location: "Pocitos, Montevideo",
-    operation: "En pozo",
+    operation: "Alquiler",
     kind: "Apartamento",
     price: 180000,
     currency: "USD",
@@ -69,7 +75,7 @@ beforeEach(() => {
   );
 });
 
-it("muestra el catálogo y combina barrio, dormitorios, baños y en pozo", async () => {
+it("muestra el catálogo y combina barrio, dormitorios, baños y alquiler", async () => {
   const user = userEvent.setup();
   render(<App />);
   await screen.findByRole("button", { name: "Ver Proyecto nuevo en Pocitos" });
@@ -78,7 +84,7 @@ it("muestra el catálogo y combina barrio, dormitorios, baños y en pozo", async
   await user.selectOptions(screen.getByLabelText("Baños"), "1");
   await user.click(
     within(screen.getByRole("main")).getByRole("button", {
-      name: "En pozo",
+      name: "En alquiler",
       exact: true,
     }),
   );
@@ -93,7 +99,7 @@ it("muestra el catálogo y combina barrio, dormitorios, baños y en pozo", async
   ).not.toBeInTheDocument();
 });
 
-it("el apartado de tierras reinicia filtros incompatibles y muestra terrenos", async () => {
+it("el acceso a tierras reinicia filtros incompatibles y muestra terrenos", async () => {
   const user = userEvent.setup();
   render(<App />);
   await screen.findByRole("button", {
@@ -101,7 +107,7 @@ it("el apartado de tierras reinicia filtros incompatibles y muestra terrenos", a
   });
   await user.selectOptions(screen.getByLabelText("Dormitorios"), "3");
   await user.click(
-    screen.getByRole("button", { name: "Explorar tierras para desarrollos" }),
+    screen.getByRole("link", { name: "Tierras para desarrollos" }),
   );
   expect(
     screen.getByRole("heading", { name: "Tierras con futuro." }),
@@ -281,14 +287,214 @@ it("sube una foto al editar y muestra la confirmación sin exponer credenciales"
   await user.upload(screen.getByLabelText(/Subir foto/), file);
   expect(
     await screen.findByText(
-      "Foto subida. Guarda la propiedad para publicarla.",
+      "1 de 1 fotos subidas. Guardá la propiedad para aplicar los cambios.",
     ),
   ).toBeVisible();
   expect(
     screen.getByLabelText("URL HTTPS de la foto o ruta de foto subida"),
-  ).toHaveValue("/api/images/test-image.jpg");
+  ).toHaveValue(samples[0].image);
+  expect(screen.getByAltText("Foto 2 de la propiedad")).toHaveAttribute(
+    "src",
+    "/api/images/test-image.jpg",
+  );
   const call = fetch.mock.calls.find(([url]) => url === "/api/admin/images");
   expect(call[1].body).toBeInstanceOf(FormData);
+});
+
+async function openAdmin() {
+  history.replaceState({}, "", "/admin");
+  const user = userEvent.setup();
+  render(<App />);
+  await waitFor(() =>
+    expect(screen.queryByRole("status")).not.toBeInTheDocument(),
+  );
+  await user.type(screen.getByLabelText("Usuario"), "gmp");
+  await user.type(screen.getByLabelText("Contraseña"), "test-admin-password");
+  await user.click(screen.getByRole("button", { name: "Ingresar" }));
+  await screen.findByRole("button", { name: "Nueva propiedad" });
+  return user;
+}
+
+it("confirma el borrado, permite cancelar con retorno de foco y elimina solo la propiedad elegida", async () => {
+  const user = await openAdmin();
+  const remove = screen.getByRole("button", {
+    name: `Eliminar ${samples[0].title}`,
+  });
+  await user.click(remove);
+  let dialog = screen.getByRole("dialog", { name: "Eliminar propiedad" });
+  expect(within(dialog).getByText(samples[0].title)).toBeVisible();
+  expect(
+    within(dialog).getByRole("button", { name: "Cancelar" }),
+  ).toHaveFocus();
+  await user.click(within(dialog).getByRole("button", { name: "Cancelar" }));
+  expect(remove).toHaveFocus();
+  await user.click(remove);
+  dialog = screen.getByRole("dialog", { name: "Eliminar propiedad" });
+  fireEvent(dialog, new Event("cancel", { cancelable: true }));
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(remove).toHaveFocus();
+  expect(
+    fetch.mock.calls.some(([, options]) => options?.method === "DELETE"),
+  ).toBe(false);
+  await user.click(remove);
+  fetch.mockResolvedValueOnce({ ok: true, status: 204 });
+  await user.click(
+    screen.getByRole("button", { name: "Eliminar propiedad", exact: true }),
+  );
+  await screen.findByText("Propiedad eliminada correctamente.");
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("button", { name: `Editar ${samples[0].title}` }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.getByRole("button", { name: `Editar ${samples[1].title}` }),
+  ).toBeVisible();
+  expect(screen.getByRole("button", { name: "Nueva propiedad" })).toHaveFocus();
+  expect(
+    fetch.mock.calls.find(([, options]) => options?.method === "DELETE"),
+  ).toEqual([
+    "/api/admin/properties/a",
+    {
+      method: "DELETE",
+      headers: { Authorization: "Bearer test-session-token" },
+    },
+  ]);
+});
+
+it("conserva la propiedad y muestra el error dentro de la confirmación si el borrado falla", async () => {
+  const user = await openAdmin();
+  await user.click(
+    screen.getByRole("button", { name: `Eliminar ${samples[0].title}` }),
+  );
+  fetch.mockResolvedValueOnce({
+    ok: false,
+    status: 503,
+    json: async () => ({ detail: "No se pudo eliminar" }),
+  });
+  await user.click(
+    screen.getByRole("button", { name: "Eliminar propiedad", exact: true }),
+  );
+  const dialog = screen.getByRole("dialog", { name: "Eliminar propiedad" });
+  expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+    "No se pudo eliminar",
+  );
+  await user.click(within(dialog).getByRole("button", { name: "Cancelar" }));
+  expect(
+    screen.getByRole("button", { name: `Editar ${samples[0].title}` }),
+  ).toBeVisible();
+});
+
+it("sube varias fotos, conserva las subidas si alguna falla y guarda la galería y la nueva portada", async () => {
+  const user = await openAdmin();
+  await user.click(
+    screen.getByRole("button", { name: `Editar ${samples[0].title}` }),
+  );
+  fetch.mockResolvedValueOnce({
+    ok: true,
+    json: async () => ({ url: "/api/images/first.jpg" }),
+  });
+  fetch.mockResolvedValueOnce({
+    ok: false,
+    status: 413,
+    json: async () => ({ detail: "Imagen demasiado grande" }),
+  });
+  fetch.mockResolvedValueOnce({
+    ok: true,
+    json: async () => ({ url: "/api/images/third.jpg" }),
+  });
+  const input = screen.getByLabelText(/Subir fotos/);
+  const files = ["first", "second", "third"].map(
+    (name) => new File(["photo"], `${name}.png`, { type: "image/png" }),
+  );
+  await user.upload(input, files);
+  expect(await screen.findByText(/2 de 3 fotos subidas/)).toHaveTextContent(
+    "second.png",
+  );
+  expect(screen.getByText(/2 de 3 fotos subidas/)).toHaveTextContent(
+    "Imagen demasiado grande",
+  );
+  expect(screen.getAllByRole("button", { name: /^Quitar foto/ })).toHaveLength(
+    3,
+  );
+  const uploads = fetch.mock.calls.filter(
+    ([url]) => url === "/api/admin/images",
+  );
+  expect(uploads.map(([, options]) => options.body.get("file").name)).toEqual(
+    files.map((file) => file.name),
+  );
+  expect(
+    uploads.every(
+      ([, options]) =>
+        options.headers.Authorization === "Bearer test-session-token",
+    ),
+  ).toBe(true);
+  await user.click(
+    screen.getByRole("button", { name: "Quitar foto 1", exact: true }),
+  );
+  expect(
+    screen.getByLabelText("URL HTTPS de la foto o ruta de foto subida"),
+  ).toHaveValue("/api/images/first.jpg");
+  await user.click(
+    screen.getByRole("button", { name: "Usar foto 2 como portada" }),
+  );
+  await user.click(screen.getByRole("button", { name: "Guardar propiedad" }));
+  await screen.findByText("Propiedad guardada correctamente.");
+  const saved = fetch.mock.calls.find(
+    ([, options]) => options?.method === "PUT",
+  );
+  expect(JSON.parse(saved[1].body)).toMatchObject({
+    image: "/api/images/third.jpg",
+    images: ["/api/images/third.jpg", "/api/images/first.jpg"],
+    title: samples[0].title,
+  });
+});
+
+it("permite quitar la última foto, exige una antes de guardar y descarta los cambios al cerrar", async () => {
+  const user = await openAdmin();
+  await user.click(
+    screen.getByRole("button", { name: `Editar ${samples[0].title}` }),
+  );
+  await user.click(
+    screen.getByRole("button", { name: "Quitar foto 1", exact: true }),
+  );
+  expect(
+    screen.getByText("Agregá al menos una foto antes de guardar."),
+  ).toBeVisible();
+  const input = screen.getByLabelText(
+    "URL HTTPS de la foto o ruta de foto subida",
+  );
+  expect(input).toHaveValue("");
+  await user.click(screen.getByRole("button", { name: "Guardar propiedad" }));
+  expect(input).toBeInvalid();
+  expect(
+    fetch.mock.calls.some(([, options]) => options?.method === "PUT"),
+  ).toBe(false);
+  await user.click(screen.getByRole("button", { name: "Cerrar" }));
+  await user.click(
+    screen.getByRole("button", { name: `Editar ${samples[0].title}` }),
+  );
+  expect(
+    screen.getByLabelText("URL HTTPS de la foto o ruta de foto subida"),
+  ).toHaveValue(samples[0].image);
+  expect(screen.getByAltText("Foto 1 de la propiedad")).toHaveAttribute(
+    "src",
+    samples[0].image,
+  );
+});
+
+it("rechaza archivos que exceden el límite antes de subirlos", async () => {
+  const user = await openAdmin();
+  await user.click(
+    screen.getByRole("button", { name: `Editar ${samples[0].title}` }),
+  );
+  const file = new File([new Uint8Array(4 * 1024 * 1024 + 1)], "large.png", {
+    type: "image/png",
+  });
+  await user.upload(screen.getByLabelText(/Subir fotos/), file);
+  expect(await screen.findByText(/Revisá «large.png»/)).toBeVisible();
+  expect(fetch.mock.calls.some(([url]) => url === "/api/admin/images")).toBe(
+    false,
+  );
 });
 
 it("permite ordenar, cambiar operación y abrir el menú de navegación", async () => {
@@ -306,11 +512,12 @@ it("permite ordenar, cambiar operación y abrir el menú de navegación", async 
     screen.getByRole("button", { name: "Alquilar", exact: true }),
   );
   expect(
-    screen.getByText("No encontramos propiedades con esos filtros."),
+    screen.getByRole("button", { name: "Ver Proyecto nuevo en Pocitos" }),
   ).toBeVisible();
-  await user.click(
-    screen.getByRole("button", { name: "Ver todas las propiedades" }),
-  );
+  expect(
+    screen.queryByRole("button", { name: "Ver Casa luminosa en Pocitos" }),
+  ).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Todas", exact: true }));
   await user.click(screen.getByRole("button", { name: "Menú" }));
   expect(screen.getByRole("button", { name: "Menú" })).toHaveAttribute(
     "aria-expanded",

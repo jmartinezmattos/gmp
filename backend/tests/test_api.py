@@ -11,7 +11,7 @@ os.environ["ADMIN_TOKEN"] = "test-only-token-with-at-least-32-characters"
 import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, func, select
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
@@ -76,6 +76,55 @@ def test_publish_edit_and_hide(client):
     assert client.get("/api/properties").json()[0]["title"] == "Casa actualizada"
     assert client.put(f"/api/admin/properties/{key}", json=PAYLOAD, headers=AUTH).status_code == 200
     assert client.get("/api/properties").json() == []
+
+
+@pytest.mark.parametrize("published", [False, True])
+def test_delete_property_requires_admin_and_removes_gallery(client, account, published):
+    payload = {
+        **PAYLOAD,
+        "published": published,
+        "images": [PAYLOAD["image"], "https://example.com/second.jpg"],
+    }
+    created = client.post("/api/admin/properties", json=payload, headers=AUTH).json()
+    other = client.post("/api/admin/properties", json=PAYLOAD, headers=AUTH).json()
+    path = f"/api/admin/properties/{created['id']}"
+    assert client.delete(path).status_code == 401
+    assert client.delete(path, headers={"Authorization": "Bearer wrong"}).status_code == 401
+    assert len(client.get("/api/admin/properties", headers=AUTH).json()) == 2
+    login = client.post(
+        "/api/auth/login", json={"username": "test-admin", "password": "local-test-password-only"}
+    ).json()
+    response = client.delete(path, headers={"Authorization": f"Bearer {login['access_token']}"})
+    assert response.status_code == 204
+    assert response.content == b""
+    assert response.headers["cache-control"] == "no-store"
+    assert client.get("/api/properties").json() == []
+    assert [row["id"] for row in client.get("/api/admin/properties", headers=AUTH).json()] == [
+        other["id"]
+    ]
+    iterator = app.dependency_overrides[db]()
+    session = next(iterator)
+    assert session.scalar(select(func.count()).select_from(api.PropertyImage)) == 1
+    iterator.close()
+    assert client.delete(path, headers=AUTH).status_code == 404
+
+
+def test_delete_cors_allows_only_configured_origins(client):
+    for origin, status in [("http://localhost:5175", 200), ("https://untrusted.example", 400)]:
+        response = client.options(
+            "/api/admin/properties/example",
+            headers={
+                "Origin": origin,
+                "Access-Control-Request-Method": "DELETE",
+                "Access-Control-Request-Headers": "Authorization",
+            },
+        )
+        assert response.status_code == status
+        if status == 200:
+            assert "DELETE" in response.headers["access-control-allow-methods"]
+            assert response.headers["access-control-allow-origin"] == origin
+        else:
+            assert "access-control-allow-origin" not in response.headers
 
 
 def test_invalid_payload(client):
@@ -369,6 +418,52 @@ def test_gallery_rejects_unsafe_urls_and_malformed_keys(client):
             "/api/admin/properties", json={**PAYLOAD, "images": [url]}, headers=AUTH
         )
         assert response.status_code == 422
+
+
+def test_gallery_removal_and_new_cover_persist_without_affecting_other_properties(client):
+    photos = [PAYLOAD["image"], "https://example.com/second.jpg", "https://example.com/third.jpg"]
+    payload = {**PAYLOAD, "images": photos, "published": True, "sourceText": "Original GMP"}
+    first = client.post("/api/admin/properties", json=payload, headers=AUTH).json()
+    second = client.post("/api/admin/properties", json=payload, headers=AUTH).json()
+    path = f"/api/admin/properties/{first['id']}"
+    edited = {**payload, "image": photos[1], "images": [photos[1], photos[2]]}
+    assert client.put(path, json=edited).status_code == 401
+    assert client.put(path, json=edited, headers=AUTH).status_code == 200
+    rows = {row["id"]: row for row in client.get("/api/properties").json()}
+    assert rows[first["id"]]["image"] == photos[1]
+    assert rows[first["id"]]["images"] == photos[1:]
+    assert rows[first["id"]]["sourceText"] == payload["sourceText"]
+    assert rows[second["id"]]["images"] == photos
+    iterator = app.dependency_overrides[db]()
+    session = next(iterator)
+    assert (
+        session.scalar(
+            select(func.count())
+            .select_from(api.PropertyImage)
+            .where(api.PropertyImage.property_id == first["id"])
+        )
+        == 2
+    )
+    iterator.close()
+    invalid = {**edited, "image": "", "images": []}
+    assert client.put(path, json=invalid, headers=AUTH).status_code == 422
+    assert client.get("/api/properties").json() == list(rows.values())
+
+
+def test_gallery_limit_includes_cover(client):
+    photos = [f"https://example.com/{index}.jpg" for index in range(100)]
+    response = client.post(
+        "/api/admin/properties", json={**PAYLOAD, "images": photos}, headers=AUTH
+    )
+    assert response.status_code == 422
+    assert client.get("/api/admin/properties", headers=AUTH).json() == []
+    response = client.post(
+        "/api/admin/properties",
+        json={**PAYLOAD, "image": photos[0], "images": photos},
+        headers=AUTH,
+    )
+    assert response.status_code == 201
+    assert len(response.json()["images"]) == 100
 
 
 def test_real_catalog_import_is_idempotent_and_preserves_edits(client, monkeypatch):

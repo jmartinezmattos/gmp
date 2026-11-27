@@ -53,23 +53,73 @@ El snapshot permanece en `frontend/src/data/properties.json` y las fotos en `fro
 
 ## Administración
 
-No se crean usuarios, contraseñas ni claves administrativas predeterminadas. Para habilitar `/admin`, establecer `ADMIN_TOKEN` con una clave aleatoria de al menos 32 caracteres en el entorno del servidor y crear el usuario mediante contraseña oculta:
+No se crean usuarios ni contraseñas predeterminadas. `ADMIN_TOKEN` está configurado con una clave aleatoria en el backend de Vercel y en `.env.local`, sin exponerla al frontend. La cuenta administrativa solicitada ya fue creada y su login público fue verificado. Las credenciales se guardan únicamente en `.usuario`, excluido de Git y de los despliegues. Para crear o restablecer una cuenta mediante contraseña oculta, el comando usa la conexión de GMP a Neon:
 
 ```powershell
 .venv/Scripts/python -m backend.create_admin --username gmp
 ```
 
-El panel permite crear, editar, publicar y guardar borradores. Conserva galería y fuentes al editar. Subir otra foto la agrega a la galería y la establece como portada; todavía no hay controles para eliminar o reordenar fotos. Sesiones JWT de una hora en memoria del navegador, issuer/audience de GMP, Argon2, bloqueo durante 15 minutos tras cinco fallos y revocación al restablecer contraseña.
+El panel permite crear, editar, publicar, guardar borradores y eliminar propiedades. «Eliminar», junto a «Editar», abre un diálogo con el nombre de la propiedad y las opciones de cancelar o confirmar. El borrado exige autenticación y elimina la ficha y sus asociaciones de fotos; no borra objetos del bucket S3 que puedan estar compartidos con otras fichas.
+
+El editor admite seleccionar varias fotos juntas (JPEG/PNG/WebP de hasta 4 MB cada una; hasta 100 fotos por propiedad). Muestra miniaturas, permite elegir portada y quitar cada imagen. Las fotos nuevas se agregan conservando la portada; si se quita la portada, la siguiente foto ocupa su lugar. Las altas, bajas y cambios de portada se aplican al guardar y se conservan las fuentes de la ficha. Se exige al menos una foto para guardar. Si una subida falla, se informa qué archivo falló y se conservan las fotos subidas correctamente. Cerrar el editor sin guardar descarta los cambios en la ficha; las subidas que no se guarden permanecen en S3. No hay controles para reordenar libremente las fotos.
+
+Sesiones JWT de una hora en memoria del navegador, issuer/audience de GMP, Argon2, bloqueo durante 15 minutos tras cinco fallos y revocación al restablecer contraseña.
 
 ## Alojamiento
 
-Los servicios de datos de Neon están configurados; `neon deploy` no publica el alojamiento web. Para publicar GMP, desplegar frontend Vite y backend FastAPI, configurar `VITE_CATALOG_SOURCE=api`, `VITE_API_URL` con el backend HTTPS y `ALLOWED_ORIGINS` con el origen exacto del frontend. Reconstruir tras cambiar variables de Vite. Copiar secretos al entorno del backend, nunca al cliente. No usar SQLite ni filesystem efímero en producción.
+GMP está publicado en dos proyectos de Vercel conectados con Neon:
+
+| Proyecto       | URL pública                           | Carpeta y runtime                                  |
+| -------------- | ------------------------------------- | -------------------------------------------------- |
+| `gmp-frontend` | https://gmp-frontend-omega.vercel.app | `frontend/`, Vite                                  |
+| `gmp-backend`  | https://gmp-backend.vercel.app        | `backend/`, FastAPI con Python 3.13, región `cle1` |
+
+En producción, el frontend tiene `VITE_CATALOG_SOURCE=api` y `VITE_API_URL=https://gmp-backend.vercel.app`. El backend autoriza `ALLOWED_ORIGINS=https://gmp-frontend-omega.vercel.app`. Las credenciales de PostgreSQL y S3 y la clave administrativa son secretos exclusivos de `gmp-backend`; no se copiaron al frontend ni a los entornos de preview. `DATABASE_URL_UNPOOLED` permanece local para migraciones, que no se ejecutan al desplegar. No se usa SQLite ni filesystem efímero para guardar datos de producción.
+
+La vinculación local de ambos proyectos se guarda en `.vercel/repo.json`, ignorado por Git. Para volver a vincular este repositorio y construir despliegues de producción sin asignar aún sus dominios:
+
+```powershell
+vercel link --repo --yes --scope joaco1509-6480s-projects
+vercel deploy --cwd backend --prod --skip-domain --yes --scope joaco1509-6480s-projects
+vercel deploy --cwd frontend --prod --skip-domain --yes --scope joaco1509-6480s-projects
+```
+
+Verificar las URLs devueltas con `vercel curl` y promover los builds probados con `vercel promote <URL>`, primero backend y luego frontend. Cambiar variables en Vercel requiere un nuevo despliegue; las variables `VITE_*` se incorporan al compilar. `backend/.python-version` fija Python 3.13 y `backend/vercel.json` sitúa la función junto a los datos de Neon. Las protecciones de los despliegues de prueba se conservan; las URLs públicas de producción funcionan sin login de Vercel.
 
 El límite API de subida es 5 MB; en Vercel usar menos de 4 MB por su límite de petición. `frontend/vercel.json` incluye rutas SPA y cabeceras; `/admin` está excluido de robots. No se publica canonical ni sitemap de un dominio sin configurar. No se usaron servicios, datos ni credenciales del proyecto de referencia.
 
-WhatsApp, teléfono y correo abren la aplicación correspondiente; no envían mensajes automáticamente. Portada y presentación usan imágenes ilustrativas; las fotos del catálogo son reales. Sora y DM Sans se cargan desde Google Fonts con alternativas del sistema.
+WhatsApp, teléfono y correo abren la aplicación correspondiente; no envían mensajes automáticamente. Lora se usa en títulos, Manrope en la marca y DM Sans en el texto y los controles; se cargan desde Google Fonts con alternativas del sistema.
+
+## Identidad e Instagram
+
+El perfil oficial es [@gonzalomartinezpropiedades](https://www.instagram.com/gonzalomartinezpropiedades/), indicado por el usuario y revisado públicamente el 26/11/2026. La web toma como referencia su monograma naranja sobre verde profundo y su fotografía natural de viviendas y barrios. El monograma del perfil se utiliza en cabecera, pie y favicon; la portada y la sección de propietarios muestran fotografías reales publicadas por GMP.
+
+El menú, contacto y pie enlazan al perfil. Una sección propia muestra tres publicaciones enlazadas a sus originales. Es una selección estática del 26/11/2026, sin sincronización automática ni scripts o cookies de Instagram incorporados a la web. Los archivos originales están en `frontend/public/images/instagram/` y sus enlaces de fuente y fecha en `frontend/src/data/instagram.json`. El inventario de nueve propiedades y sus 45 fotos en Neon conserva sus fuentes y datos originales; las imágenes de identidad se mantienen separadas del catálogo.
+
+El rediseño visual conserva el monograma, las fotos propias y el acento naranja de GMP. La portada combina verde profundo y fotografía; los títulos serif, los fondos claros y los espacios más amplios organizan el catálogo. Las tarjetas tienen fotografías más grandes y alturas consistentes para sus títulos. Propietarios usa una superficie verde profunda; presentación e Instagram comparten el fondo claro. El sistema de color mantiene referencias de [Material Design](https://m3.material.io/styles/color/the-color-system/), [Adobe sobre contraste y jerarquía](https://www.adobe.com/uk/creativecloud/design/discover/color-contrast.html) y [W3C sobre contraste de texto](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html):
+
+| Función                | Color                 | Aplicación                                  |
+| ---------------------- | --------------------- | ------------------------------------------- |
+| Fondo general          | Blanco frío `#f5f7f6` | Fondo continuo y cabecera                   |
+| Superficies de lectura | Blanco `#ffffff`      | Propiedades, buscador y formularios         |
+| Agrupación             | Verde claro `#edf2ef` | Contacto                                    |
+| Marca y cierre         | `#164c3b` / `#103e30` | Acciones, portada, propietarios y pie       |
+| Texto secundario       | `#58675f`             | Ubicación, características y descripciones  |
+| Acento de marca        | Naranja `#ff641c`     | Indicador de operación y detalles puntuales |
+
+Los colores están definidos como variables en `frontend/src/style.css`. La revisión local del rediseño midió 147 fragmentos de texto sobre fondos CSS sólidos, con contraste mínimo de 5,26:1; esa medición no incluye el texto sobre fotografías y degradados, revisado visualmente. En móvil, los filtros avanzados se apilan para mantener legibilidad y controles de al menos 44 px.
+
+El rediseño está publicado en https://gmp-frontend-omega.vercel.app. Se compiló en el despliegue `dpl_3d8waF8bLasgcnYDEd7nhP6JmtvD`, se compararon los estilos con el build local probado y se promovió esa misma compilación, con estado `READY`. Playwright comprobó en la dirección pública las nueve propiedades desde la API de producción (respuesta 200), imágenes cargadas, filtros combinados, alquileres, terrenos, orden, menú móvil, galería, Escape y retorno del foco. Se revisaron 360, 390, 768 y 1440 px, sin overflow y con controles de al menos 44 px. La consola del navegador no registró errores ni advertencias; la consulta de errores de ejecución del nuevo despliegue devolvió cero registros. Pasaron previamente `npm run check` (11 tests y build), Ruff y los 20 tests backend con 97,67 % de cobertura. Las capturas de revisión están en `output/playwright/premium-*.png`, incluida `premium-published.png`. Esta publicación solo actualizó el frontend.
 
 ## Verificación
+
+Publicación del panel completada el 27/11/2026: API `dpl_B2VGFjyr1r939oPzdU9DUx9uJ1PT` y frontend `dpl_7adMqM7qoz25zHSN4B4yrUZDXre4`, ambos `READY`, comprobados antes de promoverlos a sus dominios públicos. El JavaScript público coincide por SHA-256 con el build verificado. Se comprobaron el catálogo de producción (200), nueve propiedades y 46 fotos con los mismos datos antes y después del despliegue, CORS para DELETE desde el frontend (200), rechazo de acceso administrativo anónimo (401) y la página de acceso al panel. La nueva ruta DELETE también rechazó un intento sin credenciales con un identificador inexistente (401). Sin errores de consola ni registros de error de ejecución en la consulta posterior de ambos despliegues. Las operaciones de carga y borrado se probaron únicamente en el entorno aislado; no se hicieron cambios de prueba en el inventario real.
+
+La ampliación de administración del 27/11/2026 se publicó en Vercel: borrado de propiedades con confirmación, carga múltiple, elección de portada y eliminación de fotos de la galería al guardar. Pasaron `npm run check` (16 tests frontend y build), Ruff y 25 tests backend con 97,76 % de cobertura. La prueba de navegador utilizó únicamente SQLite y almacenamiento de imágenes en memoria: login, carga de dos fotos, guardado, cambio y eliminación de portada, eliminación de otra foto, cancelación y confirmación del borrado de una ficha ficticia y galería pública actualizada. En 360, 390, 768 y 1440 px se comprobaron ausencia de overflow, botones de al menos 44 px, Escape y retorno del foco; sin errores de consola. Capturas en `output/playwright/admin-delete-*.png`, `admin-gallery-*.png` y `admin-gallery-saved.png`. No se modificó el inventario de Neon ni el snapshot.
+
+El 27/11/2026 se sustituyó la fotografía de la casa del banner por `frontend/public/images/rambla.png`, proporcionada por el usuario. El despliegue `dpl_FxNVsKHyCja6yDHHTUm5HjuisWKs` quedó `READY` y se promovió a https://gmp-frontend-omega.vercel.app después de comprobar el HTML, la referencia a la rambla en el JavaScript y la imagen idéntica por SHA-256. Pasaron los 11 tests frontend y el build; la revisión local de 360, 390, 768 y 1440 px no mostró overflow. En la URL pública se verificaron la imagen cargada, el catálogo desde la API de producción (200) y ausencia de overflow y errores de consola en escritorio.
+
+El ajuste posterior de la portada a todo el ancho se publicó en el despliegue `dpl_4hA7qsiEd6v4ShYanohEZW5CgyUH`. El banner llega a ambos bordes, sin esquinas redondeadas, en 360, 390, 768, 1440 y 1920 px; Playwright confirmó esas medidas y ausencia de overflow y de errores de consola en la dirección pública. Pasó `npm run check` (11 tests y build). Capturas en `output/playwright/fullwidth-390.png` y `fullwidth-1440.png`.
 
 ```powershell
 npm run check
@@ -89,4 +139,12 @@ npm run build
 
 Este verificador solo lee: compara las nueve fichas en PostgreSQL y en API con el snapshot, descarga las 45 fotos de S3 y del proxy de la app y compara SHA-256, comprueba el rechazo de acceso anónimo al bucket y busca secretos del servidor en el JavaScript compilado. No crea datos de prueba ni cuentas en producción.
 
-Validado el 26/11/2026 primero en una rama temporal y luego en `production`: nueve fichas, 45 fotos idénticas por SHA-256 y bucket privado con respuesta anónima 403. La rama temporal se eliminó. Pasaron `npm run check` (11 tests frontend y build), 20 tests backend con 97,67 % de cobertura de `backend.app`, Ruff y ambas auditorías sin vulnerabilidades conocidas. Playwright verificó 360, 390, 768 y 1440 px: sin overflow, galería funcional, controles de 44 px, Escape y retorno de foco. La cuenta administrativa y el alojamiento web siguen pendientes; sin `ADMIN_TOKEN`, la administración devuelve 503. Los tests muestran una advertencia de deprecación de Starlette sobre httpx, sin fallos.
+Validado el 26/11/2026 primero en una rama temporal y luego en `production`: nueve fichas, 45 fotos idénticas por SHA-256 y bucket privado con respuesta anónima 403. La rama temporal se eliminó. Pasaron `npm run check` (11 tests frontend y build), 20 tests backend con 97,67 % de cobertura de `backend.app`, Ruff y ambas auditorías sin vulnerabilidades conocidas. Los tests muestran una advertencia de deprecación de Starlette sobre httpx, sin fallos.
+
+Los dos despliegues de Vercel quedaron `READY` y se probaron antes de asignarlos a sus dominios públicos. La verificación contra `https://gmp-backend.vercel.app` confirmó las nueve fichas y 45/45 fotos idénticas; el acceso administrativo sin credenciales devuelve 401. Playwright comprobó desde el frontend público la petición real al backend, las fotos de S3, los filtros, la galería, Escape, retorno de foco y controles de 44 px en 360, 390, 768 y 1440 px, sin overflow ni errores de página. La consulta de errores de ejecución de ambos despliegues devolvió cero registros. El login de la cuenta administrativa y la consulta privada de las nueve propiedades devolvieron 200, con sesión de una hora.
+
+Para repetir la comprobación pública:
+
+```powershell
+.venv/Scripts/python -m backend.verify_neon --base-url https://gmp-backend.vercel.app
+```

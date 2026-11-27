@@ -1,6 +1,7 @@
 .git
 .venv
 .env*
+.usuario
 **/.env*
 !**/.env.example
 backend/local.db
