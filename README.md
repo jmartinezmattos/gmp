@@ -10,6 +10,8 @@ Las fichas incluyen «Ampliar foto»: abre un visor que ocupa la pantalla, con f
 
 ## Desarrollo
 
+Mejora posterior de filtros del catálogo, disponible localmente y pendiente de despliegue: etiquetas sobre los desplegables en escritorio/tablet, barrio con mayor ancho, controles de altura uniforme, iconos y flechas coherentes y valores activos destacados en verde. En móvil se conserva la distribución compacta de etiqueta y campo. Se mantienen los valores, filtros combinados, URL y limpieza existentes. Verificado en 360, 390, 768, 1024, 1440 y 1920 px, con controles de al menos 44 px, sin overflow ni incidencias automáticas de axe en el grupo. Pasó `npm run check` (24 tests frontend y build). Capturas: `output/playwright/filters-after-*.png`.
+
 Node 22.12+ y Python 3.13. Desde la raíz:
 
 ```powershell

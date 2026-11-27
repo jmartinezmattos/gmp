@@ -1,5 +1,7 @@
 # Funcionalidades de GMP
 
+Mejora local pendiente de despliegue: filtros de barrio, dormitorios y baños con etiquetas alineadas arriba en escritorio/tablet, campos de altura uniforme, barrio más ancho, iconos, flechas y estado seleccionado en verde. En móvil conservan una disposición compacta. Sin cambios en la lógica de búsqueda, valores ni persistencia en URL. Comprobados filtros combinados, limpieza, teclado, seis resoluciones y axe sin incidencias en el grupo; `npm run check` con 24 tests y build correctos.
+
 - Inicio propio con búsqueda por zona y tipo, venta y alquiler. La opción «En pozo» está retirada del frontend y del formulario administrativo; la API la conserva para una futura reactivación.
 - Filtros combinados por barrio, dormitorios y baños; búsqueda tolerante a acentos; precios ordenados por moneda.
 - Catálogo desde FastAPI y PostgreSQL de Neon: nueve propiedades reales, referencias y precios originales, fuentes y 45 fotos en el bucket privado `uploads`. Snapshot local solo por configuración explícita; los fallos de API muestran un error.

@@ -9,6 +9,7 @@ import {
   Maximize,
   X,
   SlidersHorizontal,
+  ChevronDown,
   Menu,
   Plus,
   Pencil,
@@ -836,50 +837,73 @@ export default function App() {
                 </h2>
               </div>
               <p>
-                Cada búsqueda es distinta.
-                <br />
+                Cada búsqueda es distinta. <br />
                 La tuya empieza por acá.
               </p>
             </div>
-            <div className="advanced-filters">
-              <label>
-                Barrio
-                <select
-                  value={neighborhood}
-                  onChange={(e) => setNeighborhood(e.target.value)}
-                >
-                  <option value="Todos">Todos los barrios</option>
-                  {neighborhoods.map((v) => (
-                    <option key={v}>{v}</option>
-                  ))}
-                </select>
+            <div
+              className="advanced-filters"
+              role="group"
+              aria-label="Filtrar propiedades"
+            >
+              <label
+                className={neighborhood !== "Todos" ? "filter-active" : ""}
+              >
+                <span className="filter-label">
+                  <MapPin size={16} aria-hidden="true" /> Barrio
+                </span>
+                <span className="filter-select">
+                  <select
+                    value={neighborhood}
+                    onChange={(e) => setNeighborhood(e.target.value)}
+                  >
+                    <option value="Todos">Todos los barrios</option>
+                    {neighborhoods.map((v) => (
+                      <option key={v}>{v}</option>
+                    ))}
+                  </select>
+                  <ChevronDown size={18} aria-hidden="true" />
+                </span>
               </label>
-              <label>
-                Dormitorios
-                <select value={beds} onChange={(e) => setBeds(e.target.value)}>
-                  {["Todos", "0", "1", "2", "3", "4+"].map((v) => (
-                    <option key={v} value={v}>
-                      {v === "0"
-                        ? "Monoambiente"
-                        : v === "Todos"
-                          ? "Cualquiera"
-                          : v}
-                    </option>
-                  ))}
-                </select>
+              <label className={beds !== "Todos" ? "filter-active" : ""}>
+                <span className="filter-label">
+                  <BedDouble size={16} aria-hidden="true" /> Dormitorios
+                </span>
+                <span className="filter-select">
+                  <select
+                    value={beds}
+                    onChange={(e) => setBeds(e.target.value)}
+                  >
+                    {["Todos", "0", "1", "2", "3", "4+"].map((v) => (
+                      <option key={v} value={v}>
+                        {v === "0"
+                          ? "Monoambiente"
+                          : v === "Todos"
+                            ? "Cualquiera"
+                            : v}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown size={18} aria-hidden="true" />
+                </span>
               </label>
-              <label>
-                Baños
-                <select
-                  value={baths}
-                  onChange={(e) => setBaths(e.target.value)}
-                >
-                  {["Todos", "0", "1", "2", "3+"].map((v) => (
-                    <option key={v} value={v}>
-                      {v === "Todos" ? "Cualquiera" : v}
-                    </option>
-                  ))}
-                </select>
+              <label className={baths !== "Todos" ? "filter-active" : ""}>
+                <span className="filter-label">
+                  <Bath size={16} aria-hidden="true" /> Baños
+                </span>
+                <span className="filter-select">
+                  <select
+                    value={baths}
+                    onChange={(e) => setBaths(e.target.value)}
+                  >
+                    {["Todos", "0", "1", "2", "3+"].map((v) => (
+                      <option key={v} value={v}>
+                        {v === "Todos" ? "Cualquiera" : v}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown size={18} aria-hidden="true" />
+                </span>
               </label>
             </div>
             <div className="catalog-toolbar">

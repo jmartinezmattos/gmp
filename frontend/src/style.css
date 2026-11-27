@@ -439,27 +439,70 @@ h2 {
   margin-bottom: 2px;
 }
 .advanced-filters {
-  display: flex;
-  gap: 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr));
+  gap: 24px;
   margin-top: 34px;
-  padding: 16px 0;
+  padding: 22px 0;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
 .advanced-filters label {
+  display: grid;
+  align-content: start;
+  gap: 9px;
+  min-width: 0;
+}
+.filter-label {
   display: flex;
   align-items: center;
-  gap: 12px;
-  font-size: 12px;
-  flex: 1;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.filter-label svg {
+  flex-shrink: 0;
+}
+.filter-select {
+  display: block;
+  position: relative;
+  min-width: 0;
+}
+.filter-select > svg {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  color: var(--teal);
+  pointer-events: none;
 }
 .advanced-filters select {
+  display: block;
+  appearance: none;
   width: 100%;
   min-width: 0;
-  border: 0;
-  background: transparent;
-  font-size: 12px;
-  min-height: 44px;
+  min-height: 50px;
+  padding: 12px 44px 12px 14px;
+  border: 1px solid var(--control-line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.advanced-filters select:hover {
+  border-color: var(--brand-green);
+}
+.advanced-filters .filter-active .filter-label {
+  color: var(--brand-green);
+}
+.advanced-filters .filter-active select {
+  border-color: var(--brand-green);
+  background: var(--surface-strong);
+  font-weight: 500;
 }
 .catalog-toolbar {
   display: flex;
@@ -1605,8 +1648,7 @@ dialog.gallery-lightbox[open] {
     gap: 12px;
   }
   .advanced-filters label {
-    display: grid;
-    gap: 0;
+    gap: 9px;
   }
   .owner-copy h2 {
     font-size: 30px;
@@ -1776,21 +1818,26 @@ dialog.gallery-lightbox[open] {
     display: grid;
     grid-template-columns: 1fr;
     gap: 8px;
-    padding: 10px;
+    padding: 14px 0;
   }
   .advanced-filters label {
     font-size: 12px;
-    grid-template-columns: minmax(90px, 0.8fr) minmax(0, 1fr);
+    grid-template-columns: minmax(110px, 0.8fr) minmax(0, 1fr);
     align-items: center;
     gap: 12px;
     min-width: 0;
   }
   .advanced-filters select {
+    min-height: 46px;
+    font-size: 13px;
+    padding: 10px 36px 10px 12px;
+  }
+  .filter-label {
+    gap: 6px;
     font-size: 12px;
-    padding: 0 9px;
-    background: var(--surface);
-    border: 1px solid var(--control-line);
-    border-radius: 4px;
+  }
+  .filter-select > svg {
+    right: 11px;
   }
   .catalog-toolbar {
     flex-direction: column;
