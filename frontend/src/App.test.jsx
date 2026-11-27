@@ -435,7 +435,7 @@ it("sube varias fotos, conserva las subidas si alguna falla y guarda la galería
     screen.getByLabelText("URL HTTPS de la foto o ruta de foto subida"),
   ).toHaveValue("/api/images/first.jpg");
   await user.click(
-    screen.getByRole("button", { name: "Usar foto 2 como portada" }),
+    screen.getByRole("button", { name: "Usar como portada la foto 2" }),
   );
   await user.click(screen.getByRole("button", { name: "Guardar propiedad" }));
   await screen.findByText("Propiedad guardada correctamente.");
@@ -470,6 +470,10 @@ it("permite quitar la última foto, exige una antes de guardar y descarta los ca
     fetch.mock.calls.some(([, options]) => options?.method === "PUT"),
   ).toBe(false);
   await user.click(screen.getByRole("button", { name: "Cerrar" }));
+  const discard = screen.getByRole("dialog", { name: "Descartar cambios" });
+  await user.click(
+    within(discard).getByRole("button", { name: "Descartar cambios" }),
+  );
   await user.click(
     screen.getByRole("button", { name: `Editar ${samples[0].title}` }),
   );
@@ -480,6 +484,107 @@ it("permite quitar la última foto, exige una antes de guardar y descarta los ca
     "src",
     samples[0].image,
   );
+});
+
+it("restaura filtros y una ficha desde la URL y comparte referencia y enlace por WhatsApp", async () => {
+  history.replaceState({}, "", "/?operation=Alquiler&beds=2&propiedad=b");
+  const user = userEvent.setup();
+  render(<App />);
+  const dialog = await screen.findByRole("dialog", { name: samples[1].title });
+  const contact = within(dialog).getByRole("link", {
+    name: "Consultar por esta propiedad",
+  });
+  const message = new URL(contact.href).searchParams.get("text");
+  expect(message).toContain("Referencia: b");
+  expect(message).toContain(`${location.origin}/?propiedad=b`);
+  await user.click(within(dialog).getByRole("button", { name: "Cerrar" }));
+  expect(screen.getByLabelText("Dormitorios")).toHaveValue("2");
+  expect(screen.getAllByRole("article")).toHaveLength(1);
+  expect(location.search).toContain("operation=Alquiler");
+  await user.click(
+    screen.getByRole("button", { name: "Quitar filtro de dormitorios" }),
+  );
+  expect(location.search).not.toContain("beds=");
+  await user.click(
+    screen.getByRole("button", { name: "Limpiar todos los filtros" }),
+  );
+  expect(location.search).toBe("");
+  expect(screen.getAllByRole("article")).toHaveLength(3);
+});
+
+it("actualiza filtros al navegar por el historial sin volver a pedir el catálogo", async () => {
+  render(<App />);
+  await screen.findByRole("button", { name: `Ver ${samples[0].title}` });
+  const requests = fetch.mock.calls.length;
+  history.replaceState({}, "", "/?operation=Alquiler");
+  fireEvent.popState(window);
+  expect(screen.getAllByRole("article")).toHaveLength(1);
+  expect(fetch.mock.calls.length).toBe(requests);
+});
+
+it("impide que una respuesta privada pendiente reabra la sesión después de cerrarla", async () => {
+  const user = await openAdmin();
+  let finish;
+  const pending = new Promise((resolve) => {
+    finish = resolve;
+  });
+  await user.click(
+    screen.getByRole("button", { name: `Editar ${samples[0].title}` }),
+  );
+  // The save completes, but its private catalog refresh returns after logout.
+  fetch.mockReset();
+  fetch.mockResolvedValueOnce({ ok: true, json: async () => ({}) });
+  fetch.mockImplementationOnce(() => pending);
+  fetch.mockResolvedValue({
+    ok: true,
+    json: async () => structuredClone(samples),
+  });
+  await user.click(screen.getByRole("button", { name: "Guardar propiedad" }));
+  await screen.findByText("Propiedad guardada correctamente.");
+  await user.click(screen.getByRole("button", { name: "Cerrar sesión" }));
+  finish({ ok: true, json: async () => structuredClone(samples) });
+  await waitFor(() =>
+    expect(
+      screen.getByRole("button", { name: "Ingresar" }),
+    ).toBeInTheDocument(),
+  );
+  expect(
+    screen.queryByRole("button", { name: "Nueva propiedad" }),
+  ).not.toBeInTheDocument();
+});
+
+it("permite seguir editando después de cancelar el descarte y guardar el nuevo orden de fotos", async () => {
+  const user = await openAdmin();
+  await user.click(
+    screen.getByRole("button", { name: `Editar ${samples[0].title}` }),
+  );
+  fetch.mockResolvedValueOnce({
+    ok: true,
+    json: async () => ({ url: "/api/images/new.jpg" }),
+  });
+  await user.upload(
+    screen.getByLabelText(/Subir fotos/),
+    new File(["photo"], "new.png", { type: "image/png" }),
+  );
+  await screen.findByText(/1 de 1 fotos subidas/);
+  await user.click(screen.getByRole("button", { name: "Mover foto 2 antes" }));
+  await user.click(screen.getByRole("button", { name: "Cerrar" }));
+  const discard = screen.getByRole("dialog", { name: "Descartar cambios" });
+  await user.click(
+    within(discard).getByRole("button", { name: "Seguir editando" }),
+  );
+  expect(
+    screen.getByLabelText("URL HTTPS de la foto o ruta de foto subida"),
+  ).toHaveValue("/api/images/new.jpg");
+  await user.click(screen.getByRole("button", { name: "Guardar propiedad" }));
+  await screen.findByText("Propiedad guardada correctamente.");
+  const saved = fetch.mock.calls.find(
+    ([, options]) => options?.method === "PUT",
+  );
+  expect(JSON.parse(saved[1].body).images).toEqual([
+    "/api/images/new.jpg",
+    samples[0].image,
+  ]);
 });
 
 it("rechaza archivos que exceden el límite antes de subirlos", async () => {

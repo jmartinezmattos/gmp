@@ -1,23 +1,48 @@
 import React, { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import PropertyImage from "./PropertyImage.jsx";
+import ExpandedPropertyGallery from "./ExpandedPropertyGallery.jsx";
 
 export default function PropertyGallery({ property, api = "" }) {
-  const images = property.images?.length ? property.images : [property.image];
-  const [index, setIndex] = useState(0);
-  const source = (path) => (path.startsWith("/api/") ? api + path : path);
+  const photos = property.images?.filter(Boolean) || [];
+  const images = photos.length ? photos : [property.image || ""];
+  const [position, setIndex] = useState(0);
+  const [expanded, setExpanded] = useState(false);
+  const index = position % images.length;
+  const source = (path) => (path?.startsWith("/api/") ? api + path : path);
+  function navigateWithKeyboard(event) {
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      setIndex(
+        (current) =>
+          (current + (event.key === "ArrowLeft" ? images.length - 1 : 1)) %
+          images.length,
+      );
+    }
+  }
   return (
     <div className="property-gallery">
-      <div className="gallery-main">
-        <img
+      <div className="gallery-main" role="group" aria-label="Galería de fotos">
+        <PropertyImage
           className="detail-image"
           src={source(images[index])}
           alt={`${property.title}, foto ${index + 1} de ${images.length}`}
         />
+        {images[index] && (
+          <button
+            type="button"
+            className="gallery-expand"
+            onClick={() => setExpanded(true)}
+          >
+            Ampliar foto
+          </button>
+        )}
         {images.length > 1 && (
           <div className="gallery-controls">
             <button
               type="button"
               aria-label="Foto anterior"
+              onKeyDown={navigateWithKeyboard}
               onClick={() =>
                 setIndex((index + images.length - 1) % images.length)
               }
@@ -30,6 +55,7 @@ export default function PropertyGallery({ property, api = "" }) {
             <button
               type="button"
               aria-label="Foto siguiente"
+              onKeyDown={navigateWithKeyboard}
               onClick={() => setIndex((index + 1) % images.length)}
             >
               <ChevronRight size={20} />
@@ -50,10 +76,20 @@ export default function PropertyGallery({ property, api = "" }) {
               aria-pressed={position === index}
               onClick={() => setIndex(position)}
             >
-              <img src={source(path)} alt="" loading="lazy" />
+              <PropertyImage src={source(path)} alt="" loading="lazy" />
             </button>
           ))}
         </div>
+      )}
+      {expanded && (
+        <ExpandedPropertyGallery
+          images={images}
+          index={index}
+          setIndex={setIndex}
+          title={property.title}
+          api={api}
+          onClose={() => setExpanded(false)}
+        />
       )}
     </div>
   );

@@ -11,6 +11,7 @@ from uuid import uuid4
 import boto3
 import jwt
 from botocore.config import Config
+from botocore.exceptions import BotoCoreError, ClientError
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
 from fastapi.exceptions import RequestValidationError
@@ -167,6 +168,7 @@ app = FastAPI(
     title="Gonzalo Martínez Propiedades",
     docs_url=None if os.getenv("VERCEL") else "/docs",
     redoc_url=None,
+    openapi_url=None if os.getenv("VERCEL") else "/openapi.json",
 )
 app.add_middleware(
     CORSMiddleware,
@@ -414,24 +416,29 @@ def storage():
 
 @app.post("/api/admin/images", dependencies=[Depends(admin)])
 async def upload(file: UploadFile = File(...)):
-    content = await file.read(5 * 1024 * 1024 + 1)
-    if len(content) > 5 * 1024 * 1024:
-        raise HTTPException(413, "Máximo 5 MB")
+    content = await file.read(4 * 1024 * 1024 + 1)
+    if len(content) > 4 * 1024 * 1024:
+        raise HTTPException(413, "Máximo 4 MB")
     try:
-        Image.MAX_IMAGE_PIXELS = 20000000
-        picture = Image.open(BytesIO(content))
-        picture.thumbnail((2000, 2000))
-        output = BytesIO()
-        picture.convert("RGB").save(output, format="JPEG", quality=85)
+        # Restrict decoders and reject excessive dimensions before allocating pixels.
+        with Image.open(BytesIO(content), formats=["JPEG", "PNG", "WEBP"]) as picture:
+            if picture.width * picture.height > 20000000:
+                raise HTTPException(422, "La imagen supera el máximo de 20 megapíxeles")
+            picture.thumbnail((2000, 2000))
+            output = BytesIO()
+            picture.convert("RGB").save(output, format="JPEG", quality=85)
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError, ValueError):
         raise HTTPException(422, "Imagen inválida")
     key = f"{uuid4()}.jpg"
-    storage().put_object(
-        Bucket=os.getenv("S3_BUCKET", "uploads"),
-        Key=key,
-        Body=output.getvalue(),
-        ContentType="image/jpeg",
-    )
+    try:
+        storage().put_object(
+            Bucket=os.getenv("S3_BUCKET", "uploads"),
+            Key=key,
+            Body=output.getvalue(),
+            ContentType="image/jpeg",
+        )
+    except (BotoCoreError, ClientError):
+        raise HTTPException(503, "No se pudo subir la foto. Intenta de nuevo.")
     return {"url": f"/api/images/{key}"}
 
 

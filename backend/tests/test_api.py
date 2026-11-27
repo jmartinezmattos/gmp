@@ -170,6 +170,56 @@ def test_upload_validation(client):
     )
 
 
+@pytest.mark.parametrize("format_name", ["GIF", "BMP", "TIFF"])
+def test_upload_rejects_unsupported_real_formats_even_with_jpeg_mime(
+    client, monkeypatch, format_name
+):
+    picture = BytesIO()
+    Image.new("RGB", (8, 8)).save(picture, format_name)
+    fake = Mock()
+    monkeypatch.setattr(api, "storage", lambda: fake)
+    response = client.post(
+        "/api/admin/images",
+        files={"file": ("photo.jpg", picture.getvalue(), "image/jpeg")},
+        headers=AUTH,
+    )
+    assert response.status_code == 422
+    fake.put_object.assert_not_called()
+
+
+def test_upload_rejects_excessive_dimensions_and_four_megabyte_limit(client, monkeypatch):
+    picture = BytesIO()
+    Image.new("1", (5000, 4001)).save(picture, "PNG")
+    fake = Mock()
+    monkeypatch.setattr(api, "storage", lambda: fake)
+    for data, status in [(picture.getvalue(), 422), (b"x" * (4 * 1024 * 1024 + 1), 413)]:
+        response = client.post(
+            "/api/admin/images", files={"file": ("large.png", data, "image/png")}, headers=AUTH
+        )
+        assert response.status_code == status
+    fake.put_object.assert_not_called()
+
+
+def test_upload_returns_recoverable_storage_error_without_internal_details(client, monkeypatch):
+    from botocore.exceptions import ClientError
+
+    picture = BytesIO()
+    Image.new("RGB", (8, 8)).save(picture, "PNG")
+    fake = Mock()
+    fake.put_object.side_effect = ClientError(
+        {"Error": {"Code": "AccessDenied", "Message": "private-storage-details"}}, "PutObject"
+    )
+    monkeypatch.setattr(api, "storage", lambda: fake)
+    response = client.post(
+        "/api/admin/images",
+        files={"file": ("photo.png", picture.getvalue(), "image/png")},
+        headers=AUTH,
+    )
+    assert response.status_code == 503
+    assert "private-storage-details" not in response.text
+    assert "Intenta de nuevo" in response.json()["detail"]
+
+
 def test_cors(client):
     response = client.options(
         "/api/admin/properties",

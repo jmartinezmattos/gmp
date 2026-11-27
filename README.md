@@ -2,6 +2,12 @@
 
 Sitio de GMP con React/Vite y FastAPI/SQLAlchemy. Conserva **9 propiedades reales y 45 fotografías** importadas del sitio original el 26/11/2026. Precios, referencias, fuentes, descripciones y características corresponden a esas publicaciones; no hay sincronización automática con el sitio anterior ni con portales.
 
+## Auditoría del 27/11/2026
+
+Ver [AUDIT.md](AUDIT.md) para hallazgos, evidencia, mediciones y pendientes. Las correcciones de esta auditoría están **publicadas en Vercel**: portada WebP responsiva, accesibilidad, enlaces de fichas y filtros en URL, prevención de respuestas obsoletas, aviso al descartar cambios, orden de fotos, fallback de imágenes, límites de subida reforzados y ajustes de indexación/rutas. Se conserva el inventario real y no se agregaron dependencias al producto. Frontend actual: `dpl_7y5WL69v9mMSqcSBxSqBP9HyNUVn`; API: `dpl_5wroB8mrxeKiCdTA5gsSgTWtcrg5`, ambos `READY`.
+
+Las fichas incluyen «Ampliar foto»: abre un visor que ocupa la pantalla, con foto completa sin recorte, contador, flechas, miniaturas y navegación por teclado. Escape o el botón de cierre vuelve a la ficha, conserva la foto elegida y devuelve el foco a «Ampliar foto». Probado localmente en 360, 390, 768, 1024, 1440 y 1920 px y en producción en 360, 390, 768 y 1440 px, sin overflow y con controles de al menos 44 px. Pasó `npm run check` con 24 tests frontend.
+
 ## Desarrollo
 
 Node 22.12+ y Python 3.13. Desde la raíz:
@@ -61,7 +67,7 @@ No se crean usuarios ni contraseñas predeterminadas. `ADMIN_TOKEN` está config
 
 El panel permite crear, editar, publicar, guardar borradores y eliminar propiedades. «Eliminar», junto a «Editar», abre un diálogo con el nombre de la propiedad y las opciones de cancelar o confirmar. El borrado exige autenticación y elimina la ficha y sus asociaciones de fotos; no borra objetos del bucket S3 que puedan estar compartidos con otras fichas.
 
-El editor admite seleccionar varias fotos juntas (JPEG/PNG/WebP de hasta 4 MB cada una; hasta 100 fotos por propiedad). Muestra miniaturas, permite elegir portada y quitar cada imagen. Las fotos nuevas se agregan conservando la portada; si se quita la portada, la siguiente foto ocupa su lugar. Las altas, bajas y cambios de portada se aplican al guardar y se conservan las fuentes de la ficha. Se exige al menos una foto para guardar. Si una subida falla, se informa qué archivo falló y se conservan las fotos subidas correctamente. Cerrar el editor sin guardar descarta los cambios en la ficha; las subidas que no se guarden permanecen en S3. No hay controles para reordenar libremente las fotos.
+El editor admite seleccionar varias fotos juntas (JPEG/PNG/WebP de hasta 4 MB cada una; hasta 100 fotos por propiedad). Muestra miniaturas, permite elegir portada y quitar cada imagen. Las fotos nuevas se agregan conservando la portada; si se quita la portada, la siguiente foto ocupa su lugar. Las altas, bajas y cambios de portada se aplican al guardar y se conservan las fuentes de la ficha. Se exige al menos una foto para guardar. Si una subida falla, se informa qué archivo falló y se conservan las fotos subidas correctamente. La ampliación local de la auditoría permite mover fotos antes/después y confirmar el descarte de cambios; las subidas que no se guarden permanecen en S3.
 
 Sesiones JWT de una hora en memoria del navegador, issuer/audience de GMP, Argon2, bloqueo durante 15 minutos tras cinco fallos y revocación al restablecer contraseña.
 
@@ -86,7 +92,7 @@ vercel deploy --cwd frontend --prod --skip-domain --yes --scope joaco1509-6480s-
 
 Verificar las URLs devueltas con `vercel curl` y promover los builds probados con `vercel promote <URL>`, primero backend y luego frontend. Cambiar variables en Vercel requiere un nuevo despliegue; las variables `VITE_*` se incorporan al compilar. `backend/.python-version` fija Python 3.13 y `backend/vercel.json` sitúa la función junto a los datos de Neon. Las protecciones de los despliegues de prueba se conservan; las URLs públicas de producción funcionan sin login de Vercel.
 
-El límite API de subida es 5 MB; en Vercel usar menos de 4 MB por su límite de petición. `frontend/vercel.json` incluye rutas SPA y cabeceras; `/admin` está excluido de robots. No se publica canonical ni sitemap de un dominio sin configurar. No se usaron servicios, datos ni credenciales del proyecto de referencia.
+La API limita las subidas a 4 MB, JPEG/PNG/WebP reales y 20 megapíxeles antes de decodificar. `frontend/vercel.json` limita el rewrite SPA a `/admin`, añade exclusión mediante `X-Robots-Tag` y evita cachear el panel. Comprobados en Vercel: `/admin` responde 200 con noindex/no-store, las rutas inexistentes y OpenAPI devuelven 404, y el acceso administrativo sin credenciales devuelve 401. No se publica canonical ni sitemap de un dominio sin configurar. No se usaron servicios, datos ni credenciales del proyecto de referencia.
 
 WhatsApp, teléfono y correo abren la aplicación correspondiente; no envían mensajes automáticamente. Lora se usa en títulos, Manrope en la marca y DM Sans en el texto y los controles; se cargan desde Google Fonts con alternativas del sistema.
 
@@ -112,6 +118,8 @@ Los colores están definidos como variables en `frontend/src/style.css`. La revi
 El rediseño está publicado en https://gmp-frontend-omega.vercel.app. Se compiló en el despliegue `dpl_3d8waF8bLasgcnYDEd7nhP6JmtvD`, se compararon los estilos con el build local probado y se promovió esa misma compilación, con estado `READY`. Playwright comprobó en la dirección pública las nueve propiedades desde la API de producción (respuesta 200), imágenes cargadas, filtros combinados, alquileres, terrenos, orden, menú móvil, galería, Escape y retorno del foco. Se revisaron 360, 390, 768 y 1440 px, sin overflow y con controles de al menos 44 px. La consola del navegador no registró errores ni advertencias; la consulta de errores de ejecución del nuevo despliegue devolvió cero registros. Pasaron previamente `npm run check` (11 tests y build), Ruff y los 20 tests backend con 97,67 % de cobertura. Las capturas de revisión están en `output/playwright/premium-*.png`, incluida `premium-published.png`. Esta publicación solo actualizó el frontend.
 
 ## Verificación
+
+Auditoría local: `npm run check` con 22 tests frontend, Ruff y 30 tests backend (97,80 % de cobertura). Axe sin incidencias automáticas finales en la página pública y el editor; contraste sobre fotografía pendiente de valoración manual. Playwright revisó 360, 390, 768, 1024, 1440 y 1920 px y los nuevos flujos con datos en memoria. Lighthouse móvil del mismo build local pasó de Performance 74 a 90, LCP 16,45 a 3,63 s y CLS a 0; son mediciones de laboratorio, con LCP aún por encima del objetivo de 2,5 s. Los reportes y límites de verificación están detallados en [AUDIT.md](AUDIT.md).
 
 Publicación del panel completada el 27/11/2026: API `dpl_B2VGFjyr1r939oPzdU9DUx9uJ1PT` y frontend `dpl_7adMqM7qoz25zHSN4B4yrUZDXre4`, ambos `READY`, comprobados antes de promoverlos a sus dominios públicos. El JavaScript público coincide por SHA-256 con el build verificado. Se comprobaron el catálogo de producción (200), nueve propiedades y 46 fotos con los mismos datos antes y después del despliegue, CORS para DELETE desde el frontend (200), rechazo de acceso administrativo anónimo (401) y la página de acceso al panel. La nueva ruta DELETE también rechazó un intento sin credenciales con un identificador inexistente (401). Sin errores de consola ni registros de error de ejecución en la consulta posterior de ambos despliegues. Las operaciones de carga y borrado se probaron únicamente en el entorno aislado; no se hicieron cambios de prueba en el inventario real.
 

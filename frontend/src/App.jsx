@@ -25,6 +25,8 @@ import {
 import "./style.css";
 import properties from "./data/properties.json";
 import PropertyGallery from "./PropertyGallery.jsx";
+import PropertyImage from "./PropertyImage.jsx";
+import { catalogUrl, defaults, readCatalogUrl } from "./catalog-url.js";
 import instagram from "./data/instagram.json";
 
 const STATIC_CATALOG = import.meta.env.VITE_CATALOG_SOURCE === "static";
@@ -149,18 +151,19 @@ function BrandMark() {
 }
 
 export default function App() {
+  const initialCatalog = useRef(readCatalogUrl()).current;
   const [items, setItems] = useState([]),
     [loading, setLoading] = useState(true),
     [error, setError] = useState(""),
-    [operation, setOperation] = useState("Todas"),
-    [kind, setKind] = useState("Todos"),
-    [neighborhood, setNeighborhood] = useState("Todos"),
-    [beds, setBeds] = useState("Todos"),
-    [baths, setBaths] = useState("Todos"),
-    [query, setQuery] = useState(""),
-    [draftQuery, setDraftQuery] = useState(""),
-    [sort, setSort] = useState("destacadas"),
-    [selected, setSelected] = useState(null),
+    [operation, setOperation] = useState(initialCatalog.operation),
+    [kind, setKind] = useState(initialCatalog.kind),
+    [neighborhood, setNeighborhood] = useState(initialCatalog.neighborhood),
+    [beds, setBeds] = useState(initialCatalog.beds),
+    [baths, setBaths] = useState(initialCatalog.baths),
+    [query, setQuery] = useState(initialCatalog.query),
+    [draftQuery, setDraftQuery] = useState(initialCatalog.query),
+    [sort, setSort] = useState(initialCatalog.sort),
+    [propertyKey, setPropertyKey] = useState(initialCatalog.property),
     [admin, setAdmin] = useState(location.pathname === "/admin"),
     [token, setToken] = useState(""),
     [username, setUsername] = useState(""),
@@ -173,39 +176,83 @@ export default function App() {
     [deleteTarget, setDeleteTarget] = useState(null),
     [deleting, setDeleting] = useState(false),
     [deleteError, setDeleteError] = useState(""),
+    [discardChanges, setDiscardChanges] = useState(false),
     [notice, setNotice] = useState(""),
     [nav, setNav] = useState(false);
   const newPropertyRef = useRef();
   const cancelDeleteRef = useRef();
+  const cancelDiscardRef = useRef();
+  const initialForm = useRef("");
+  const editorVersion = useRef(0);
+  const authVersion = useRef(0);
+  const routeIsAdmin = useRef(admin);
+  const activeLoad = useRef(null);
+  const selected =
+    !admin &&
+    items.find(
+      (item) =>
+        item.published &&
+        (item.id === propertyKey || item.reference === propertyKey),
+    );
+  const filters = { operation, kind, neighborhood, beds, baths, query, sort };
+  const filterControls = [
+    ["operation", "operación", setOperation],
+    ["kind", "tipo", setKind],
+    ["neighborhood", "barrio", setNeighborhood],
+    ["beds", "dormitorios", setBeds],
+    ["baths", "baños", setBaths],
+    [
+      "query",
+      "búsqueda",
+      (value) => {
+        setQuery(value);
+        setDraftQuery(value);
+      },
+    ],
+  ].filter(([key]) => filters[key] !== defaults[key]);
+  const dirty = form && JSON.stringify(form) !== initialForm.current;
   const load = useCallback(async (privateView = false, credential = "") => {
+    activeLoad.current?.abort();
+    const controller = new AbortController();
+    activeLoad.current = controller;
     setLoading(true);
     setError("");
     try {
-      setItems(
-        await request(
-          privateView ? "/api/admin/properties" : "/api/properties",
-          privateView
+      const result = await request(
+        privateView ? "/api/admin/properties" : "/api/properties",
+        {
+          signal: controller.signal,
+          ...(privateView
             ? { headers: { Authorization: `Bearer ${credential}` } }
-            : {},
-        ),
+            : {}),
+        },
       );
+      if (controller.signal.aborted) return;
+      setItems(result);
       if (privateView) setLogged(true);
     } catch (e) {
-      setError(e.message);
+      if (!controller.signal.aborted) setError(e.message);
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) setLoading(false);
     }
   }, []);
   useEffect(() => {
     load();
+    return () => activeLoad.current?.abort();
   }, [load]);
   const endSession = useCallback(() => {
+    authVersion.current += 1;
+    editorVersion.current += 1;
     setLogged(false);
     setToken("");
     setPassword("");
     setSessionExpires(0);
     setForm(null);
     setDeleteTarget(null);
+    setDiscardChanges(false);
+    setUploading(false);
+    setSaving(false);
+    setDeleting(false);
     load();
   }, [load]);
   useEffect(() => {
@@ -218,6 +265,7 @@ export default function App() {
   }, [sessionExpires, endSession]);
   async function loginAdmin(e) {
     e.preventDefault();
+    const version = ++authVersion.current;
     setLoading(true);
     setError("");
     try {
@@ -226,38 +274,114 @@ export default function App() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
       });
+      if (authVersion.current !== version) return;
       setToken(session.access_token);
       setPassword("");
       setSessionExpires(Date.now() + session.expires_in * 1000);
       await load(true, session.access_token);
     } catch (e) {
+      if (authVersion.current !== version) return;
       setError(e.message);
       setPassword("");
     } finally {
-      setLoading(false);
+      if (authVersion.current === version) setLoading(false);
     }
   }
   function goAdmin(value) {
+    setNav(false);
+    if (value === routeIsAdmin.current) return;
+    routeIsAdmin.current = value;
     setAdmin(value);
     setError("");
-    setNav(false);
-    history.pushState({}, "", value ? "/admin" : "/");
-    if (!value) {
-      setLogged(false);
-      setToken("");
-      load();
-    }
+    setPropertyKey("");
+    history.pushState({}, "", value ? "/admin" : catalogUrl(filters));
+    endSession();
   }
   useEffect(() => {
     const pop = () => {
-      setAdmin(location.pathname === "/admin");
-      setLogged(false);
-      setToken("");
-      load();
+      const nextAdmin = location.pathname === "/admin";
+      if (nextAdmin !== routeIsAdmin.current) {
+        routeIsAdmin.current = nextAdmin;
+        setAdmin(nextAdmin);
+        endSession();
+      }
+      const state = readCatalogUrl();
+      setOperation(state.operation);
+      setKind(state.kind);
+      setNeighborhood(state.neighborhood);
+      setBeds(state.beds);
+      setBaths(state.baths);
+      setQuery(state.query);
+      setDraftQuery(state.query);
+      setSort(state.sort);
+      setPropertyKey(state.property);
     };
     addEventListener("popstate", pop);
     return () => removeEventListener("popstate", pop);
-  }, [load]);
+  }, [endSession]);
+  useEffect(() => {
+    if (!admin)
+      history.replaceState(
+        history.state,
+        "",
+        catalogUrl(
+          { operation, kind, neighborhood, beds, baths, query, sort },
+          propertyKey,
+        ) + location.hash,
+      );
+  }, [
+    admin,
+    operation,
+    kind,
+    neighborhood,
+    beds,
+    baths,
+    query,
+    sort,
+    propertyKey,
+  ]);
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    addEventListener("beforeunload", warn);
+    return () => removeEventListener("beforeunload", warn);
+  }, [dirty]);
+  function openProperty(property) {
+    const key = property.reference || property.id;
+    history.pushState({ gmpProperty: true }, "", catalogUrl(filters, key));
+    setPropertyKey(key);
+  }
+  function closeProperty() {
+    setPropertyKey("");
+    history.replaceState({}, "", catalogUrl(filters) + location.hash);
+  }
+  function openEditor(property) {
+    editorVersion.current += 1;
+    initialForm.current = JSON.stringify(property);
+    setNotice("");
+    setForm({ ...property });
+  }
+  function closeEditor() {
+    if (dirty) {
+      setDiscardChanges(true);
+      return;
+    }
+    editorVersion.current += 1;
+    setForm(null);
+  }
+  function resetFilters() {
+    setOperation(defaults.operation);
+    setKind(defaults.kind);
+    setNeighborhood(defaults.neighborhood);
+    setBeds(defaults.beds);
+    setBaths(defaults.baths);
+    setQuery("");
+    setDraftQuery("");
+    setSort(defaults.sort);
+  }
   const neighborhoods = [
     ...new Set(items.map((p) => p.location.split(",")[0].trim())),
   ].sort((a, b) => a.localeCompare(b, "es"));
@@ -297,6 +421,7 @@ export default function App() {
   async function save(e) {
     e.preventDefault();
     if (saving || uploading) return;
+    const version = editorVersion.current;
     setSaving(true);
     setNotice("");
     try {
@@ -309,13 +434,14 @@ export default function App() {
         },
         body: JSON.stringify(body),
       });
+      if (version !== editorVersion.current) return;
       setForm(null);
       setNotice("Propiedad guardada correctamente.");
       await load(true, token);
     } catch (e) {
-      setNotice(e.message);
+      if (version === editorVersion.current) setNotice(e.message);
     } finally {
-      setSaving(false);
+      if (version === editorVersion.current) setSaving(false);
     }
   }
   async function upload(e) {
@@ -338,9 +464,11 @@ export default function App() {
       return;
     }
     setUploading(true);
+    const version = editorVersion.current;
     const uploaded = [];
     const failed = [];
     for (const [index, file] of files.entries()) {
+      if (version !== editorVersion.current) return;
       setNotice(`Subiendo foto ${index + 1} de ${files.length}…`);
       try {
         const data = new FormData();
@@ -355,6 +483,7 @@ export default function App() {
         failed.push(`«${file.name}»: ${error.message}`);
       }
     }
+    if (version !== editorVersion.current) return;
     setForm((current) => {
       if (!current) return current;
       const images = [...new Set([...propertyImages(current), ...uploaded])];
@@ -372,6 +501,19 @@ export default function App() {
     });
     setNotice(
       "Foto quitada de la galería. Guardá la propiedad para aplicar el cambio.",
+    );
+  }
+  function moveImage(url, direction) {
+    setForm((current) => {
+      const images = propertyImages(current);
+      const index = images.indexOf(url),
+        target = index + direction;
+      if (target < 0 || target >= images.length) return current;
+      [images[index], images[target]] = [images[target], images[index]];
+      return { ...current, image: images[0], images };
+    });
+    setNotice(
+      "Orden actualizado. Guardá la propiedad para aplicar los cambios.",
     );
   }
   async function removeProperty() {
@@ -396,7 +538,10 @@ export default function App() {
   }
   return (
     <>
-      <div className="topbar">
+      <a className="skip-link" href={admin ? "#admin-content" : "#propiedades"}>
+        Saltar al contenido
+      </a>
+      <aside className="topbar" aria-label="Ubicación y teléfono">
         <div>
           <span>
             <MapPin size={13} /> La Paz · Canelones · Montevideo
@@ -405,7 +550,7 @@ export default function App() {
             <Phone size={13} /> 094 163 486
           </a>
         </div>
-      </div>
+      </aside>
       <header className="site-header">
         <a
           className="brand"
@@ -414,7 +559,7 @@ export default function App() {
             e.preventDefault();
             goAdmin(false);
           }}
-          aria-label="GMP — Gonzalo Martínez Propiedades, inicio"
+          title="Volver al inicio"
         >
           <BrandMark />
         </a>
@@ -427,11 +572,14 @@ export default function App() {
           {nav ? <X /> : <Menu />}
         </button>
         <nav className={nav ? "open" : ""} aria-label="Navegación principal">
-          <a href="/#propiedades" onClick={() => goAdmin(false)}>
+          <a
+            href={admin ? "/#propiedades" : "#propiedades"}
+            onClick={() => goAdmin(false)}
+          >
             Propiedades
           </a>
           <a
-            href="/#nosotros"
+            href={admin ? "/#nosotros" : "#nosotros"}
             onClick={() => {
               if (admin) goAdmin(false);
               setNav(false);
@@ -440,7 +588,7 @@ export default function App() {
             Nosotros
           </a>
           <a
-            href="/#propiedades"
+            href={admin ? "/#propiedades" : "#propiedades"}
             onClick={() => {
               if (admin) goAdmin(false);
               lands();
@@ -450,7 +598,7 @@ export default function App() {
           </a>
           <a
             className="nav-contact"
-            href="/#contacto"
+            href={admin ? "/#contacto" : "#contacto"}
             onClick={() => {
               if (admin) goAdmin(false);
               setNav(false);
@@ -471,7 +619,7 @@ export default function App() {
         </nav>
       </header>
       {admin ? (
-        <main className="admin">
+        <main className="admin" id="admin-content" tabIndex={-1}>
           <div className="section-head">
             <div>
               <p className="eyebrow">Espacio privado</p>
@@ -482,8 +630,7 @@ export default function App() {
                 ref={newPropertyRef}
                 className="primary"
                 onClick={() => {
-                  setNotice("");
-                  setForm({ ...empty });
+                  openEditor(empty);
                 }}
               >
                 <Plus size={18} /> Nueva propiedad
@@ -539,8 +686,8 @@ export default function App() {
             <div className="admin-list">
               {items.map((p) => (
                 <article key={p.id}>
-                  <img
-                    src={p.image.startsWith("/api/") ? API + p.image : p.image}
+                  <PropertyImage
+                    src={p.image?.startsWith("/api/") ? API + p.image : p.image}
                     alt=""
                   />
                   <div className="admin-property-info">
@@ -553,8 +700,7 @@ export default function App() {
                   <div className="admin-actions">
                     <button
                       onClick={() => {
-                        setNotice("");
-                        setForm({ ...p });
+                        openEditor(p);
                       }}
                       aria-label={`Editar ${p.title}`}
                     >
@@ -579,10 +725,14 @@ export default function App() {
         </main>
       ) : (
         <>
-          <section className="hero">
+          <section className="hero" aria-labelledby="intro-title">
             <img
               className="hero-photo"
-              src="/images/rambla.png"
+              src="/images/rambla-1280.webp"
+              srcSet="/images/rambla-768.webp 768w, /images/rambla-1280.webp 1280w, /images/rambla-1672.webp 1672w"
+              sizes="(max-width: 850px) 100vw, 53vw"
+              width="1672"
+              height="941"
               alt="Vista de la rambla de Montevideo al atardecer"
               fetchPriority="high"
             />
@@ -591,7 +741,7 @@ export default function App() {
               <p className="hero-location">
                 <span /> Gonzalo Martínez Propiedades
               </p>
-              <h1>
+              <h1 id="intro-title">
                 Un lugar para
                 <br />
                 lo que viene.
@@ -648,6 +798,7 @@ export default function App() {
                     <MapPin size={19} />
                     <input
                       placeholder="Barrio, ciudad o zona"
+                      maxLength={160}
                       value={draftQuery}
                       onChange={(e) => setDraftQuery(e.target.value)}
                     />
@@ -674,7 +825,7 @@ export default function App() {
               </div>
             </form>
           </section>
-          <main id="propiedades">
+          <main id="propiedades" tabIndex={-1}>
             <div className="section-head">
               <div>
                 <p className="eyebrow">Nuestro catálogo</p>
@@ -754,26 +905,35 @@ export default function App() {
                   value={sort}
                   onChange={(e) => setSort(e.target.value)}
                 >
-                  <option value="destacadas">Destacadas primero</option>
+                  <option value="destacadas">Orden del catálogo</option>
                   <option value="menor">Menor precio por moneda</option>
                   <option value="mayor">Mayor precio por moneda</option>
                 </select>
               </label>
             </div>
-            {query && (
-              <p>
-                Resultados para “{query}”{" "}
-                <button
-                  onClick={() => {
-                    setQuery("");
-                    setDraftQuery("");
-                  }}
-                >
-                  Limpiar búsqueda
+            {filterControls.length > 0 && (
+              <div className="filter-chips" aria-label="Filtros activos">
+                {filterControls.map(([key, label, clear]) => (
+                  <button
+                    key={key}
+                    aria-label={`Quitar filtro de ${label}`}
+                    onClick={() => clear(defaults[key])}
+                  >
+                    {label}: {filters[key]} <X size={15} />
+                  </button>
+                ))}
+                <button onClick={resetFilters}>
+                  Limpiar todos los filtros
                 </button>
-              </p>
+              </div>
             )}
             <LoadState loading={loading} error={error} onRetry={() => load()} />
+            {!loading && !error && propertyKey && !selected && (
+              <p role="status">
+                Esta propiedad no está disponible.{" "}
+                <button onClick={closeProperty}>Volver al catálogo</button>
+              </p>
+            )}
             <p className="result-count">
               {visible.length}{" "}
               {visible.length === 1 ? "propiedad" : "propiedades"} para
@@ -782,38 +942,43 @@ export default function App() {
             <div className="grid">
               {visible.map((p) => (
                 <article className="card" key={p.id}>
-                  <button
-                    className="card-image"
-                    onClick={() => setSelected(p)}
-                    aria-label={`Ver ${p.title}`}
-                  >
-                    <img
-                      src={
-                        p.image.startsWith("/api/") ? API + p.image : p.image
-                      }
-                      alt={`${p.kind} en ${p.location}`}
-                      loading="lazy"
-                    />
-                    <span className="badge">
+                  <div className="card-media">
+                    <button
+                      className="card-image"
+                      onClick={() => openProperty(p)}
+                      aria-label={`Ver ${p.title}`}
+                    >
+                      <PropertyImage
+                        src={
+                          p.image?.startsWith("/api/") ? API + p.image : p.image
+                        }
+                        alt=""
+                        loading="lazy"
+                      />
+                    </button>
+                    <span className="badge" aria-hidden="true">
                       {p.operation === "Venta"
                         ? "En venta"
                         : p.operation === "Alquiler"
                           ? "En alquiler"
                           : "En pozo"}
                     </span>
-                    <span className="photo-count">
+                    <span className="photo-count" aria-hidden="true">
                       {p.images?.length
                         ? `${p.images.length} ${p.images.length === 1 ? "foto" : "fotos"}`
                         : p.kind}
                     </span>
-                  </button>
+                  </div>
                   <div className="card-body">
+                    <span className="sr-only">
+                      {p.operation} · {p.kind}
+                    </span>
                     <p className="location">
                       <MapPin size={13} />
                       {p.location}
                     </p>
                     <h3>
-                      <button onClick={() => setSelected(p)}>{p.title}</button>
+                      <button onClick={() => openProperty(p)}>{p.title}</button>
                     </h3>
                     <p className="price">
                       {money(p)}
@@ -828,7 +993,9 @@ export default function App() {
                           </span>
                           <span>
                             <Bath size={16} />
-                            {p.bathrooms} {p.bathrooms === 1 ? "baño" : "baños"}
+                            {p.bathrooms == null
+                              ? "Baños a consultar"
+                              : `${p.bathrooms} ${p.bathrooms === 1 ? "baño" : "baños"}`}
                           </span>
                         </>
                       )}
@@ -840,7 +1007,7 @@ export default function App() {
                       </span>
                       <button
                         aria-label={`Ver ficha de ${p.title}`}
-                        onClick={() => setSelected(p)}
+                        onClick={() => openProperty(p)}
                       >
                         <ArrowUpRight size={20} />
                       </button>
@@ -853,26 +1020,20 @@ export default function App() {
               <div className="state">
                 <Building2 />
                 <h3>No encontramos propiedades con esos filtros.</h3>
-                <button
-                  onClick={() => {
-                    setOperation("Todas");
-                    setKind("Todos");
-                    setNeighborhood("Todos");
-                    setBeds("Todos");
-                    setBaths("Todos");
-                    setQuery("");
-                    setDraftQuery("");
-                  }}
-                >
+                <button onClick={resetFilters}>
                   Ver todas las propiedades
                 </button>
               </div>
             )}
           </main>
-          <section className="owner-section" id="propietarios">
+          <section
+            className="owner-section"
+            id="propietarios"
+            aria-labelledby="owner-title"
+          >
             <div className="owner-copy">
               <p className="section-kicker">Tu propiedad, nuestro compromiso</p>
-              <h2>
+              <h2 id="owner-title">
                 Una buena conversación.
                 <br />
                 El comienzo de tu próxima operación.
@@ -899,10 +1060,14 @@ export default function App() {
               loading="lazy"
             />
           </section>
-          <section className="about" id="nosotros">
+          <section
+            className="about"
+            id="nosotros"
+            aria-labelledby="about-title"
+          >
             <div>
               <p className="section-kicker">Gonzalo Martínez Propiedades</p>
-              <h2>
+              <h2 id="about-title">
                 Conocemos la zona.
                 <br />
                 Nos importa tu historia.
@@ -994,10 +1159,14 @@ export default function App() {
               ))}
             </div>
           </section>
-          <section className="contact-section" id="contacto">
+          <section
+            className="contact-section"
+            id="contacto"
+            aria-labelledby="contact-title"
+          >
             <div>
               <p className="section-kicker">Estamos cerca</p>
-              <h2>Hablemos de tu próximo paso.</h2>
+              <h2 id="contact-title">Hablemos de tu próximo paso.</h2>
               <p>Contanos qué estás buscando. Te ayudamos a encontrarlo.</p>
               <a
                 className="primary"
@@ -1046,11 +1215,7 @@ export default function App() {
       )}
       <footer>
         <div className="footer-main">
-          <a
-            className="brand"
-            href="/"
-            aria-label="GMP — Gonzalo Martínez Propiedades, inicio"
-          >
+          <a className="brand" href="/" title="Volver al inicio">
             <BrandMark />
           </a>
           <p>Propiedades. Personas. Nuevos comienzos.</p>
@@ -1062,7 +1227,10 @@ export default function App() {
             >
               <Instagram size={18} /> Instagram
             </a>
-            <a href="/#propiedades" onClick={() => goAdmin(false)}>
+            <a
+              href={admin ? "/#propiedades" : "#propiedades"}
+              onClick={() => goAdmin(false)}
+            >
               Explorá las propiedades <ArrowUpRight size={16} />
             </a>
           </div>
@@ -1077,18 +1245,20 @@ export default function App() {
         </div>
       </footer>
       {!admin && (
-        <a
-          className="whatsapp-float"
-          href={whatsapp()}
-          target="_blank"
-          rel="noreferrer"
-          aria-label="Consultar por WhatsApp"
-        >
-          <MessageCircle size={25} />
-        </a>
+        <aside aria-label="Contacto rápido">
+          <a
+            className="whatsapp-float"
+            href={whatsapp()}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Consultar por WhatsApp"
+          >
+            <MessageCircle size={25} />
+          </a>
+        </aside>
       )}
       {selected && (
-        <Modal label={selected.title} onClose={() => setSelected(null)}>
+        <Modal label={selected.title} onClose={closeProperty}>
           <PropertyGallery key={selected.id} property={selected} api={API} />
           <div className="detail-body">
             <p className="eyebrow">
@@ -1118,7 +1288,7 @@ export default function App() {
             <a
               className="primary"
               href={whatsapp(
-                `Hola, quisiera consultar por ${selected.title} en ${selected.location}. Referencia: ${selected.id}`,
+                `Hola, quisiera consultar por ${selected.title} en ${selected.location}. Referencia: ${selected.reference || selected.id}. ${location.origin}${catalogUrl({}, selected.reference || selected.id)}`,
               )}
               target="_blank"
               rel="noreferrer"
@@ -1157,7 +1327,7 @@ export default function App() {
       {form && (
         <Modal
           label={form.id ? "Editar propiedad" : "Nueva propiedad"}
-          onClose={() => setForm(null)}
+          onClose={closeEditor}
           busy={saving || uploading}
         >
           <form className="property-form" onSubmit={save}>
@@ -1180,6 +1350,7 @@ export default function App() {
                   maxLength={160}
                   step={key === "price" ? "0.01" : "1"}
                   value={form[key] ?? ""}
+                  disabled={saving}
                   onChange={(e) =>
                     setForm({
                       ...form,
@@ -1201,6 +1372,7 @@ export default function App() {
                 {label}
                 <select
                   value={form[key]}
+                  disabled={saving}
                   onChange={(e) => setForm({ ...form, [key]: e.target.value })}
                 >
                   {options.map((v) => (
@@ -1217,6 +1389,7 @@ export default function App() {
                 maxLength={10000}
                 rows={4}
                 value={form.description}
+                disabled={saving}
                 onChange={(e) =>
                   setForm({ ...form, description: e.target.value })
                 }
@@ -1266,7 +1439,7 @@ export default function App() {
                 <ul>
                   {propertyImages(form).map((url, index) => (
                     <li key={url}>
-                      <img
+                      <PropertyImage
                         src={url.startsWith("/api/") ? API + url : url}
                         alt={`Foto ${index + 1} de la propiedad`}
                       />
@@ -1276,7 +1449,7 @@ export default function App() {
                         <button
                           type="button"
                           disabled={saving || uploading}
-                          aria-label={`Usar foto ${index + 1} como portada`}
+                          aria-label={`Usar como portada la foto ${index + 1}`}
                           onClick={() =>
                             setForm({
                               ...form,
@@ -1293,6 +1466,28 @@ export default function App() {
                           Usar como portada
                         </button>
                       )}
+                      <div className="image-order">
+                        <button
+                          type="button"
+                          aria-label={`Mover foto ${index + 1} antes`}
+                          disabled={saving || uploading || index === 0}
+                          onClick={() => moveImage(url, -1)}
+                        >
+                          ←
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Mover foto ${index + 1} después`}
+                          disabled={
+                            saving ||
+                            uploading ||
+                            index === propertyImages(form).length - 1
+                          }
+                          onClick={() => moveImage(url, 1)}
+                        >
+                          →
+                        </button>
+                      </div>
                       <button
                         type="button"
                         className="danger"
@@ -1313,6 +1508,7 @@ export default function App() {
               <input
                 type="checkbox"
                 checked={form.published}
+                disabled={saving}
                 onChange={(e) =>
                   setForm({ ...form, published: e.target.checked })
                 }
@@ -1330,6 +1526,36 @@ export default function App() {
                   : "Guardar propiedad"}
             </button>
           </form>
+        </Modal>
+      )}
+      {discardChanges && (
+        <Modal
+          label="Descartar cambios"
+          className="delete-confirmation"
+          onClose={() => setDiscardChanges(false)}
+          initialFocusRef={cancelDiscardRef}
+          fallbackFocusRef={newPropertyRef}
+        >
+          <h2>¿Descartar los cambios sin guardar?</h2>
+          <p>Los cambios de esta propiedad todavía no se guardaron.</p>
+          <div className="confirmation-actions">
+            <button
+              ref={cancelDiscardRef}
+              onClick={() => setDiscardChanges(false)}
+            >
+              Seguir editando
+            </button>
+            <button
+              className="danger danger-solid"
+              onClick={() => {
+                editorVersion.current += 1;
+                setForm(null);
+                setDiscardChanges(false);
+              }}
+            >
+              Descartar cambios
+            </button>
+          </div>
         </Modal>
       )}
       {deleteTarget && (
