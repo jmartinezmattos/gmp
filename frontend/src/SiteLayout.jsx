@@ -22,7 +22,7 @@ export function BrandMark() {
   );
 }
 
-export function SiteHeader({ onIntent }) {
+export function SiteHeader({ onIntent, hidePhone = false }) {
   const [open, setOpen] = useState(false);
   const navigate = (intent) => (event) => {
     setOpen(false);
@@ -33,14 +33,19 @@ export function SiteHeader({ onIntent }) {
       <a className="skip-link" href="#contenido">
         Saltar al contenido
       </a>
-      <aside className="topbar" aria-label="Ubicación y teléfono">
+      <aside
+        className="topbar"
+        aria-label={hidePhone ? "Ubicación" : "Ubicación y teléfono"}
+      >
         <div className="page-frame">
           <span>
             <MapPin size={13} /> La Paz · Canelones · Montevideo
           </span>
-          <a href="tel:+59894163486">
-            <Phone size={13} /> 094 163 486
-          </a>
+          {!hidePhone && (
+            <a href="tel:+59894163486">
+              <Phone size={13} /> 094 163 486
+            </a>
+          )}
         </div>
       </aside>
       <header className="page-frame site-header public-header">

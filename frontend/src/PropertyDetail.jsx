@@ -1,33 +1,21 @@
 import React, { useState } from "react";
-import {
-  CalendarDays,
-  Copy,
-  MessageCircle,
-  Printer,
-  Share2,
-} from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Share2 } from "lucide-react";
 import PropertyGallery from "./PropertyGallery.jsx";
-import PropertyImage from "./PropertyImage.jsx";
-import LeadForm from "./LeadForm.jsx";
 import { API } from "./api.js";
 import {
-  imageVariant,
   money,
   propertyKey,
-  propertyMessage,
   propertyPath,
-  whatsapp,
 } from "./property-utils.js";
 
 export default function PropertyDetail({
   property: p,
   origin = "",
-  config,
   preview = false,
   token,
   fullPage = false,
+  backHref = "/#propiedades",
 }) {
-  const [intent, setIntent] = useState("buyer");
   const [notice, setNotice] = useState("");
   const link = `${origin}${propertyPath(p)}`;
   async function share() {
@@ -43,30 +31,30 @@ export default function PropertyDetail({
         setNotice(`Podés copiar este enlace: ${link}`);
     }
   }
-  function print() {
-    document.documentElement.classList.add("printing-property");
-    try {
-      window.print();
-    } finally {
-      document.documentElement.classList.remove("printing-property");
-    }
-  }
+  const hasValue = (value) =>
+    value !== null && value !== undefined && value !== "";
+  const formatArea = (value) =>
+    hasValue(value) && Number.isFinite(Number(value)) && Number(value) > 0
+      ? `${Number(value).toLocaleString("es-UY")} m²`
+      : null;
   const fields = [
-    ["Operación", p.operation],
-    ["Disponibilidad", p.availability || "A confirmar"],
     ...(p.kind !== "Terreno"
       ? [
-          ["Dormitorios", p.bedrooms === 0 ? "Monoambiente" : p.bedrooms],
-          ["Baños", p.bathrooms ?? "A consultar"],
+          ...(hasValue(p.bedrooms)
+            ? [["Dormitorios", p.bedrooms === 0 ? "Monoambiente" : p.bedrooms]]
+            : []),
+          ...(hasValue(p.bathrooms) ? [["Baños", p.bathrooms]] : []),
         ]
       : []),
-    [
-      p.areaLabel ||
-        (p.kind === "Terreno" ? "Superficie de terreno" : "Superficie"),
-      `${Number(p.area).toLocaleString("es-UY")} m²`,
-    ],
-    ...(p.landArea != null && p.landArea !== p.area
-      ? [["Terreno", `${Number(p.landArea).toLocaleString("es-UY")} m²`]]
+    ...(formatArea(p.area)
+      ? [[
+          p.areaLabel ||
+            (p.kind === "Terreno" ? "Superficie de terreno" : "Superficie"),
+          formatArea(p.area),
+        ]]
+      : []),
+    ...(formatArea(p.landArea) && p.landArea !== p.area
+      ? [["Superficie de terreno", formatArea(p.landArea)]]
       : []),
     ...(p.garage != null
       ? [["Garaje", p.garage === 0 ? "Sin garaje" : p.garage]]
@@ -88,6 +76,41 @@ export default function PropertyDetail({
       ? [["Datos verificados", p.verifiedAt.split("-").reverse().join("/")]]
       : []),
   ];
+  const normalize = (value) =>
+    String(value || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLocaleLowerCase("es-UY")
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+  const descriptionText = normalize(p.description);
+  const summaryLabels = new Set([
+    "operacion",
+    "ubicacion",
+    "direccion",
+    "precio",
+    "precio venta",
+    "dormitorios",
+    "banos",
+    "superficie",
+    "superficie edificada",
+    "superficie construida",
+    "superficie terreno",
+    "area",
+    "terreno",
+  ]);
+  const detailedFields = (p.sourceDetails || []).filter(({ label, value }) => {
+    const normalizedLabel = normalize(label);
+    const normalizedValue = normalize(value);
+    return (
+      normalizedLabel &&
+      normalizedValue &&
+      !["no", "0", "false"].includes(normalizedValue) &&
+      !summaryLabels.has(normalizedLabel) &&
+      !fields.some(([name]) => normalize(name) === normalizedLabel) &&
+      !(normalizedLabel.length >= 5 && descriptionText.includes(normalizedLabel))
+    );
+  });
   const coord = p.latitude != null && p.longitude != null;
   return (
     <div className={`property-detail ${preview ? "property-preview" : ""}`}>
@@ -96,72 +119,44 @@ export default function PropertyDetail({
           Vista previa privada · {p.published ? "Publicada" : "Borrador"}
         </p>
       )}
-      <PropertyGallery property={p} api={API} token={token} />
-      <PropertyImage
-        className="print-photo"
-        src={imageVariant(p.image, API, 960)}
-        alt={p.title}
-        token={token}
-      />
-      <div className="detail-body">
+      {fullPage && (
+        <a className="property-back-link" href={backHref}>
+          <ArrowLeft size={16} aria-hidden="true" /> Volver a propiedades
+        </a>
+      )}
+      <header className="property-heading">
         <p className="eyebrow">
-          {p.operation} · {p.kind}
+          {p.kind} · {p.operation}
         </p>
         {fullPage ? <h1>{p.title}</h1> : <h2>{p.title}</h2>}
-        <p>{p.location}</p>
+      </header>
+      <PropertyGallery property={p} api={API} token={token} />
+      <div className="property-image-meta">
+        <p className="property-location-line">{p.location}</p>
         <p className="price">
           {money(p)}
           {p.operation === "Alquiler" && <small> / mes</small>}
         </p>
         <p className="property-reference">Referencia: {propertyKey(p)}</p>
-        {!preview && (
-          <div className="property-contact-actions">
-            <a
-              className="primary"
-              href={whatsapp(propertyMessage(p, origin))}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <MessageCircle size={18} /> Consultar por esta propiedad
-            </a>
-            <a
-              className="secondary"
-              href={whatsapp(propertyMessage(p, origin, true))}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <CalendarDays size={18} /> Solicitar visita por WhatsApp
-            </a>
-          </div>
+      </div>
+      <div className="detail-body property-content">
+        {fields.length > 0 && (
+          <dl className="property-facts">
+            {fields.map(([name, value]) => (
+              <div key={name}>
+                <dt>{name}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
         )}
-        <dl className="property-facts">
-          {fields.map(([name, value]) => (
-            <div key={name}>
-              <dt>{name}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
         <p className="property-description">{p.description}</p>
         {!preview && (
           <>
-            <small>
-              Consultá disponibilidad y condiciones con nuestro equipo. Las
-              visitas requieren confirmación.
-            </small>
             <div className="property-tools">
               <button onClick={share}>
-                <Share2 size={17} /> Compartir / copiar enlace
+                <Share2 size={17} /> Compartir
               </button>
-              {fullPage ? (
-                <button onClick={print}>
-                  <Printer size={17} /> Imprimir / Guardar PDF
-                </button>
-              ) : (
-                <a href={propertyPath(p)}>
-                  <Printer size={17} /> Ver ficha completa e imprimir
-                </a>
-              )}
             </div>
             <p role="status">{notice}</p>
             {coord && (
@@ -209,36 +204,13 @@ export default function PropertyDetail({
                   ))}
               </section>
             )}
-            <section className="property-inquiry" aria-label="Consulta directa">
-              <div className="intent-options">
-                <button
-                  aria-pressed={intent === "buyer"}
-                  onClick={() => setIntent("buyer")}
-                >
-                  Hacer una consulta
-                </button>
-                <button
-                  aria-pressed={intent === "visit"}
-                  onClick={() => setIntent("visit")}
-                >
-                  Solicitar una visita
-                </button>
-              </div>
-              <LeadForm
-                headingLevel={fullPage ? 2 : 3}
-                key={intent}
-                property={p}
-                intent={intent}
-                config={config}
-              />
-            </section>
           </>
         )}
-        {p.sourceDetails?.length > 0 && (
+        {detailedFields.length > 0 && (
           <details className="property-details">
             <summary>Ver características completas</summary>
             <dl>
-              {p.sourceDetails.map((field, index) => (
+              {detailedFields.map((field, index) => (
                 <div key={`${index}-${field.label}`}>
                   <dt>{field.label.toLocaleLowerCase("es-UY")}</dt>
                   <dd>{field.value}</dd>
@@ -247,32 +219,9 @@ export default function PropertyDetail({
             </dl>
           </details>
         )}
-        {p.sourceUrl && (
-          <a
-            className="text-link publication-source"
-            href={p.sourceUrl}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Ver publicación original
-          </a>
-        )}
-        <div className="print-contact">
-          <strong>Gonzalo Martínez Propiedades</strong>
-          <p>094 163 486 · info@gonzalomartinez.com.uy</p>
-          <p>La Paz: Batlle y Ordóñez 396 · Montevideo: Br. Artigas 1522</p>
-          <p>{link}</p>
-          <p>
-            Ficha emitida el{" "}
-            {new Date().toLocaleDateString("es-UY", {
-              timeZone: "America/Montevideo",
-            })}
-            . Consultá vigencia, disponibilidad y condiciones con GMP.
-          </p>
-        </div>
         {!fullPage && !preview && (
           <a className="text-link full-property-link" href={propertyPath(p)}>
-            <Copy size={17} /> Ver ficha completa
+            <ArrowUpRight size={17} /> Ver ficha completa
           </a>
         )}
       </div>

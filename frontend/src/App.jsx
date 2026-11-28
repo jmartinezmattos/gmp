@@ -194,6 +194,7 @@ export default function App({ initialData = null, initialUrl = "" }) {
   return (
     <>
       <SiteHeader
+        hidePhone={route.type === "property"}
         onIntent={(intent, event) => {
           if (
             !intent ||
@@ -368,17 +369,13 @@ export default function App({ initialData = null, initialUrl = "" }) {
           className="public-page property-page"
           tabIndex={-1}
         >
-          <nav className="breadcrumbs" aria-label="Ruta de navegación">
-            <a href="/">Inicio</a>
-            <a href={`${catalogUrl(filters)}#propiedades`}>Propiedades</a>
-            <span>{selected?.title || "Ficha de propiedad"}</span>
-          </nav>
           {selected ? (
             <PropertyDetail
               property={selected}
               origin={origin}
               config={config}
               fullPage
+              backHref={`${catalogUrl(filters)}#propiedades`}
             />
           ) : detailError || error ? (
             <div className="state" role="alert">
@@ -401,7 +398,7 @@ export default function App({ initialData = null, initialUrl = "" }) {
         </main>
       )}
       <SiteFooter showInstagram={route.type === "home"} />
-      {!wanted && (
+      {!wanted && route.type !== "property" && (
         <aside aria-label="Contacto rápido">
           <a
             className="whatsapp-float"

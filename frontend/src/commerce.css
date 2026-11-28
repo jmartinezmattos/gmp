@@ -153,11 +153,73 @@
   background: var(--surface);
   border: 1px solid var(--line);
 }
+.property-back-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  min-height: 44px;
+  margin: 12px 32px 0;
+  color: var(--brand-green);
+  font-size: 13px;
+  text-underline-offset: 4px;
+}
+.property-heading {
+  padding: 16px 32px 28px;
+}
+.property-heading .eyebrow {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.property-detail .property-heading h1,
+.property-detail .property-heading h2 {
+  margin: 0;
+  font-size: clamp(28px, 3vw, 36px);
+  line-height: 1.2;
+}
+.property-image-meta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 16px;
+  padding: 16px 32px 0;
+  text-align: left;
+}
+.property-image-meta .property-location-line {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.property-image-meta .price {
+  margin: 0;
+  text-align: right;
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.property-image-meta .property-reference {
+  grid-column: 1 / -1;
+  margin: 4px 0 0;
+}
 .property-page .detail-image {
-  height: min(64vh, 600px);
+  height: clamp(300px, 44vw, 560px);
 }
 .property-detail .detail-body {
   padding: 36px;
+}
+.property-detail .property-content {
+  padding: 24px 32px 32px;
+}
+.property-page .property-facts {
+  margin: 0 0 24px;
+}
+.property-description {
+  max-width: 72ch;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.8;
 }
 .property-detail .detail-body > p {
   font-size: 16px;
@@ -200,18 +262,6 @@
   margin: 6px 0 0;
   font-size: 16px;
   font-weight: 500;
-}
-.property-contact-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin: 26px 0 14px;
-}
-.property-page .property-contact-actions {
-  background: var(--surface);
-  padding: 12px;
-  border: 1px solid var(--line);
-  box-shadow: 0 4px 14px #103e3010;
 }
 .secondary {
   display: inline-flex;
@@ -258,27 +308,6 @@
 }
 .property-media a {
   margin: 0 10px 10px 0;
-}
-.property-inquiry {
-  border-top: 1px solid var(--line);
-  padding-top: 28px;
-  margin-top: 28px;
-}
-.intent-options {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 20px;
-}
-.intent-options button {
-  padding: 12px 16px;
-  border: 1px solid var(--control-line);
-  background: white;
-  color: var(--ink);
-}
-.intent-options button[aria-pressed="true"] {
-  background: var(--brand-green);
-  color: white;
 }
 .lead-form {
   min-width: 0;
@@ -432,10 +461,6 @@
 .owner-request .contact-details {
   margin-top: 36px;
 }
-.print-contact,
-.print-photo {
-  display: none;
-}
 .preview-banner {
   padding: 14px 24px;
   background: var(--surface-strong);
@@ -549,12 +574,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0 16px;
   }
-  .property-contact-actions > * {
-    flex: 1 1 100%;
-  }
-  .property-page .property-contact-actions {
-    padding: 10px;
-  }
   .property-tools {
     gap: 8px;
   }
@@ -595,13 +614,20 @@
   .property-detail h2 {
     font-size: 28px;
   }
+  .property-back-link {
+    margin: 8px 16px 0;
+  }
+  .property-heading {
+    padding: 14px 16px 22px;
+  }
+  .property-image-meta {
+    padding: 14px 16px 0;
+  }
+  .property-image-meta .price {
+    font-size: 24px;
+  }
   .property-tools > button,
   .property-tools > a {
-    font-size: 12px;
-  }
-  .property-contact-actions .primary,
-  .property-contact-actions .secondary {
-    padding: 12px;
     font-size: 12px;
   }
   .owner-process {
@@ -623,85 +649,4 @@
   .metric-grid div {
     padding: 14px;
   }
-}
-@media print {
-  @page {
-    size: A4;
-    margin: 14mm;
-  }
-  html,
-  body {
-    background: white !important;
-    color: #111 !important;
-  }
-  .site-header,
-  .topbar,
-  .skip-link,
-  footer,
-  .breadcrumbs,
-  .property-gallery,
-  .property-tools,
-  .property-contact-actions,
-  .property-inquiry,
-  .property-location,
-  .property-media,
-  .publication-source,
-  .full-property-link,
-  .property-details,
-  aside[aria-label="Contacto rápido"] {
-    display: none !important;
-  }
-  .property-page {
-    margin: 0 !important;
-    padding: 0 !important;
-    width: 100% !important;
-    max-width: none !important;
-  }
-  .property-page .property-detail {
-    border: 0;
-  }
-  .property-detail .detail-body {
-    padding: 12px 0 !important;
-  }
-  .property-detail h1 {
-    font-size: 23pt;
-    line-height: 1.15;
-  }
-  .property-detail .detail-body > p {
-    font-size: 10pt;
-    line-height: 1.6;
-  }
-  .property-detail .detail-body > .price {
-    font-size: 18pt;
-  }
-  .print-photo {
-    display: block;
-    max-height: 65mm;
-    max-width: 100%;
-    width: auto;
-    margin: auto;
-    object-fit: contain;
-  }
-  .property-facts {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0 16px;
-    break-inside: avoid;
-  }
-  .property-facts dt {
-    font-size: 9pt;
-  }
-  .property-facts dd {
-    font-size: 10pt;
-  }
-  .print-contact {
-    display: block;
-    border-top: 1px solid #aaa;
-    margin-top: 18px;
-    padding-top: 12px;
-    font-size: 9pt;
-    overflow-wrap: anywhere;
-  }
-  .print-contact p {
-    margin: 5px 0;
-  }
-}
+}\n
