@@ -4,12 +4,12 @@ import instagram from "./data/instagram.json";
 export default function InstagramSection() {
   return (
     <section
-      className="instagram-section"
+      className="page-frame instagram-section"
       id="instagram"
       aria-labelledby="instagram-title"
     >
       <div className="instagram-heading">
-        <p id="instagram-title">También estamos en Instagram</p>
+        <h2 id="instagram-title">Instagram</h2>
         <a
           className="instagram-profile"
           href={instagram.profileUrl}
@@ -39,7 +39,7 @@ export default function InstagramSection() {
                 instagram.assets[key].image.replace(".jpg", "-360.webp") +
                 " 360w"
               }
-              sizes="150px"
+              sizes="120px"
               alt=""
               width="360"
               height="360"

@@ -16,7 +16,7 @@ export function BrandMark() {
     <>
       <img src={instagram.assets.profile.image} alt="" width="64" height="64" />
       <span className="brand-name">
-        Gonzalo Martínez<span>Propiedades</span>
+        Gonzalo Martínez <span>Propiedades</span>
       </span>
     </>
   );
@@ -34,7 +34,7 @@ export function SiteHeader({ onIntent }) {
         Saltar al contenido
       </a>
       <aside className="topbar" aria-label="Ubicación y teléfono">
-        <div>
+        <div className="page-frame">
           <span>
             <MapPin size={13} /> La Paz · Canelones · Montevideo
           </span>
@@ -43,7 +43,7 @@ export function SiteHeader({ onIntent }) {
           </a>
         </div>
       </aside>
-      <header className="site-header public-header">
+      <header className="page-frame site-header public-header">
         <a className="brand" href="/" title="Volver al inicio">
           <BrandMark />
         </a>
@@ -72,10 +72,10 @@ export function SiteHeader({ onIntent }) {
             Alquilar
           </a>
           <a href="/propietarios" onClick={navigate()}>
-            Vender mi propiedad
+            Propietarios
           </a>
           <a className="nav-contact" href="/#contacto" onClick={navigate()}>
-            Hablemos <ArrowUpRight size={17} />
+            Contacto
           </a>
         </nav>
       </header>
@@ -97,7 +97,7 @@ export function ContactDetails({ showInstagram = true }) {
       {showInstagram && (
         <a href={instagram.profileUrl} target="_blank" rel="noreferrer">
           <Instagram size={18} />
-          <span>Instagram oficial de GMP</span>
+          <span>Instagram</span>
         </a>
       )}
       <div>
@@ -120,7 +120,7 @@ export function SiteFooter({ showInstagram = false }) {
   return (
     <footer className={showInstagram ? "footer-with-instagram" : undefined}>
       {showInstagram && <InstagramSection />}
-      <div className="site-footer-row">
+      <div className="page-frame site-footer-row">
         <a
           className="brand"
           href="/"

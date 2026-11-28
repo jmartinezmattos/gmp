@@ -1,5 +1,11 @@
 # Funcionalidades de GMP
 
+## Refinamiento visual local de la portada
+
+El encabezado, el catálogo, los servicios, el contacto y el pie comparten la misma guía de alineación. La invitación a propietarios conserva la fotografía y una acción, con una altura de 286–293 px en los tamaños de escritorio revisados. Los cinco servicios se muestran en columnas en escritorio y en filas en tablet y celular.
+
+Las pestañas «Todas», «En venta» y «En alquiler» aparecen encima del buscador. El selector de tipo de propiedad está a la izquierda del campo de palabra clave o referencia. «Filtros avanzados» agrupa los demás filtros, se carga cerrado e indica cuántos están activos. El selector «Orden» está debajo del panel.
+
 ## Benchmark publicado · 27/11/2026
 
 Publicado en https://gmp-frontend-omega.vercel.app: frontend `dpl_JDGXLiAJjBCUe3HdS6fquW68JAuc` y backend `dpl_2sESwAjce1J3c9qWmo2mXXVEMfHv`. Migración 002 aplicada después del ensayo de esquema y rollback; inventario real preservado por hashes (9 propiedades, 46 fotos asociadas). Pasaron 32 pruebas frontend, 64 backend y la revisión pública de 360/390/768/1440 px sin overflow, imágenes fallidas ni errores de JavaScript. Cobertura backend conjunta 96,86 %. Los despliegues citados más abajo son historial anterior.

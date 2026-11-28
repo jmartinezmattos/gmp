@@ -6,7 +6,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { ArrowUpRight, MapPin, MessageCircle, Search } from "lucide-react";
+import { MapPin, MessageCircle, Search } from "lucide-react";
 import "./style.css";
 import "./fonts.css";
 import "./commerce.css";
@@ -22,8 +22,8 @@ import {
   whatsapp,
 } from "./property-utils.js";
 import { SiteFooter, SiteHeader } from "./SiteLayout.jsx";
-import { HomeSections, OwnerPage } from "./ContentPages.jsx";
-import CatalogFilters from "./CatalogFilters.jsx";
+import { HomeIntro, HomeSections, OwnerPage } from "./ContentPages.jsx";
+import CatalogFilters, { SelectField } from "./CatalogFilters.jsx";
 import PropertyCard from "./PropertyCard.jsx";
 import PropertyDetail from "./PropertyDetail.jsx";
 import Modal from "./Modal.jsx";
@@ -211,158 +211,156 @@ export default function App({ initialData = null, initialUrl = "" }) {
             ?.scrollIntoView({ behavior: "smooth" });
         }}
       />
-      {route.type === "home" && (
-        <section className="hero home-intro" aria-labelledby="intro-title">
-          <div className="hero-content">
-            <p className="hero-location">
-              <span /> Gonzalo Martínez Propiedades
-            </p>
-            <h1 id="intro-title">
-              Un lugar para
-              <br />
-              lo que viene.
-            </h1>
-            <p>
-              Casas, apartamentos y tierras en La Paz, Canelones y Montevideo.
-              Te acompañamos en cada decisión.
-            </p>
-            <a className="hero-link" href="#propiedades">
-              Descubrí las propiedades <ArrowUpRight size={20} />
-            </a>
-          </div>
-          <img
-            className="hero-photo"
-            src="/images/rambla-1280.webp"
-            srcSet="/images/rambla-768.webp 768w, /images/rambla-1280.webp 1280w, /images/rambla-1672.webp 1672w"
-            sizes="(max-width: 850px) 100vw, 53vw"
-            width="1672"
-            height="941"
-            alt="Vista de la rambla de Montevideo al atardecer"
-            fetchPriority="high"
-          />
-        </section>
-      )}
       {showCatalog && (
         <main
           id="contenido"
-          className={`public-main ${route.type === "home" ? "home-catalog" : "public-page"}`}
+          className={route.type === "home" ? "home-page" : "public-page"}
           tabIndex={-1}
         >
-          <div id="propiedades" className="section-head">
-            {route.type === "home" ? (
-              <h2>Catálogo de propiedades</h2>
-            ) : (
-              <div>
-                <p className="eyebrow">Nuestro catálogo</p>
-                <h1>{`Propiedades en ${zone || "la zona"}`}</h1>
-              </div>
-            )}
-          </div>
-          {route.type === "zone" && (
-            <div className="zone-intro">
-              <p>
-                Explorá el catálogo publicado de GMP en {zone}. Consultá los
-                datos de cada inmueble y combiná operación, tipo y presupuesto
-                para encontrar opciones que se ajusten a tu búsqueda.
-              </p>
-              <p>
-                La disponibilidad se confirma con el equipo. Si querés vender o
-                alquilar un inmueble en esta localidad,{" "}
-                <a href="/propietarios">contanos sobre tu propiedad</a>.
-              </p>
-            </div>
-          )}
-          <form
-            className="catalog-search"
-            role="search"
-            aria-label="Buscar propiedades"
-            onSubmit={(event) => {
-              event.preventDefault();
-              change("query", draftQuery);
-              document
-                .getElementById("propiedades")
-                ?.scrollIntoView({ behavior: "smooth" });
-            }}
+          {route.type === "home" && <HomeIntro />}
+          <section
+            className={
+              route.type === "home" ? "page-frame home-catalog" : undefined
+            }
+            aria-labelledby="catalog-title"
           >
-            <div className="search-fields">
-              <label>
-                <span>Palabra clave o referencia</span>
-                <div className="input-icon">
-                  <MapPin size={19} />
-                  <input
-                    placeholder="Zona, característica o referencia"
-                    maxLength={160}
-                    value={draftQuery}
-                    onChange={(e) => setDraftQuery(e.target.value)}
-                  />
-                </div>
-              </label>
-              <label>
-                <span>Tipo de propiedad</span>
-                <select
-                  value={filters.kind}
-                  onChange={(e) => change("kind", e.target.value)}
-                >
-                  {["Todos", "Apartamento", "Casa", "Terreno", "Local"].map(
-                    (value) => (
-                      <option key={value} value={value}>
-                        {value === "Todos" ? "Todos los tipos" : value}
-                      </option>
-                    ),
-                  )}
-                </select>
-              </label>
-              <button className="primary" type="submit">
-                <Search size={18} /> Buscar propiedades
-              </button>
-            </div>
-          </form>
-          <CatalogFilters
-            filters={filters}
-            locations={locations}
-            onChange={change}
-            onReset={reset}
-          />
-          {loading && (
-            <p className="state" role="status">
-              Cargando propiedades…
-            </p>
-          )}
-          {error && (
-            <div className="state" role="alert">
-              <p>{error}</p>
-              <button onClick={() => setCatalogRequest((n) => n + 1)}>
-                Reintentar
-              </button>
-            </div>
-          )}
-          {!loading && !error && !validation && (
-            <>
-              <p className="result-count" aria-live="polite">
-                {visible.length}{" "}
-                {visible.length === 1 ? "propiedad" : "propiedades"} para
-                descubrir
-              </p>
-              <div className="grid">
-                {visible.map((p) => (
-                  <PropertyCard
-                    key={p.id}
-                    property={p}
-                    onQuickView={openProperty}
-                  />
-                ))}
-              </div>
-              {visible.length === 0 && (
-                <div className="empty-state">
-                  <h3>No encontramos propiedades con esos filtros.</h3>
-                  <p>Probá otra ubicación o ampliá tu presupuesto.</p>
+            <div id="propiedades" className="section-head">
+              {route.type === "home" ? (
+                <h2 className="home-heading" id="catalog-title">
+                  Propiedades disponibles
+                </h2>
+              ) : (
+                <div>
+                  <p className="eyebrow">Nuestro catálogo</p>
+                  <h1 id="catalog-title">{`Propiedades en ${zone || "la zona"}`}</h1>
                 </div>
               )}
-            </>
-          )}
+            </div>
+            {route.type === "zone" && (
+              <div className="zone-intro">
+                <p>
+                  Explorá el catálogo publicado de GMP en {zone}. Consultá los
+                  datos de cada inmueble y combiná operación, tipo y presupuesto
+                  para encontrar opciones que se ajusten a tu búsqueda.
+                </p>
+                <p>
+                  La disponibilidad se confirma con el equipo. Si querés vender
+                  o alquilar un inmueble en esta localidad,{" "}
+                  <a href="/propietarios">contanos sobre tu propiedad</a>.
+                </p>
+              </div>
+            )}
+            <form
+              className="catalog-search"
+              role="search"
+              aria-label="Buscar propiedades"
+              onSubmit={(event) => {
+                event.preventDefault();
+                change("query", draftQuery);
+                document
+                  .getElementById("propiedades")
+                  ?.scrollIntoView({ behavior: "smooth" });
+              }}
+            >
+              <div className="pills" role="group" aria-label="Operación">
+                {[
+                  ["Todas", "Todas"],
+                  ["Venta", "En venta"],
+                  ["Alquiler", "En alquiler"],
+                ].map(([operation, label]) => (
+                  <button
+                    key={operation}
+                    type="button"
+                    className={
+                      filters.operation === operation ? "selected" : ""
+                    }
+                    aria-pressed={filters.operation === operation}
+                    onClick={() => change("operation", operation)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <div className="search-fields">
+                <SelectField
+                  label="Tipo de propiedad"
+                  value={filters.kind}
+                  onChange={(value) => change("kind", value)}
+                  active={filters.kind !== defaults.kind}
+                  options={[
+                    "Todos",
+                    "Apartamento",
+                    "Casa",
+                    "Terreno",
+                    "Local",
+                  ].map((value) => [
+                    value,
+                    value === "Todos" ? "Todos los tipos" : value,
+                  ])}
+                />
+                <label>
+                  <span>Palabra clave o referencia</span>
+                  <div className="input-icon">
+                    <MapPin size={19} />
+                    <input
+                      placeholder="Zona o referencia"
+                      maxLength={160}
+                      value={draftQuery}
+                      onChange={(e) => setDraftQuery(e.target.value)}
+                    />
+                  </div>
+                </label>
+                <button className="primary" type="submit">
+                  <Search size={18} /> Buscar propiedades
+                </button>
+              </div>
+            </form>
+            <CatalogFilters
+              filters={filters}
+              locations={locations}
+              onChange={change}
+              onReset={reset}
+            />
+            {loading && (
+              <p className="state" role="status">
+                Cargando propiedades…
+              </p>
+            )}
+            {error && (
+              <div className="state" role="alert">
+                <p>{error}</p>
+                <button onClick={() => setCatalogRequest((n) => n + 1)}>
+                  Reintentar
+                </button>
+              </div>
+            )}
+            {!loading && !error && !validation && (
+              <>
+                <p className="result-count" aria-live="polite">
+                  {visible.length}{" "}
+                  {visible.length === 1 ? "propiedad" : "propiedades"}
+                </p>
+                <div className="grid">
+                  {visible.map((p) => (
+                    <PropertyCard
+                      key={p.id}
+                      property={p}
+                      onQuickView={openProperty}
+                    />
+                  ))}
+                </div>
+                {visible.length === 0 && (
+                  <div className="empty-state">
+                    <h3>No encontramos propiedades con esos filtros.</h3>
+                    <p>Probá otra ubicación o ampliá tu presupuesto.</p>
+                  </div>
+                )}
+              </>
+            )}
+          </section>
+          {route.type === "home" && <HomeSections config={config} />}
         </main>
       )}
-      {route.type === "home" && <HomeSections config={config} />}
       {route.type === "owners" && <OwnerPage config={config} />}
       {route.type === "property" && (
         <main

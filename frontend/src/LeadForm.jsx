@@ -7,6 +7,7 @@ export default function LeadForm({
   property,
   config = { leadsEnabled: false },
   headingLevel = 3,
+  showPhoneFallback = true,
 }) {
   const Heading = `h${headingLevel}`;
   const id = useId();
@@ -88,7 +89,6 @@ export default function LeadForm({
     return (
       <section className="lead-alternative">
         <Heading>{title}</Heading>
-        <p>Podés hablar directamente con GMP por WhatsApp o teléfono.</p>
         <a
           className="primary"
           href={whatsapp(
@@ -107,9 +107,11 @@ export default function LeadForm({
         >
           Escribir por WhatsApp
         </a>
-        <a className="text-link" href="tel:+59894163486">
-          Llamar al 094 163 486
-        </a>
+        {showPhoneFallback && (
+          <a className="text-link" href="tel:+59894163486">
+            Llamar al 094 163 486
+          </a>
+        )}
       </section>
     );
   return (
@@ -138,7 +140,7 @@ export default function LeadForm({
           />
         </label>
         <label>
-          ¿Cómo preferís que te contactemos?
+          Medio de contacto
           <select
             value={contactKind}
             onChange={(e) => setContactKind(e.target.value)}
@@ -207,7 +209,7 @@ export default function LeadForm({
         </p>
       )}
       {intent !== "visit" && (
-        <p id={`${id}-send-notice`}>
+        <p className="lead-notice" id={`${id}-send-notice`}>
           Al enviar, autorizás a GMP a usar tus datos para responderte.
         </p>
       )}

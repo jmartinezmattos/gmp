@@ -2,6 +2,10 @@
 
 Sitio de GMP con React/Vite y FastAPI/SQLAlchemy. Conserva **9 propiedades reales y 45 fotografías** importadas del sitio original el 26/11/2026. Precios, referencias, fuentes, descripciones y características corresponden a esas publicaciones; no hay sincronización automática con el sitio anterior ni con portales.
 
+## Refinamiento visual de la portada
+
+El refinamiento está implementado en el repositorio y se verificó en Chromium en 360, 390, 768, 1024, 1280, 1440 y 1920 px. Las capturas locales de referencia y del nuevo diseño están en `output/playwright/gmp-refinement/`. La versión desplegada sigue siendo la referencia pública anterior.
+
 ## Implementación del benchmark · publicada el 27/11/2026
 
 Los cambios están publicados en https://gmp-frontend-omega.vercel.app, con API en https://gmp-backend.vercel.app. Frontend `dpl_JDGXLiAJjBCUe3HdS6fquW68JAuc` y backend `dpl_2sESwAjce1J3c9qWmo2mXXVEMfHv`, promovidos después de verificar sus builds de producción. La migración 002 se ensayó sobre una rama que copia solo el esquema y luego se aplicó en GMP; los hashes de las nueve propiedades y sus 46 asociaciones de fotos permanecieron idénticos. El snapshot original conserva sus 45 fotos.
