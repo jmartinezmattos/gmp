@@ -59,10 +59,20 @@ const samples = [
 ];
 beforeEach(() => {
   history.replaceState({}, "", "/");
+  Object.defineProperty(URL, "createObjectURL", {
+    configurable: true,
+    value: vi.fn(() => "blob:private-test-photo"),
+  });
+  Object.defineProperty(URL, "revokeObjectURL", {
+    configurable: true,
+    value: vi.fn(),
+  });
   vi.stubGlobal(
     "fetch",
     vi.fn().mockImplementation(async (url) => ({
       ok: true,
+      headers: new Headers({ "Content-Type": "image/jpeg" }),
+      blob: async () => new Blob(["local-test-image"], { type: "image/jpeg" }),
       json: async () =>
         url === "/api/auth/login"
           ? {
@@ -70,7 +80,17 @@ beforeEach(() => {
               expires_in: 3600,
               username: "gmp",
             }
-          : structuredClone(samples),
+          : url === "/api/site-config"
+            ? { leadsEnabled: false, retentionDays: 90 }
+            : url.startsWith("/api/properties/")
+              ? structuredClone(
+                  samples.find(
+                    (p) =>
+                      p.id === url.split("/").at(-1) ||
+                      p.reference === url.split("/").at(-1),
+                  ),
+                )
+              : structuredClone(samples),
     })),
   );
 });
@@ -79,7 +99,7 @@ it("muestra el catálogo y combina barrio, dormitorios, baños y alquiler", asyn
   const user = userEvent.setup();
   render(<App />);
   await screen.findByRole("button", { name: "Ver Proyecto nuevo en Pocitos" });
-  await user.selectOptions(screen.getByLabelText("Barrio"), "Pocitos");
+  await user.selectOptions(screen.getByLabelText("Ubicación"), "Pocitos");
   await user.selectOptions(screen.getByLabelText("Dormitorios"), "2");
   await user.selectOptions(screen.getByLabelText("Baños"), "1");
   await user.click(
@@ -217,7 +237,7 @@ it("permite al administrador publicar y editar una propiedad sin persistir su to
   const dialog = screen.getByRole("dialog", { name: "Nueva propiedad" });
   for (const [label, value] of [
     ["Título", "Nueva casa de prueba"],
-    ["Barrio y ciudad", "Pocitos, Montevideo"],
+    ["Ubicación (texto de publicación)", "Pocitos, Montevideo"],
     ["Precio", "150000"],
     ["Superficie (m²)", "80"],
     ["Descripción", "Casa de prueba para verificar publicación."],
@@ -228,6 +248,10 @@ it("permite al administrador publicar y editar una propiedad sin persistir su to
   ]) {
     await user.type(within(dialog).getByLabelText(label), value);
   }
+  expect(
+    within(dialog).getByLabelText("Publicar en el catálogo"),
+  ).not.toBeChecked();
+  await user.click(within(dialog).getByLabelText("Publicar en el catálogo"));
   await user.click(
     within(dialog).getByRole("button", { name: "Guardar propiedad" }),
   );
@@ -293,9 +317,17 @@ it("sube una foto al editar y muestra la confirmación sin exponer credenciales"
   expect(
     screen.getByLabelText("URL HTTPS de la foto o ruta de foto subida"),
   ).toHaveValue(samples[0].image);
-  expect(screen.getByAltText("Foto 2 de la propiedad")).toHaveAttribute(
-    "src",
-    "/api/images/test-image.jpg",
+  await waitFor(() =>
+    expect(screen.getByAltText("Foto 2 de la propiedad")).toHaveAttribute(
+      "src",
+      "blob:private-test-photo",
+    ),
+  );
+  const previewCall = fetch.mock.calls.find(
+    ([url]) => url === "/api/images/test-image.jpg",
+  );
+  expect(previewCall[1].headers.Authorization).toBe(
+    "Bearer test-session-token",
   );
   const call = fetch.mock.calls.find(([url]) => url === "/api/admin/images");
   expect(call[1].body).toBeInstanceOf(FormData);
@@ -496,7 +528,9 @@ it("restaura filtros y una ficha desde la URL y comparte referencia y enlace por
   });
   const message = new URL(contact.href).searchParams.get("text");
   expect(message).toContain("Referencia: b");
-  expect(message).toContain(`${location.origin}/?propiedad=b`);
+  expect(message).toContain(
+    `${location.origin}/propiedades/b/proyecto-nuevo-en-pocitos`,
+  );
   await user.click(within(dialog).getByRole("button", { name: "Cerrar" }));
   expect(screen.getByLabelText("Dormitorios")).toHaveValue("2");
   expect(screen.getAllByRole("article")).toHaveLength(1);

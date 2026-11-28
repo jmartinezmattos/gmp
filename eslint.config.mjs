@@ -7,6 +7,7 @@ export default [
   {
     ignores: [
       "**/dist/**",
+      "**/.server/**",
       "**/coverage/**",
       "**/node_modules/**",
       ".venv/**",

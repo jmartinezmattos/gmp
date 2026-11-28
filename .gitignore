@@ -225,6 +225,7 @@ __marimo__/
 # GMP / frontend / local state
 node_modules/
 frontend/dist/
+frontend/.server/
 coverage/
 .env.*
 !.env.example
@@ -240,3 +241,8 @@ output/
 /.usuario
 
 .vercel
+
+resultados_auditoria.md
+AUDIT.md
+BENCHMARK.md
+IMPLEMENTATION.md

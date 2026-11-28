@@ -2,14 +2,16 @@ import React, { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import PropertyImage from "./PropertyImage.jsx";
 import ExpandedPropertyGallery from "./ExpandedPropertyGallery.jsx";
+import { imageVariant } from "./property-utils.js";
 
-export default function PropertyGallery({ property, api = "" }) {
+export default function PropertyGallery({ property, api = "", token }) {
   const photos = property.images?.filter(Boolean) || [];
   const images = photos.length ? photos : [property.image || ""];
   const [position, setIndex] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const index = position % images.length;
-  const source = (path) => (path?.startsWith("/api/") ? api + path : path);
+  const source = (path, width = 960) =>
+    path?.startsWith("/api/images/") ? imageVariant(path, api, width) : path;
   function navigateWithKeyboard(event) {
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       event.preventDefault();
@@ -26,6 +28,7 @@ export default function PropertyGallery({ property, api = "" }) {
         <PropertyImage
           className="detail-image"
           src={source(images[index])}
+          token={token}
           alt={`${property.title}, foto ${index + 1} de ${images.length}`}
         />
         {images[index] && (
@@ -76,7 +79,14 @@ export default function PropertyGallery({ property, api = "" }) {
               aria-pressed={position === index}
               onClick={() => setIndex(position)}
             >
-              <PropertyImage src={source(path)} alt="" loading="lazy" />
+              <PropertyImage
+                src={source(path, 160)}
+                alt=""
+                loading="lazy"
+                token={token}
+                width="160"
+                height="106"
+              />
             </button>
           ))}
         </div>
@@ -88,6 +98,7 @@ export default function PropertyGallery({ property, api = "" }) {
           setIndex={setIndex}
           title={property.title}
           api={api}
+          token={token}
           onClose={() => setExpanded(false)}
         />
       )}

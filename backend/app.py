@@ -13,7 +13,7 @@ import jwt
 from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
@@ -22,26 +22,38 @@ from PIL import Image, UnidentifiedImageError
 from pwdlib import PasswordHash
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, SecretStr
 from sqlalchemy import (
-    JSON,
-    Boolean,
-    DateTime,
-    ForeignKey,
-    Integer,
-    Numeric,
-    String,
-    Text,
     create_engine,
     select,
 )
 from sqlalchemy.orm import (
-    DeclarativeBase,
-    Mapped,
     Session,
-    mapped_column,
-    relationship,
     selectinload,
 )
 from sqlalchemy.pool import NullPool
+
+if __package__:
+    from .commerce import (
+        PUBLIC_STATES,
+        RequestLimitsMiddleware,
+        enforce_limit,
+        install_commerce,
+        public_dict,
+        validate_property_extensions,
+    )
+    from .models import AdminUser, AuditEvent, Property, PropertyImage
+    from .models import Base as Base
+else:
+    # Vercel imports app.py directly from the configured backend root.
+    from commerce import (
+        PUBLIC_STATES,
+        RequestLimitsMiddleware,
+        enforce_limit,
+        install_commerce,
+        public_dict,
+        validate_property_extensions,
+    )
+    from models import AdminUser, AuditEvent, Property, PropertyImage
+    from models import Base as Base
 
 ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / ".env.local")
@@ -61,21 +73,6 @@ engine = create_engine(
 )
 
 
-class Base(DeclarativeBase):
-    pass
-
-
-class AdminUser(Base):
-    __tablename__ = "admin_users"
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
-    username: Mapped[str] = mapped_column(String(64), unique=True, index=True)
-    password_hash: Mapped[str] = mapped_column(String(255))
-    active: Mapped[bool] = mapped_column(Boolean, default=True)
-    failed_attempts: Mapped[int] = mapped_column(Integer, default=0)
-    locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    token_version: Mapped[int] = mapped_column(Integer, default=0)
-
-
 password_hasher = PasswordHash.recommended()
 dummy_password_hash = password_hasher.hash(token_urlsafe(32))
 SESSION_SECONDS = 3600
@@ -85,52 +82,6 @@ class LoginInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     username: str = Field(min_length=3, max_length=64, pattern=r"^[A-Za-z0-9_.-]+$")
     password: SecretStr = Field(min_length=1, max_length=256)
-
-
-class Property(Base):
-    __tablename__ = "properties"
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
-    title: Mapped[str] = mapped_column(String(160))
-    location: Mapped[str] = mapped_column(String(160))
-    operation: Mapped[str] = mapped_column(String(20))
-    kind: Mapped[str] = mapped_column(String(30))
-    price: Mapped[Decimal] = mapped_column(Numeric(14, 2))
-    currency: Mapped[str] = mapped_column(String(3), default="USD")
-    bedrooms: Mapped[int] = mapped_column(Integer)
-    bathrooms: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    area: Mapped[int] = mapped_column(Integer)
-    description: Mapped[str] = mapped_column(Text)
-    image: Mapped[str] = mapped_column(String(2048))
-    published: Mapped[bool] = mapped_column(Boolean, default=True)
-    reference: Mapped[str | None] = mapped_column(String(64), unique=True, nullable=True)
-    landArea: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    areaLabel: Mapped[str | None] = mapped_column(String(80), nullable=True)
-    sourceUrl: Mapped[str | None] = mapped_column(Text, nullable=True)
-    sourceDetailUrl: Mapped[str | None] = mapped_column(Text, nullable=True)
-    importedAt: Mapped[str | None] = mapped_column(String(40), nullable=True)
-    sourceDetails: Mapped[list] = mapped_column(JSON, default=list)
-    sourceImageUrls: Mapped[list] = mapped_column(JSON, default=list)
-    sourceText: Mapped[str | None] = mapped_column(Text, nullable=True)
-    photos: Mapped[list["PropertyImage"]] = relationship(
-        cascade="all, delete-orphan", order_by="PropertyImage.position"
-    )
-
-    @property
-    def images(self):
-        return [photo.url for photo in self.photos]
-
-
-class PropertyImage(Base):
-    __tablename__ = "property_images"
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
-    property_id: Mapped[str] = mapped_column(ForeignKey("properties.id"), index=True)
-    position: Mapped[int] = mapped_column(Integer)
-    storage_key: Mapped[str | None] = mapped_column(String(100), nullable=True)
-    external_url: Mapped[str | None] = mapped_column(String(2048), nullable=True)
-
-    @property
-    def url(self):
-        return f"/api/images/{self.storage_key}" if self.storage_key else self.external_url
 
 
 class PropertyInput(BaseModel):
@@ -146,7 +97,7 @@ class PropertyInput(BaseModel):
     area: int = Field(gt=0, le=10000000)
     description: str = Field(min_length=10, max_length=10000)
     image: str = Field(max_length=2048)
-    published: bool = True
+    published: bool = False
     reference: str | None = Field(default=None, max_length=64)
     landArea: int | None = Field(default=None, ge=0, le=1000000000)
     areaLabel: str | None = Field(default=None, max_length=80)
@@ -157,6 +108,22 @@ class PropertyInput(BaseModel):
     sourceDetails: list[dict[str, str]] = Field(default_factory=list, max_length=300)
     sourceImageUrls: list[str] = Field(default_factory=list, max_length=100)
     sourceText: str | None = Field(default=None, max_length=50000)
+    department: str | None = Field(default=None, max_length=80)
+    city: str | None = Field(default=None, max_length=80)
+    neighborhood: str | None = Field(default=None, max_length=100)
+    garage: int | None = Field(default=None, ge=0, le=100)
+    commonExpenses: Decimal | None = Field(default=None, ge=0, le=999999999, decimal_places=2)
+    expensesCurrency: Literal["USD", "UYU"] = "UYU"
+    availability: Literal["A confirmar", "Disponible", "Reservada", "Vendida", "Alquilada"] = (
+        "A confirmar"
+    )
+    verifiedAt: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    latitude: Decimal | None = Field(default=None, ge=-90, le=90, decimal_places=6)
+    longitude: Decimal | None = Field(default=None, ge=-180, le=180, decimal_places=6)
+    locationPrecision: Literal["approximate", "exact"] = "approximate"
+    videoUrl: str | None = Field(default=None, max_length=2048)
+    tourUrl: str | None = Field(default=None, max_length=2048)
+    planUrl: str | None = Field(default=None, max_length=2048)
 
 
 class PropertyOutput(PropertyInput):
@@ -170,6 +137,7 @@ app = FastAPI(
     redoc_url=None,
     openapi_url=None if os.getenv("VERCEL") else "/openapi.json",
 )
+app.add_middleware(RequestLimitsMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=os.getenv("ALLOWED_ORIGINS", "http://localhost:5175,http://127.0.0.1:5175").split(
@@ -190,13 +158,27 @@ def admin(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
     session: Session = Depends(db),
 ):
-    token = os.getenv("ADMIN_TOKEN", "")
+    token = os.getenv("JWT_SECRET") or os.getenv("ADMIN_TOKEN", "")
     if len(token) < 32:
         raise HTTPException(503, "Administración no configurada")
     if credentials:
-        # The server-only bootstrap token remains available for integration tooling.
-        if hmac.compare_digest(credentials.credentials.encode(), token.encode()):
-            return
+        integration = os.getenv("ADMIN_INTEGRATION_TOKEN", "")
+        legacy_enabled = (
+            os.getenv(
+                "ALLOW_LEGACY_ADMIN_TOKEN", "false" if os.getenv("VERCEL") else "true"
+            ).lower()
+            == "true"
+        )
+        if (
+            len(integration) >= 32
+            and hmac.compare_digest(credentials.credentials.encode(), integration.encode())
+        ) or (
+            legacy_enabled
+            and hmac.compare_digest(
+                credentials.credentials.encode(), os.getenv("ADMIN_TOKEN", "").encode()
+            )
+        ):
+            return "integración"
         try:
             payload = jwt.decode(
                 credentials.credentials,
@@ -208,7 +190,7 @@ def admin(
             )
             user = session.get(AdminUser, payload["sub"])
             if user and user.active and payload["ver"] == user.token_version:
-                return
+                return user.username
         except jwt.InvalidTokenError:
             pass
     raise HTTPException(401, "Credenciales inválidas", headers={"WWW-Authenticate": "Bearer"})
@@ -229,10 +211,11 @@ async def validation_error(_request, exc):
 
 
 @app.post("/api/auth/login")
-def login(payload: LoginInput, session: Session = Depends(db)):
-    secret = os.getenv("ADMIN_TOKEN", "")
+def login(payload: LoginInput, request: Request, session: Session = Depends(db)):
+    secret = os.getenv("JWT_SECRET") or os.getenv("ADMIN_TOKEN", "")
     if len(secret) < 32:
         raise HTTPException(503, "Administración no configurada")
+    enforce_limit(session, request, "login", 20, 900)
     now = datetime.now(UTC)
     user = session.scalar(
         select(AdminUser).where(AdminUser.username == payload.username.lower()).with_for_update()
@@ -282,7 +265,17 @@ async def headers(request, call_next):
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-    if request.url.path.startswith(("/api/admin", "/api/auth")):
+    if request.url.path.startswith(
+        (
+            "/api/admin",
+            "/api/auth",
+            "/api/inquiries",
+            "/api/events",
+            "/api/catalog",
+            "/api/properties",
+            "/api/site-config",
+        )
+    ):
         response.headers["Cache-Control"] = "no-store"
     return response
 
@@ -294,13 +287,23 @@ def health():
 
 @app.get("/api/properties", response_model=list[PropertyOutput])
 def properties(session: Session = Depends(db)):
-    return session.scalars(
+    rows = session.scalars(
         select(Property)
         .options(selectinload(Property.photos))
-        .where(Property.published.is_(True))
+        .where(Property.published.is_(True), Property.availability.in_(PUBLIC_STATES))
         .order_by(Property.id)
         .limit(200)
     ).all()
+    return [
+        PropertyOutput.model_validate(row).model_copy(
+            update={
+                key: value
+                for key, value in public_dict(row).items()
+                if key in ("latitude", "longitude")
+            }
+        )
+        for row in rows
+    ]
 
 
 @app.get(
@@ -332,6 +335,7 @@ def valid_image(value):
 
 
 def apply_property(item, payload):
+    validate_property_extensions(payload)
     urls = list(dict.fromkeys([payload.image, *payload.images]))
     if len(urls) > 100:
         raise HTTPException(422, "Máximo 100 fotos por propiedad")
@@ -357,10 +361,19 @@ def apply_property(item, payload):
     response_model=PropertyOutput,
     status_code=201,
 )
-def create(payload: PropertyInput, session: Session = Depends(db)):
+def create(payload: PropertyInput, session: Session = Depends(db), actor: str = Depends(admin)):
     item = Property()
     apply_property(item, payload)
     session.add(item)
+    session.flush()
+    session.add(
+        AuditEvent(
+            actor=actor,
+            action="property_created",
+            reference=item.reference or item.id,
+            fields=list(payload.model_fields_set),
+        )
+    )
     session.commit()
     session.refresh(item)
     return item
@@ -371,11 +384,31 @@ def create(payload: PropertyInput, session: Session = Depends(db)):
     dependencies=[Depends(admin)],
     response_model=PropertyOutput,
 )
-def update(property_id: str, payload: PropertyInput, session: Session = Depends(db)):
+def update(
+    property_id: str,
+    payload: PropertyInput,
+    session: Session = Depends(db),
+    actor: str = Depends(admin),
+):
     item = session.get(Property, property_id)
     if not item:
         raise HTTPException(404, "Propiedad no encontrada")
+    changed = [
+        key
+        for key, value in payload.model_dump().items()
+        if key != "images" and getattr(item, key, None) != value
+    ]
+    if item.images != payload.images:
+        changed.append("images")
     apply_property(item, payload)
+    session.add(
+        AuditEvent(
+            actor=actor,
+            action="property_updated",
+            reference=item.reference or item.id,
+            fields=changed,
+        )
+    )
     session.commit()
     session.refresh(item)
     return item
@@ -386,10 +419,15 @@ def update(property_id: str, payload: PropertyInput, session: Session = Depends(
     dependencies=[Depends(admin)],
     status_code=204,
 )
-def delete_property(property_id: str, session: Session = Depends(db)):
+def delete_property(property_id: str, session: Session = Depends(db), actor: str = Depends(admin)):
     item = session.get(Property, property_id)
     if not item:
         raise HTTPException(404, "Propiedad no encontrada")
+    session.add(
+        AuditEvent(
+            actor=actor, action="property_deleted", reference=item.reference or item.id, fields=[]
+        )
+    )
     session.delete(item)
     session.commit()
     return Response(status_code=204)
@@ -415,7 +453,8 @@ def storage():
 
 
 @app.post("/api/admin/images", dependencies=[Depends(admin)])
-async def upload(file: UploadFile = File(...)):
+async def upload(request: Request, file: UploadFile = File(...), session: Session = Depends(db)):
+    enforce_limit(session, request, "upload", 100, 3600)
     content = await file.read(4 * 1024 * 1024 + 1)
     if len(content) > 4 * 1024 * 1024:
         raise HTTPException(413, "Máximo 4 MB")
@@ -442,24 +481,4 @@ async def upload(file: UploadFile = File(...)):
     return {"url": f"/api/images/{key}"}
 
 
-@app.get("/api/images/{key}")
-def image(key: str):
-    from uuid import UUID
-
-    try:
-        UUID(key.removesuffix(".jpg"))
-        if not key.endswith(".jpg"):
-            raise ValueError()
-    except ValueError:
-        raise HTTPException(404)
-    try:
-        result = storage().get_object(Bucket=os.getenv("S3_BUCKET", "uploads"), Key=key)
-    except HTTPException:
-        raise
-    except Exception:
-        raise HTTPException(404, "Imagen no encontrada")
-    return Response(
-        result["Body"].read(),
-        media_type="image/jpeg",
-        headers={"Cache-Control": "public, max-age=86400"},
-    )
+install_commerce(app, db, admin, lambda: storage(), PropertyOutput)

@@ -6,6 +6,11 @@ export const defaults = {
   baths: "Todos",
   query: "",
   sort: "destacadas",
+  currency: "Todas",
+  minPrice: "",
+  maxPrice: "",
+  minArea: "",
+  garage: "Todos",
 };
 const options = {
   operation: ["Todas", "Venta", "Alquiler"],
@@ -13,6 +18,8 @@ const options = {
   beds: ["Todos", "0", "1", "2", "3", "4+"],
   baths: ["Todos", "0", "1", "2", "3+"],
   sort: ["destacadas", "menor", "mayor"],
+  currency: ["Todas", "USD", "UYU"],
+  garage: ["Todos", "si"],
 };
 export function readCatalogUrl(search = location.search) {
   const params = new URLSearchParams(search);
@@ -22,6 +29,12 @@ export function readCatalogUrl(search = location.search) {
     if (options[key]?.includes(value)) filters[key] = value;
     else if (["neighborhood", "query"].includes(key) && value)
       filters[key] = value.trim().slice(0, 160);
+    else if (
+      ["minPrice", "maxPrice", "minArea"].includes(key) &&
+      /^\d{1,11}(\.\d{1,2})?$/.test(value || "") &&
+      Number(value) >= 0
+    )
+      filters[key] = value;
   }
   const property = params.get("propiedad") || "";
   return {

@@ -1,28 +1,63 @@
 {
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "rewrites": [{ "source": "/admin", "destination": "/index.html" }],
-  "headers": [
+  "functions": {
+    "api/public.js": {
+      "includeFiles": "{dist/index.html,.server/**,src/data/properties.json}"
+    }
+  },
+  "routes": [
     {
-      "source": "/admin",
-      "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" },
-        { "key": "Cache-Control", "value": "no-store" }
-      ]
+      "src": "^/(admin|index\\.html)$",
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow, noarchive",
+        "Cache-Control": "no-store"
+      },
+      "continue": true
     },
     {
-      "source": "/(.*)",
-      "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        {
-          "key": "Referrer-Policy",
-          "value": "strict-origin-when-cross-origin"
-        },
-        {
-          "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self' https:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
-        }
-      ]
+      "src": "^/.*$",
+      "headers": {
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https: data: blob:; connect-src 'self' https://gmp-backend.vercel.app; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/admin$",
+      "dest": "/index.html"
+    },
+    {
+      "src": "^/$",
+      "dest": "/api/public?path=/"
+    },
+    {
+      "src": "^/propietarios$",
+      "dest": "/api/public?path=/propietarios"
+    },
+    {
+      "src": "^/favoritos$",
+      "dest": "/api/public?path=/favoritos"
+    },
+    {
+      "src": "^/privacidad$",
+      "dest": "/api/public?path=/privacidad"
+    },
+    {
+      "src": "^/sitemap\\.xml$",
+      "dest": "/api/public?path=/sitemap.xml"
+    },
+    {
+      "src": "^/propiedades/(.*)$",
+      "dest": "/api/public?path=/propiedades/$1"
+    },
+    {
+      "src": "^/zonas/(.*)$",
+      "dest": "/api/public?path=/zonas/$1"
+    },
+    {
+      "handle": "filesystem"
     }
   ]
 }

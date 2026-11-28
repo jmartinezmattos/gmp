@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import PropertyImage from "./PropertyImage.jsx";
+import { imageVariant } from "./property-utils.js";
 
 export default function ExpandedPropertyGallery({
   images,
@@ -8,13 +9,15 @@ export default function ExpandedPropertyGallery({
   setIndex,
   title,
   api,
+  token,
   onClose,
 }) {
   const dialogRef = useRef();
   const closeRef = useRef();
   const thumbnailsRef = useRef();
   const count = images.length;
-  const source = (path) => (path.startsWith("/api/") ? api + path : path);
+  const source = (path, width = 1600) =>
+    path.startsWith("/api/images/") ? imageVariant(path, api, width) : path;
 
   useEffect(() => {
     const previous = document.activeElement;
@@ -100,6 +103,7 @@ export default function ExpandedPropertyGallery({
         <PropertyImage
           className="lightbox-photo"
           src={source(images[index])}
+          token={token}
           alt={`${title}, foto ampliada ${index + 1} de ${count}`}
         />
         {count > 1 && (
@@ -139,7 +143,14 @@ export default function ExpandedPropertyGallery({
               aria-pressed={position === index}
               onClick={() => setIndex(position)}
             >
-              <PropertyImage src={source(path)} alt="" loading="lazy" />
+              <PropertyImage
+                src={source(path, 160)}
+                alt=""
+                loading="lazy"
+                token={token}
+                width="160"
+                height="106"
+              />
             </button>
           ))}
         </div>

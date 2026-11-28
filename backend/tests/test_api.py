@@ -9,33 +9,11 @@ os.environ["DATABASE_URL"] = "sqlite://"
 os.environ["ADMIN_TOKEN"] = "test-only-token-with-at-least-32-characters"
 
 import pytest
-from fastapi.testclient import TestClient
 from PIL import Image
-from sqlalchemy import create_engine, func, select
-from sqlalchemy.orm import Session
-from sqlalchemy.pool import StaticPool
+from sqlalchemy import func, select
 
 import backend.app as api
-from backend.app import Base, app, db
-
-
-@pytest.fixture
-def client():
-    engine = create_engine(
-        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
-    )
-    Base.metadata.create_all(engine)
-
-    def session():
-        with Session(engine) as value:
-            yield value
-
-    app.dependency_overrides[db] = session
-    with TestClient(app) as value:
-        yield value
-    app.dependency_overrides.clear()
-    engine.dispose()
-
+from backend.app import app, db
 
 AUTH = {"Authorization": "Bearer test-only-token-with-at-least-32-characters"}
 PAYLOAD = dict(
@@ -287,7 +265,8 @@ def test_storage_roundtrip_and_reencoding(client, monkeypatch):
     )
     assert result.status_code == 200
     path = result.json()["url"]
-    response = client.get(path)
+    assert client.get(path).status_code == 404
+    response = client.get(path, headers=AUTH)
     assert response.status_code == 200
     picture = Image.open(BytesIO(response.content))
     assert picture.format == "JPEG"
@@ -320,7 +299,10 @@ def test_storage_configuration(client, monkeypatch):
         "AWS_SECRET_ACCESS_KEY",
     ]:
         monkeypatch.delenv(key, raising=False)
-    assert client.get("/api/images/00000000-0000-0000-0000-000000000000.jpg").status_code == 503
+    assert (
+        client.get("/api/images/00000000-0000-0000-0000-000000000000.jpg", headers=AUTH).status_code
+        == 503
+    )
     monkeypatch.setenv("AWS_ENDPOINT_URL_S3", "https://storage.example.com")
     monkeypatch.setenv("AWS_ACCESS_KEY_ID", "test-access-key")
     monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "test-secret-for-mocked-storage")

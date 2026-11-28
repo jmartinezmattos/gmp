@@ -2,17 +2,40 @@
 
 Sitio de GMP con React/Vite y FastAPI/SQLAlchemy. Conserva **9 propiedades reales y 45 fotografías** importadas del sitio original el 26/11/2026. Precios, referencias, fuentes, descripciones y características corresponden a esas publicaciones; no hay sincronización automática con el sitio anterior ni con portales.
 
+## Implementación del benchmark · publicada el 27/11/2026
+
+Los cambios están publicados en https://gmp-frontend-omega.vercel.app, con API en https://gmp-backend.vercel.app. Frontend `dpl_JDGXLiAJjBCUe3HdS6fquW68JAuc` y backend `dpl_2sESwAjce1J3c9qWmo2mXXVEMfHv`, promovidos después de verificar sus builds de producción. La migración 002 se ensayó sobre una rama que copia solo el esquema y luego se aplicó en GMP; los hashes de las nueve propiedades y sus 46 asociaciones de fotos permanecieron idénticos. El snapshot original conserva sus 45 fotos.
+
+Los formularios propios permanecen desactivados hasta confirmar quién atenderá la bandeja y programar la purga; WhatsApp y teléfono están activos. El único dominio conectado es el de Vercel: se mantiene noindex y no se publica un canonical o sitemap de un dominio comercial supuesto. Ver el seguimiento por ID al final de [BENCHMARK.md](BENCHMARK.md) y [IMPLEMENTACION.md](IMPLEMENTACION.md). Las referencias de despliegues de las secciones siguientes son historial anterior.
+
+Incluye fichas con HTML renderizado y metadatos propios, filtros de presupuesto/moneda/referencia/superficie/garaje, favoritos locales, landing de propietarios, recepción de consultas y solicitudes de visita, bandeja privada, estados comerciales, vista previa y auditoría. Añade variantes de imágenes, fuentes locales, administración diferida, métricas agregadas opcionales y ficha imprimible. Mantiene la identidad, la rambla, el inventario y las galerías existentes.
+
+Para revisar sin conectar Neon ni S3, abrir dos terminales:
+
+```powershell
+.venv/Scripts/python -m backend.local_review
+```
+
+```powershell
+$env:VITE_API_URL=''
+$env:VITE_CATALOG_SOURCE='api'
+npm run build
+npm run preview:local --workspace frontend
+```
+
+Abrir http://127.0.0.1:5176. Usa SQLite y archivos en `output/local-review/`; genera una contraseña aleatoria local en `output/local-review/session.json`, ignorado por Git. No modifica el catálogo real. El HTML público se verifica en este servidor; `npm run dev` conserva la experiencia SPA de desarrollo en 5175.
+
 ## Auditoría del 27/11/2026
 
-Ver [AUDIT.md](AUDIT.md) para hallazgos, evidencia, mediciones y pendientes. Las correcciones de esta auditoría están **publicadas en Vercel**: portada WebP responsiva, accesibilidad, enlaces de fichas y filtros en URL, prevención de respuestas obsoletas, aviso al descartar cambios, orden de fotos, fallback de imágenes, límites de subida reforzados y ajustes de indexación/rutas. Se conserva el inventario real y no se agregaron dependencias al producto. Frontend actual: `dpl_7y5WL69v9mMSqcSBxSqBP9HyNUVn`; API: `dpl_5wroB8mrxeKiCdTA5gsSgTWtcrg5`, ambos `READY`.
+Ver [AUDIT.md](AUDIT.md) para hallazgos, evidencia, mediciones y pendientes. Las correcciones de esta auditoría están **publicadas en Vercel**: portada WebP responsiva, accesibilidad, enlaces de fichas y filtros en URL, prevención de respuestas obsoletas, aviso al descartar cambios, orden de fotos, fallback de imágenes, límites de subida reforzados y ajustes de indexación/rutas. Se conserva el inventario real y no se agregaron dependencias al producto. Frontend actual: `dpl_7GXEByvgg2A17tH7L6YJWJZ2rwbN`; API: `dpl_5wroB8mrxeKiCdTA5gsSgTWtcrg5`, ambos `READY`.
 
 Las fichas incluyen «Ampliar foto»: abre un visor que ocupa la pantalla, con foto completa sin recorte, contador, flechas, miniaturas y navegación por teclado. Escape o el botón de cierre vuelve a la ficha, conserva la foto elegida y devuelve el foco a «Ampliar foto». Probado localmente en 360, 390, 768, 1024, 1440 y 1920 px y en producción en 360, 390, 768 y 1440 px, sin overflow y con controles de al menos 44 px. Pasó `npm run check` con 24 tests frontend.
 
 ## Desarrollo
 
-Mejora posterior de filtros del catálogo, disponible localmente y pendiente de despliegue: etiquetas sobre los desplegables en escritorio/tablet, barrio con mayor ancho, controles de altura uniforme, iconos y flechas coherentes y valores activos destacados en verde. En móvil se conserva la distribución compacta de etiqueta y campo. Se mantienen los valores, filtros combinados, URL y limpieza existentes. Verificado en 360, 390, 768, 1024, 1440 y 1920 px, con controles de al menos 44 px, sin overflow ni incidencias automáticas de axe en el grupo. Pasó `npm run check` (24 tests frontend y build). Capturas: `output/playwright/filters-after-*.png`.
+Mejora de filtros del catálogo publicada el 27/11/2026: etiquetas sobre los desplegables en escritorio/tablet, barrio con mayor ancho, controles de altura uniforme, iconos y flechas coherentes y valores activos destacados en verde. En móvil se conserva la distribución compacta de etiqueta y campo. Se mantienen los valores, filtros combinados, URL y limpieza existentes. Verificado localmente y en la web pública en 360, 390, 768, 1024, 1440 y 1920 px, sin overflow y con controles de al menos 44 px. Axe local sin incidencias en el grupo; pasó `npm run check` (24 tests y build). Despliegue `dpl_7GXEByvgg2A17tH7L6YJWJZ2rwbN` en estado `READY`, con estilos idénticos por SHA-256 al build local antes de promoverlo. En producción se comprobaron filtros combinados (cuatro resultados para La Paz, dos dormitorios y un baño), limpieza que restituye las nueve propiedades y consola sin errores. La consulta de errores de ejecución devolvió cero registros. Solo se actualizó el frontend. Capturas en `output/playwright/filters-published-*.png`.
 
-Node 22.12+ y Python 3.13. Desde la raíz:
+Node 24.x y Python 3.13. Desde la raíz:
 
 ```powershell
 npm install

@@ -44,7 +44,7 @@ it("mantiene compatibilidad con una sola foto del backend", () => {
   );
   expect(screen.getByRole("img")).toHaveAttribute(
     "src",
-    "https://api.example.com/api/images/test.jpg",
+    "https://api.example.com/api/images/test.jpg?w=960&format=webp",
   );
   expect(
     screen.queryByRole("button", { name: "Foto siguiente" }),
@@ -136,7 +136,7 @@ it("muestra una sola foto ampliada sin navegación innecesaria y cierra con el b
   });
   expect(within(viewer).getByRole("img")).toHaveAttribute(
     "src",
-    "https://api.example.com/api/images/one.jpg",
+    "https://api.example.com/api/images/one.jpg?w=1600&format=webp",
   );
   expect(
     within(viewer).queryByRole("button", { name: "Foto siguiente ampliada" }),

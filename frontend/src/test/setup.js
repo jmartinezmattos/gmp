@@ -6,12 +6,14 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
 });
-HTMLDialogElement.prototype.showModal = function () {
-  this.setAttribute("open", "");
-};
-HTMLDialogElement.prototype.close = function () {
-  this.removeAttribute("open");
-};
-Element.prototype.scrollIntoView = vi.fn();
+if (typeof HTMLDialogElement !== "undefined") {
+  HTMLDialogElement.prototype.showModal = function () {
+    this.setAttribute("open", "");
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.removeAttribute("open");
+  };
+}
+if (typeof Element !== "undefined") Element.prototype.scrollIntoView = vi.fn();
 
 vi.stubEnv("VITE_CATALOG_SOURCE", "api");
