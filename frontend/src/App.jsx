@@ -249,15 +249,14 @@ export default function App({ initialData = null, initialUrl = "" }) {
           tabIndex={-1}
         >
           <div id="propiedades" className="section-head">
-            <div>
-              <p className="eyebrow">Nuestro catálogo</p>
-              {route.type === "home" ? (
-                <h2>Encontrá tu próximo lugar.</h2>
-              ) : (
+            {route.type === "home" ? (
+              <h2>Catálogo de propiedades</h2>
+            ) : (
+              <div>
+                <p className="eyebrow">Nuestro catálogo</p>
                 <h1>{`Propiedades en ${zone || "la zona"}`}</h1>
-              )}
-            </div>
-            <p>Cada búsqueda es distinta. La tuya empieza por acá.</p>
+              </div>
+            )}
           </div>
           {route.type === "zone" && (
             <div className="zone-intro">

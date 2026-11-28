@@ -670,24 +670,13 @@ h2 {
   object-fit: cover;
   min-height: 460px;
 }
-.about {
+.services {
   max-width: 1240px;
-  margin: 100px auto;
-  padding: 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 100px;
-  align-items: center;
+  margin: 64px auto;
 }
-.about h2 {
-  font-size: 40px;
-  margin-bottom: 24px;
-}
-.about > div > p:not(.section-kicker) {
-  font-size: 14px;
-  line-height: 1.9;
-  color: var(--muted);
-  max-width: 430px;
+.services h2 {
+  font-size: clamp(29px, 4vw, 40px);
+  margin: 0 0 24px;
 }
 .text-link {
   display: inline-flex;
@@ -697,34 +686,65 @@ h2 {
   font-size: 13px;
   font-weight: 600;
 }
-.service-list > div {
-  display: flex;
-  align-items: flex-start;
-  gap: 20px;
+.service-list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
   padding: 20px 0;
-  border-bottom: 1px solid var(--line);
+  border-block: 1px solid var(--line);
 }
-.service-list > div:first-child {
-  padding-top: 0;
+.service-list > li {
+  padding-inline: clamp(12px, 2vw, 24px);
+}
+.service-list > li:first-child {
+  padding-inline-start: 0;
+}
+.service-list > li + li {
+  border-inline-start: 1px solid var(--line);
 }
 .service-list svg {
-  width: 24px;
-  height: 24px;
-  stroke-width: 1.5;
+  display: block;
+  margin-bottom: 12px;
   color: var(--teal);
-  margin-top: 3px;
-  flex-shrink: 0;
 }
 .service-list h3 {
   font-size: 16px;
   font-weight: 600;
-  margin-bottom: 7px;
+  margin: 0 0 6px;
 }
 .service-list p {
-  font-size: 13px;
-  line-height: 1.7;
+  font-size: 14px;
+  line-height: 1.6;
   color: var(--muted);
   margin: 0;
+}
+@media (max-width: 950px) {
+  .service-list {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0;
+  }
+  .service-list > li {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    align-items: start;
+    gap: 14px;
+    padding: 14px 0;
+  }
+  .service-list > li + li {
+    border-inline-start: 0;
+    border-top: 1px solid var(--line);
+  }
+  .service-list svg {
+    margin: 0;
+  }
+}
+@media (min-width: 601px) and (max-width: 950px) {
+  .service-list > li > div {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: 16px;
+  }
 }
 .contact-section {
   max-width: 1240px;
@@ -1528,7 +1548,7 @@ dialog.gallery-lightbox[open] {
 }
 @media (min-width: 1101px) and (max-width: 1359px) {
   .owner-section,
-  .about,
+  .services,
   .contact-section {
     margin-left: 60px;
     margin-right: 60px;
@@ -1553,16 +1573,13 @@ dialog.gallery-lightbox[open] {
     padding-left: 45px;
   }
   .owner-section,
-  .about,
+  .services,
   .contact-section {
     margin-left: 40px;
     margin-right: 40px;
   }
   .owner-copy {
     padding: 35px;
-  }
-  .about {
-    gap: 50px;
   }
   .features {
     gap: 9px;
@@ -1677,15 +1694,6 @@ dialog.gallery-lightbox[open] {
   }
   .owner-copy {
     padding: 30px;
-  }
-  .about {
-    gap: 35px;
-    padding: 32px;
-    margin-top: 65px;
-    margin-bottom: 65px;
-  }
-  .about h2 {
-    font-size: 27px;
   }
   .contact-section {
     padding: 32px;
@@ -1900,27 +1908,12 @@ dialog.gallery-lightbox[open] {
     height: 250px;
     min-height: 0;
   }
-  .about {
-    margin: 55px 25px;
-    padding: 25px;
-    grid-template-columns: 1fr;
-    gap: 35px;
-  }
-  .about h2 {
-    font-size: 32px;
-  }
-  .about > div > p:not(.section-kicker) {
-    font-size: 14px;
-  }
   .text-link {
     font-size: 13px;
     gap: 14px;
   }
-  .service-list h3 {
-    font-size: 15px;
-  }
-  .service-list p {
-    font-size: 13px;
+  .services {
+    margin: 42px 25px;
   }
   .contact-section {
     margin: 50px 25px;

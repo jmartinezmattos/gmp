@@ -1,10 +1,12 @@
 import React from "react";
 import {
   ArrowUpRight,
+  ClipboardList,
   Handshake,
   Home,
   KeyRound,
   MessageCircle,
+  Ruler,
 } from "lucide-react";
 import { ContactDetails } from "./SiteLayout.jsx";
 import LeadForm from "./LeadForm.jsx";
@@ -78,6 +80,36 @@ export function OwnerPage({ config }) {
   );
 }
 
+const services = [
+  {
+    title: "Ventas",
+    description: "Comercialización y gestión de compraventa de inmuebles.",
+    Icon: Home,
+  },
+  {
+    title: "Alquileres",
+    description:
+      "Comercialización de propiedades en alquiler y coordinación de visitas.",
+    Icon: KeyRound,
+  },
+  {
+    title: "Tasaciones",
+    description:
+      "Valoración de inmuebles según sus características y el mercado.",
+    Icon: Ruler,
+  },
+  {
+    title: "Administración",
+    description: "Gestión y seguimiento de propiedades en alquiler.",
+    Icon: ClipboardList,
+  },
+  {
+    title: "Asesoramiento",
+    description: "Orientación en operaciones inmobiliarias.",
+    Icon: Handshake,
+  },
+];
+
 export function HomeSections({ config }) {
   return (
     <>
@@ -106,55 +138,23 @@ export function HomeSections({ config }) {
           height="600"
         />
       </section>
-      <section className="about" id="nosotros" aria-labelledby="about-title">
-        <div>
-          <p className="section-kicker">Gonzalo Martínez Propiedades</p>
-          <h2 id="about-title">
-            Conocemos la zona.
-            <br />
-            Nos importa tu historia.
-          </h2>
-          <p>
-            Desde La Paz y Montevideo, te acompañamos en la compra, venta o
-            alquiler de tu propiedad. Con un trato directo y el tiempo que cada
-            decisión necesita.
-          </p>
-          <a className="text-link" href="#contacto">
-            Conversemos sobre lo que buscás
-          </a>
-        </div>
-        <div className="service-list">
-          <div>
-            <Home />
-            <span>
-              <h3>Compra y venta</h3>
-              <p>
-                Consultá por los inmuebles del catálogo y las condiciones de
-                cada operación.
-              </p>
-            </span>
-          </div>
-          <div>
-            <KeyRound />
-            <span>
-              <h3>Alquileres</h3>
-              <p>
-                Conversamos sobre disponibilidad, requisitos y coordinación de
-                visitas.
-              </p>
-            </span>
-          </div>
-          <div>
-            <Handshake />
-            <span>
-              <h3>Atención a propietarios</h3>
-              <p>
-                Te acompañamos para presentar tu inmueble y atender a sus
-                interesados.
-              </p>
-            </span>
-          </div>
-        </div>
+      <section
+        className="services"
+        id="nosotros"
+        aria-labelledby="services-title"
+      >
+        <h2 id="services-title">Servicios inmobiliarios</h2>
+        <ul className="service-list">
+          {services.map((service) => (
+            <li key={service.title}>
+              <service.Icon size={24} strokeWidth={1.5} aria-hidden="true" />
+              <div>
+                <h3>{service.title}</h3>
+                <p>{service.description}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
       </section>
       <section
         className="contact-section"
