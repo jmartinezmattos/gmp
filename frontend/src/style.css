@@ -1205,6 +1205,39 @@ button.danger-solid {
   position: relative;
   background: var(--mist);
 }
+.property-gallery img[data-loading] {
+  opacity: 0;
+}
+.gallery-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  pointer-events: none;
+  font-size: 14px;
+}
+.lightbox-stage .gallery-loading {
+  color: white;
+}
+.gallery-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gallery-spinner {
+    animation: gallery-spin 750ms linear infinite;
+  }
+}
+@keyframes gallery-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
 .gallery-expand {
   position: absolute;
   top: 12px;

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import PropertyImage from "./PropertyImage.jsx";
+import GalleryPhoto from "./GalleryPhoto.jsx";
 import ExpandedPropertyGallery from "./ExpandedPropertyGallery.jsx";
 import { imageVariant } from "./property-utils.js";
 
@@ -25,7 +26,8 @@ export default function PropertyGallery({ property, api = "", token }) {
   return (
     <div className="property-gallery">
       <div className="gallery-main" role="group" aria-label="Galería de fotos">
-        <PropertyImage
+        <GalleryPhoto
+          key={source(images[index])}
           className="detail-image"
           src={source(images[index])}
           token={token}

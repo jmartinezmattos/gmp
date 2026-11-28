@@ -22,10 +22,17 @@ it("recorre todas las fotos y permite elegir una miniatura", async () => {
     screen.getByRole("img", { name: "Casa GMP, foto 3 de 3" }),
   ).toHaveAttribute("src", "/images/3.jpg");
   await user.click(screen.getByRole("button", { name: "Foto siguiente" }));
+  fireEvent.load(screen.getByRole("img", { name: "Casa GMP, foto 1 de 3" }));
   expect(
     screen.getByRole("img", { name: "Casa GMP, foto 1 de 3" }),
   ).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Ver foto 2" }));
+  expect(screen.getByText("Cargando imagen…")).toBeVisible();
+  const selected = screen.getByRole("img", { name: "Casa GMP, foto 2 de 3" });
+  expect(selected).toHaveAttribute("data-loading", "true");
+  fireEvent.load(selected);
+  expect(selected).not.toHaveAttribute("data-loading");
+  expect(screen.queryByText("Cargando imagen…")).not.toBeInTheDocument();
   expect(
     screen.getByRole("img", { name: "Casa GMP, foto 2 de 3" }),
   ).toHaveAttribute("src", "/images/2.jpg");
@@ -97,10 +104,16 @@ it("amplía la foto actual, permite recorrer la galería y devuelve el foco a la
     within(viewer).getByRole("img", { name: "Casa GMP, foto ampliada 3 de 3" }),
   ).toHaveAttribute("src", "/images/3.jpg");
   await user.keyboard("{ArrowRight}");
+  fireEvent.load(
+    within(viewer).getByRole("img", { name: "Casa GMP, foto ampliada 1 de 3" }),
+  );
   expect(
     within(viewer).getByRole("img", { name: "Casa GMP, foto ampliada 1 de 3" }),
   ).toBeVisible();
   await user.keyboard("{ArrowLeft}");
+  fireEvent.load(
+    within(viewer).getByRole("img", { name: "Casa GMP, foto ampliada 3 de 3" }),
+  );
   expect(
     within(viewer).getByRole("img", { name: "Casa GMP, foto ampliada 3 de 3" }),
   ).toBeVisible();

@@ -3,7 +3,7 @@ import { API } from "./api.js";
 
 const fallback = "/images/property-placeholder.svg";
 
-export default function PropertyImage({ src, alt, token, ...props }) {
+export default function PropertyImage({ src, alt, token, onLoad, ...props }) {
   const [failed, setFailed] = useState(null);
   const [privateImage, setPrivateImage] = useState(null);
   const protectedSource = Boolean(
@@ -50,12 +50,15 @@ export default function PropertyImage({ src, alt, token, ...props }) {
           : fallback
         : src
       : fallback;
+  const awaitingPrivateImage =
+    protectedSource && failed !== src && privateImage?.src !== src;
   return (
     <img
       {...props}
       srcSet={protectedSource || image === fallback ? undefined : props.srcSet}
-      src={image}
+      src={onLoad && awaitingPrivateImage ? undefined : image}
       alt={alt}
+      onLoad={onLoad}
       onError={() => setFailed(src)}
     />
   );

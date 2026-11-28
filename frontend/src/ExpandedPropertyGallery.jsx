@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import PropertyImage from "./PropertyImage.jsx";
+import GalleryPhoto from "./GalleryPhoto.jsx";
 import { imageVariant } from "./property-utils.js";
 
 export default function ExpandedPropertyGallery({
@@ -100,7 +101,8 @@ export default function ExpandedPropertyGallery({
         </button>
       </div>
       <div className="lightbox-stage">
-        <PropertyImage
+        <GalleryPhoto
+          key={source(images[index])}
           className="lightbox-photo"
           src={source(images[index])}
           token={token}
