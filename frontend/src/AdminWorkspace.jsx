@@ -199,9 +199,9 @@ export default function AdminWorkspace({ token }) {
             <>
               <p>
                 Últimos {data?.days || 28} días. Son acciones registradas, no
-                usuarios únicos. Las estadísticas de navegación dependen de la
-                preferencia del visitante; las consultas recibidas se cuentan al
-                guardarse.
+                usuarios únicos. Las estadísticas de navegación son históricas;
+                su recopilación está desactivada. Las consultas recibidas se
+                cuentan al guardarse.
               </p>
               <div className="metric-grid">
                 {Object.entries(names).map(([event, label]) => (

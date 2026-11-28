@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import LeadForm from "./LeadForm.jsx";
@@ -10,8 +10,6 @@ import {
   propertyPath,
   readRoute,
 } from "./property-utils.js";
-import { readFavorites, writeFavorites } from "./favorites.js";
-import { track } from "./analytics.js";
 
 beforeEach(() => {
   localStorage.clear();
@@ -83,18 +81,6 @@ it("combina presupuesto por moneda, referencia y atributos sin convertir descono
   });
 });
 
-it("recupera favoritos corruptos y valida las referencias guardadas", () => {
-  localStorage.setItem("gmp-favorites-v1", "bad json");
-  expect(readFavorites()).toEqual([]);
-  localStorage.setItem(
-    "gmp-favorites-v1",
-    JSON.stringify(["GMP-001", "GMP-001", "javascript:alert(1)", null]),
-  );
-  expect(readFavorites()).toEqual(["GMP-001"]);
-  expect(writeFavorites(["GMP-002"])).toBe(true);
-  expect(readFavorites()).toEqual(["GMP-002"]);
-});
-
 it("no informa recepción hasta persistir y reutiliza el identificador al reintentar", async () => {
   const user = userEvent.setup();
   fetch.mockRejectedValueOnce(new Error("Sin conexión")).mockResolvedValue({
@@ -104,7 +90,7 @@ it("no informa recepción hasta persistir y reutiliza el identificador al reinte
   render(<LeadForm intent="owner" config={{ leadsEnabled: true }} />);
   await user.type(screen.getByLabelText("Tu nombre"), "Prueba local");
   await user.type(screen.getByLabelText("Tu teléfono"), "094000000");
-  await user.click(screen.getByRole("checkbox"));
+  expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "Enviar consulta" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("Sin conexión");
   expect(screen.queryByText("Recibimos tu solicitud")).not.toBeInTheDocument();
@@ -118,21 +104,4 @@ it("no informa recepción hasta persistir y reutiliza el identificador al reinte
     intent: "owner",
     consent: true,
   });
-});
-
-it("no escribe eventos sin preferencia y limita el payload a datos de uso", async () => {
-  track("search_submit");
-  expect(fetch).not.toHaveBeenCalled();
-  localStorage.setItem("gmp-usage-statistics", "yes");
-  fetch.mockResolvedValue({ ok: true });
-  track("search_submit");
-  await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
-  const payload = JSON.parse(fetch.mock.calls[0][1].body);
-  expect(Object.keys(payload).sort()).toEqual([
-    "device",
-    "event",
-    "id",
-    "page",
-  ]);
-  expect(payload.event).toBe("search_submit");
 });

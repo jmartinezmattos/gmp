@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowUpRight, Instagram } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import instagram from "./data/instagram.json";
 export default function InstagramSection() {
   return (
@@ -9,16 +9,7 @@ export default function InstagramSection() {
       aria-labelledby="instagram-title"
     >
       <div className="instagram-heading">
-        <div>
-          <p className="instagram-label">
-            <Instagram size={20} /> Instagram de GMP
-          </p>
-          <h2 id="instagram-title">Seguinos en Instagram.</h2>
-          <p>
-            Recorridos y detalles de las propiedades que compartimos en nuestra
-            cuenta oficial.
-          </p>
-        </div>
+        <p id="instagram-title">También estamos en Instagram</p>
         <a
           className="instagram-profile"
           href={instagram.profileUrl}
@@ -26,7 +17,7 @@ export default function InstagramSection() {
           rel="noopener noreferrer"
         >
           <span>{instagram.handle}</span>
-          <ArrowUpRight size={19} />
+          <ArrowUpRight size={15} aria-hidden="true" />
         </a>
       </div>
       <div className="instagram-gallery">
@@ -44,15 +35,17 @@ export default function InstagramSection() {
           >
             <img
               src={instagram.assets[key].image}
-              alt={description}
-              width="640"
-              height="640"
+              srcSet={
+                instagram.assets[key].image.replace(".jpg", "-360.webp") +
+                " 360w"
+              }
+              sizes="150px"
+              alt=""
+              width="360"
+              height="360"
               loading="lazy"
+              decoding="async"
             />
-            <span className="instagram-photo-link">
-              <Instagram size={16} />
-              <ArrowUpRight size={18} />
-            </span>
           </a>
         ))}
       </div>

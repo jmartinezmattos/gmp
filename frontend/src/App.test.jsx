@@ -119,27 +119,6 @@ it("muestra el catálogo y combina barrio, dormitorios, baños y alquiler", asyn
   ).not.toBeInTheDocument();
 });
 
-it("el acceso a tierras reinicia filtros incompatibles y muestra terrenos", async () => {
-  const user = userEvent.setup();
-  render(<App />);
-  await screen.findByRole("button", {
-    name: "Ver Tierra para nuevo desarrollo",
-  });
-  await user.selectOptions(screen.getByLabelText("Dormitorios"), "3");
-  await user.click(
-    screen.getByRole("link", { name: "Tierras para desarrollos" }),
-  );
-  expect(
-    screen.getByRole("heading", { name: "Tierras con futuro." }),
-  ).toBeInTheDocument();
-  expect(
-    screen.getByRole("button", { name: "Ver Tierra para nuevo desarrollo" }),
-  ).toBeInTheDocument();
-  expect(
-    screen.queryByRole("button", { name: "Ver Casa luminosa en Pocitos" }),
-  ).not.toBeInTheDocument();
-});
-
 it("abre la ficha y permite cerrarla", async () => {
   const user = userEvent.setup();
   render(<App />);
@@ -177,7 +156,7 @@ it("muestra el estado vacío y permite restablecer la búsqueda", async () => {
   render(<App />);
   await screen.findByRole("button", { name: "Ver Casa luminosa en Pocitos" });
   await user.type(
-    screen.getByPlaceholderText("Barrio, ciudad o zona"),
+    screen.getByPlaceholderText("Zona, característica o referencia"),
     "Atlantida",
   );
   await user.click(screen.getByRole("button", { name: "Buscar propiedades" }));
@@ -185,7 +164,7 @@ it("muestra el estado vacío y permite restablecer la búsqueda", async () => {
     screen.getByText("No encontramos propiedades con esos filtros."),
   ).toBeVisible();
   await user.click(
-    screen.getByRole("button", { name: "Ver todas las propiedades" }),
+    screen.getByRole("button", { name: "Limpiar todos los filtros" }),
   );
   expect(
     screen.getByRole("button", { name: "Ver Casa luminosa en Pocitos" }),
@@ -648,7 +627,7 @@ it("permite ordenar, cambiar operación y abrir el menú de navegación", async 
     "Proyecto nuevo en Pocitos",
   );
   await user.click(
-    screen.getByRole("button", { name: "Alquilar", exact: true }),
+    screen.getByRole("button", { name: "En alquiler", exact: true }),
   );
   expect(
     screen.getByRole("button", { name: "Ver Proyecto nuevo en Pocitos" }),
@@ -662,9 +641,7 @@ it("permite ordenar, cambiar operación y abrir el menú de navegación", async 
     "aria-expanded",
     "true",
   );
-  await user.click(
-    screen.getByRole("link", { name: "Tierras para desarrollos" }),
-  );
+  await user.click(screen.getByRole("link", { name: "Comprar" }));
   expect(screen.getByRole("button", { name: "Menú" })).toHaveAttribute(
     "aria-expanded",
     "false",

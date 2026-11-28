@@ -8,7 +8,7 @@ Los cambios están publicados en https://gmp-frontend-omega.vercel.app, con API 
 
 Los formularios propios permanecen desactivados hasta confirmar quién atenderá la bandeja y programar la purga; WhatsApp y teléfono están activos. El único dominio conectado es el de Vercel: se mantiene noindex y no se publica un canonical o sitemap de un dominio comercial supuesto. Ver el seguimiento por ID al final de [BENCHMARK.md](BENCHMARK.md) y [IMPLEMENTACION.md](IMPLEMENTACION.md). Las referencias de despliegues de las secciones siguientes son historial anterior.
 
-Incluye fichas con HTML renderizado y metadatos propios, filtros de presupuesto/moneda/referencia/superficie/garaje, favoritos locales, landing de propietarios, recepción de consultas y solicitudes de visita, bandeja privada, estados comerciales, vista previa y auditoría. Añade variantes de imágenes, fuentes locales, administración diferida, métricas agregadas opcionales y ficha imprimible. Mantiene la identidad, la rambla, el inventario y las galerías existentes.
+Incluye fichas con HTML renderizado y metadatos propios, filtros de presupuesto/moneda/referencia/superficie/garaje, landing de propietarios, recepción de consultas y solicitudes de visita, bandeja privada, estados comerciales, vista previa y auditoría. Añade variantes de imágenes, fuentes locales, administración diferida, ficha imprimible. Mantiene la identidad, la rambla, el inventario y las galerías existentes.
 
 Para revisar sin conectar Neon ni S3, abrir dos terminales:
 
@@ -32,6 +32,8 @@ Ver [AUDIT.md](AUDIT.md) para hallazgos, evidencia, mediciones y pendientes. Las
 Las fichas incluyen «Ampliar foto»: abre un visor que ocupa la pantalla, con foto completa sin recorte, contador, flechas, miniaturas y navegación por teclado. Escape o el botón de cierre vuelve a la ficha, conserva la foto elegida y devuelve el foco a «Ampliar foto». Probado localmente en 360, 390, 768, 1024, 1440 y 1920 px y en producción en 360, 390, 768 y 1440 px, sin overflow y con controles de al menos 44 px. Pasó `npm run check` con 24 tests frontend.
 
 ## Desarrollo
+
+En la versión local se retiraron la página de privacidad y sus preferencias, y se desactivó la recopilación de estadísticas del navegador. Los registros existentes y las protecciones del servidor se conservan. Cambio pendiente de publicación.
 
 Mejora de filtros del catálogo publicada el 27/11/2026: etiquetas sobre los desplegables en escritorio/tablet, barrio con mayor ancho, controles de altura uniforme, iconos y flechas coherentes y valores activos destacados en verde. En móvil se conserva la distribución compacta de etiqueta y campo. Se mantienen los valores, filtros combinados, URL y limpieza existentes. Verificado localmente y en la web pública en 360, 390, 768, 1024, 1440 y 1920 px, sin overflow y con controles de al menos 44 px. Axe local sin incidencias en el grupo; pasó `npm run check` (24 tests y build). Despliegue `dpl_7GXEByvgg2A17tH7L6YJWJZ2rwbN` en estado `READY`, con estilos idénticos por SHA-256 al build local antes de promoverlo. En producción se comprobaron filtros combinados (cuatro resultados para La Paz, dos dormitorios y un baño), limpieza que restituye las nueve propiedades y consola sin errores. La consulta de errores de ejecución devolvió cero registros. Solo se actualizó el frontend. Capturas en `output/playwright/filters-published-*.png`.
 

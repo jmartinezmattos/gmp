@@ -8,10 +8,8 @@ import {
 } from "lucide-react";
 import { ContactDetails } from "./SiteLayout.jsx";
 import LeadForm from "./LeadForm.jsx";
-import InstagramSection from "./InstagramSection.jsx";
 import instagram from "./data/instagram.json";
 import { whatsapp } from "./property-utils.js";
-import { track } from "./analytics.js";
 
 export function OwnerPage({ config }) {
   return (
@@ -66,7 +64,6 @@ export function OwnerPage({ config }) {
             )}
             target="_blank"
             rel="noreferrer"
-            onClick={() => track("whatsapp_click")}
           >
             <MessageCircle size={18} /> Quiero vender o alquilar
           </a>
@@ -159,77 +156,19 @@ export function HomeSections({ config }) {
           </div>
         </div>
       </section>
-      <InstagramSection />
       <section
         className="contact-section"
         id="contacto"
         aria-labelledby="contact-title"
       >
         <div>
-          <p className="section-kicker">Estamos cerca</p>
-          <h2 id="contact-title">Hablemos de tu próximo paso.</h2>
-          <p>Contanos qué estás buscando. Te ayudamos a encontrarlo.</p>
-          <ContactDetails />
+          <h2 id="contact-title">Contacto</h2>
+          <ContactDetails showInstagram={false} />
         </div>
-        <LeadForm config={config} />
+        <div className="contact-query-card">
+          <LeadForm config={config} />
+        </div>
       </section>
     </>
-  );
-}
-
-export function PrivacyPage({ config }) {
-  return (
-    <main id="contenido" className="public-page privacy-page" tabIndex={-1}>
-      <h1>Privacidad y tus consultas</h1>
-      <p>
-        Gonzalo Martínez Propiedades utiliza los datos que compartís para
-        responder tu consulta y dar seguimiento a una posible operación o
-        visita.
-      </p>
-      <h2>Qué datos pedimos</h2>
-      <p>
-        Nombre y el medio de contacto que elijas: teléfono o email. El
-        comentario y la franja de visita son opcionales. No envíes documentos ni
-        información sensible.
-      </p>
-      <h2>Conservación y acceso</h2>
-      <p>
-        Las consultas recibidas desde este sitio están disponibles únicamente
-        para la administración de GMP. Su plazo de conservación configurado es
-        de {config?.retentionDays || 90} días. Podés solicitar acceso,
-        corrección o eliminación escribiendo a{" "}
-        <a href="mailto:info@gonzalomartinez.com.uy">
-          info@gonzalomartinez.com.uy
-        </a>{" "}
-        o llamando al <a href="tel:+59894163486">094 163 486</a>.
-      </p>
-      <h2>Favoritos en tu dispositivo</h2>
-      <p>
-        Los favoritos guardan referencias de propiedades en este navegador. No
-        crean una cuenta ni se sincronizan con otros dispositivos. Podés
-        quitarlos desde la lista de favoritos o borrar el almacenamiento del
-        navegador.
-      </p>
-      <h2>Estadísticas opcionales</h2>
-      <p>
-        Solo si las activás, registramos acciones de uso y mediciones de carga,
-        estabilidad e interacción, sin nombre, contacto, comentarios ni
-        identificadores de usuario. No utilizamos cookies publicitarias ni
-        proveedores externos de analítica. Podés cambiar tu preferencia al pie
-        del sitio; respetamos la señal de no rastreo del navegador.
-      </p>
-      <p>
-        Para limitar abusos, el servidor utiliza contadores temporales con
-        direcciones de red transformadas mediante una clave privada. No los
-        usamos para publicidad ni para reconocer visitantes entre sesiones.
-      </p>
-      <h2>Servicios externos</h2>
-      <p>
-        Al abrir WhatsApp, un mapa, vídeo o recorrido externo, pasás a ese
-        servicio. Los vídeos y mapas externos no se cargan automáticamente en la
-        ficha.
-      </p>
-      <p>Última actualización: noviembre de 2026.</p>
-    </main>
   );
 }

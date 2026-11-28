@@ -1,42 +1,15 @@
 import React from "react";
-import {
-  ArrowUpRight,
-  Bath,
-  BedDouble,
-  Heart,
-  MapPin,
-  Maximize,
-} from "lucide-react";
+import { Bath, BedDouble, MapPin, Maximize } from "lucide-react";
 import PropertyImage from "./PropertyImage.jsx";
 import { API } from "./api.js";
 import {
   imageVariant,
   money,
   propertyImages,
-  propertyKey,
   propertyPath,
 } from "./property-utils.js";
 
-export function FavoriteButton({ property, selected, onToggle }) {
-  return (
-    <button
-      className={`favorite-button ${selected ? "is-favorite" : ""}`}
-      type="button"
-      aria-pressed={selected}
-      aria-label={`${selected ? "Quitar de favoritos" : "Guardar en favoritos"}: ${property.title}`}
-      onClick={() => onToggle(propertyKey(property))}
-    >
-      <Heart size={20} fill={selected ? "currentColor" : "none"} />
-    </button>
-  );
-}
-
-export default function PropertyCard({
-  property: p,
-  onQuickView,
-  onToggleFavorite,
-  favorite,
-}) {
+export default function PropertyCard({ property: p, onQuickView }) {
   const photos = propertyImages(p);
   return (
     <article className="card">
@@ -72,11 +45,6 @@ export default function PropertyCard({
         <span className="photo-count" aria-hidden="true">
           {photos.length} {photos.length === 1 ? "foto" : "fotos"}
         </span>
-        <FavoriteButton
-          property={p}
-          selected={favorite}
-          onToggle={onToggleFavorite}
-        />
       </div>
       <div className="card-body">
         <p className="location">
@@ -109,9 +77,6 @@ export default function PropertyCard({
             <Maximize size={16} />
             {Number(p.area).toLocaleString("es-UY")} m²
           </span>
-          <a href={propertyPath(p)} aria-label={`Ficha completa de ${p.title}`}>
-            <ArrowUpRight size={18} />
-          </a>
         </div>
       </div>
     </article>

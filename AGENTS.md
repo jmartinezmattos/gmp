@@ -9,4 +9,5 @@ Sitio de una sola inmobiliaria, en español de Uruguay. React + JavaScript + Vit
 - Mantener Argon2, JWT de una hora, issuer/audience GMP, bloqueo de intentos, validación de entradas e imágenes y CORS explícito. Solo administradores pueden escribir.
 - Probar 360/390px, 768px y escritorio. Evitar overflow, conservar foco visible, diálogo nativo con Escape y retorno de foco y controles táctiles de 44px.
 - Tras cambios grandes ejecutar `npm run check`, `python -m ruff check backend`, `python -m ruff format --check backend` y `python -m pytest --cov=backend.app --cov-report=term-missing`. Tras cambios de dependencias: `npm run security:js` y auditoría Python.
+- No volver a agregar la casilla de autorización de uso de datos en los formularios públicos de consulta o visita. Informar la autorización exigida por la API en el botón o junto a él.
 - Mantener README y FEATURES honestos sobre implementado, probado y pendiente. No publicar canonical o sitemap de un dominio aún no configurado.

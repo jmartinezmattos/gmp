@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import {
   ArrowUpRight,
-  Heart,
   Instagram,
   Mail,
   MapPin,
@@ -9,6 +8,7 @@ import {
   Phone,
   X,
 } from "lucide-react";
+import InstagramSection from "./InstagramSection.jsx";
 import instagram from "./data/instagram.json";
 
 export function BrandMark() {
@@ -22,7 +22,7 @@ export function BrandMark() {
   );
 }
 
-export function SiteHeader({ favoriteCount = 0, onIntent }) {
+export function SiteHeader({ onIntent }) {
   const [open, setOpen] = useState(false);
   const navigate = (intent) => (event) => {
     setOpen(false);
@@ -74,15 +74,6 @@ export function SiteHeader({ favoriteCount = 0, onIntent }) {
           <a href="/propietarios" onClick={navigate()}>
             Vender mi propiedad
           </a>
-          <a href="/?kind=Terreno#propiedades" onClick={navigate("Terreno")}>
-            Tierras para desarrollos
-          </a>
-          <a className="favorite-nav" href="/favoritos" onClick={navigate()}>
-            <Heart size={18} />
-            <span>
-              Favoritos{favoriteCount > 0 ? ` (${favoriteCount})` : ""}
-            </span>
-          </a>
           <a className="nav-contact" href="/#contacto" onClick={navigate()}>
             Hablemos <ArrowUpRight size={17} />
           </a>
@@ -92,25 +83,23 @@ export function SiteHeader({ favoriteCount = 0, onIntent }) {
   );
 }
 
-export function ContactDetails() {
+export function ContactDetails({ showInstagram = true }) {
   return (
     <div className="contact-details">
       <a href="tel:+59894163486">
         <Phone size={18} />
         <span>094 163 486</span>
       </a>
-      <a href="tel:+59894952668">
-        <Phone size={18} />
-        <span>094 952 668</span>
-      </a>
       <a href="mailto:info@gonzalomartinez.com.uy">
         <Mail size={18} />
         <span>info@gonzalomartinez.com.uy</span>
       </a>
-      <a href={instagram.profileUrl} target="_blank" rel="noreferrer">
-        <Instagram size={18} />
-        <span>Instagram oficial de GMP</span>
-      </a>
+      {showInstagram && (
+        <a href={instagram.profileUrl} target="_blank" rel="noreferrer">
+          <Instagram size={18} />
+          <span>Instagram oficial de GMP</span>
+        </a>
+      )}
       <div>
         <MapPin size={18} />
         <span>
@@ -127,27 +116,28 @@ export function ContactDetails() {
   );
 }
 
-export function SiteFooter({ onPrivacy }) {
+export function SiteFooter({ showInstagram = false }) {
   return (
-    <footer>
-      <div className="footer-main">
-        <a className="brand" href="/">
+    <footer className={showInstagram ? "footer-with-instagram" : undefined}>
+      {showInstagram && <InstagramSection />}
+      <div className="site-footer-row">
+        <a
+          className="brand"
+          href="/"
+          aria-label="Gonzalo Martínez Propiedades, inicio"
+        >
           <BrandMark />
         </a>
-        <p>Propiedades. Personas. Nuevos comienzos.</p>
-        <div className="footer-links">
-          <a href="/propietarios">Propietarios</a>
-          <a href="/privacidad">Privacidad</a>
-          <a href={instagram.profileUrl} target="_blank" rel="noreferrer">
-            <Instagram size={18} /> Instagram
-          </a>
-        </div>
-      </div>
-      <div className="footer-bottom">
         <span>© {new Date().getFullYear()} Gonzalo Martínez Propiedades</span>
-        <button onClick={onPrivacy}>Preferencias de estadísticas</button>
-        <a href="/admin">
-          Administración <ArrowUpRight size={14} />
+        {!showInstagram && (
+          <div className="footer-links">
+            <a href={instagram.profileUrl} target="_blank" rel="noreferrer">
+              <Instagram size={18} /> Instagram
+            </a>
+          </div>
+        )}
+        <a className="site-footer-admin" href="/admin">
+          Administración <ArrowUpRight size={14} aria-hidden="true" />
         </a>
       </div>
     </footer>

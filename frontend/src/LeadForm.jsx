@@ -1,6 +1,5 @@
 import React, { useId, useRef, useState } from "react";
 import { request } from "./api.js";
-import { track } from "./analytics.js";
 import { propertyKey, propertyMessage, whatsapp } from "./property-utils.js";
 
 export default function LeadForm({
@@ -21,7 +20,9 @@ export default function LeadForm({
     event.preventDefault();
     if (state === "sending") return;
     const form = event.currentTarget;
-    const data = Object.fromEntries(new FormData(form));
+    const data = Object.fromEntries(
+      new FormData(form, event.nativeEvent.submitter),
+    );
     if (!requestId.current) requestId.current = crypto.randomUUID();
     setState("sending");
     setError("");
@@ -38,7 +39,7 @@ export default function LeadForm({
           intent,
           message: data.message || "",
           preference: data.preference || "",
-          consent: data.consent === "on",
+          consent: data.consent === "yes",
           website: data.website || "",
           ...(property ? { reference: propertyKey(property) } : {}),
         }),
@@ -49,8 +50,6 @@ export default function LeadForm({
         );
       setReceipt(result.id);
       setState("received");
-      if (intent === "owner") track("owner_lead_submit");
-      if (intent === "visit") track("visit_request", propertyKey(property));
     } catch (e) {
       setError(e.message);
       setFieldErrors((e.fields || []).map((field) => field.loc?.at(-1)));
@@ -105,9 +104,6 @@ export default function LeadForm({
           )}
           target="_blank"
           rel="noreferrer"
-          onClick={() =>
-            track("whatsapp_click", property && propertyKey(property))
-          }
         >
           Escribir por WhatsApp
         </a>
@@ -205,35 +201,27 @@ export default function LeadForm({
           <input name="website" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
-      <label className="consent">
-        <input
-          type="checkbox"
-          name="consent"
-          required
-          disabled={state === "sending"}
-        />
-        <span>
-          Autorizo a GMP a usar estos datos para responder mi solicitud.{" "}
-          <a href="/privacidad" target="_blank" rel="noreferrer">
-            Ver privacidad y conservación de datos
-          </a>
-          .
-        </span>
-      </label>
-      <p className="form-help">
-        No incluyas cédula, documentos ni información sensible. Podés pedir la
-        eliminación de tu consulta al equipo de GMP.
-      </p>
       {error && (
         <p className="form-error" role="alert">
           {error}
         </p>
       )}
-      <button className="primary" disabled={state === "sending"}>
+      {intent !== "visit" && (
+        <p id={`${id}-send-notice`}>
+          Al enviar, autorizás a GMP a usar tus datos para responderte.
+        </p>
+      )}
+      <button
+        className="primary"
+        name="consent"
+        value="yes"
+        aria-describedby={intent !== "visit" ? `${id}-send-notice` : undefined}
+        disabled={state === "sending"}
+      >
         {state === "sending"
           ? "Enviando…"
           : intent === "visit"
-            ? "Solicitar visita"
+            ? "Autorizar uso de datos y solicitar visita"
             : "Enviar consulta"}
       </button>
       <p role="status" className="sr-only">

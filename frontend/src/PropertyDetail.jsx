@@ -9,9 +9,7 @@ import {
 import PropertyGallery from "./PropertyGallery.jsx";
 import PropertyImage from "./PropertyImage.jsx";
 import LeadForm from "./LeadForm.jsx";
-import { FavoriteButton } from "./PropertyCard.jsx";
 import { API } from "./api.js";
-import { track } from "./analytics.js";
 import {
   imageVariant,
   money,
@@ -27,8 +25,6 @@ export default function PropertyDetail({
   config,
   preview = false,
   token,
-  favorite = false,
-  onToggleFavorite = () => {},
   fullPage = false,
 }) {
   const [intent, setIntent] = useState("buyer");
@@ -125,7 +121,6 @@ export default function PropertyDetail({
               href={whatsapp(propertyMessage(p, origin))}
               target="_blank"
               rel="noreferrer"
-              onClick={() => track("whatsapp_click", propertyKey(p))}
             >
               <MessageCircle size={18} /> Consultar por esta propiedad
             </a>
@@ -134,7 +129,6 @@ export default function PropertyDetail({
               href={whatsapp(propertyMessage(p, origin, true))}
               target="_blank"
               rel="noreferrer"
-              onClick={() => track("visit_request", propertyKey(p))}
             >
               <CalendarDays size={18} /> Solicitar visita por WhatsApp
             </a>
@@ -168,11 +162,6 @@ export default function PropertyDetail({
                   <Printer size={17} /> Ver ficha completa e imprimir
                 </a>
               )}
-              <FavoriteButton
-                property={p}
-                selected={favorite}
-                onToggle={onToggleFavorite}
-              />
             </div>
             <p role="status">{notice}</p>
             {coord && (

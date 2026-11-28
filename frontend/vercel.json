@@ -37,14 +37,6 @@
       "dest": "/api/public?path=/propietarios"
     },
     {
-      "src": "^/favoritos$",
-      "dest": "/api/public?path=/favoritos"
-    },
-    {
-      "src": "^/privacidad$",
-      "dest": "/api/public?path=/privacidad"
-    },
-    {
       "src": "^/sitemap\\.xml$",
       "dest": "/api/public?path=/sitemap.xml"
     },

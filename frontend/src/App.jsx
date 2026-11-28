@@ -21,15 +21,8 @@ import {
   slug,
   whatsapp,
 } from "./property-utils.js";
-import { readFavorites, writeFavorites } from "./favorites.js";
-import {
-  observeVitals,
-  setStatisticsAllowed,
-  statisticsAllowed,
-  track,
-} from "./analytics.js";
 import { SiteFooter, SiteHeader } from "./SiteLayout.jsx";
-import { HomeSections, OwnerPage, PrivacyPage } from "./ContentPages.jsx";
+import { HomeSections, OwnerPage } from "./ContentPages.jsx";
 import CatalogFilters from "./CatalogFilters.jsx";
 import PropertyCard from "./PropertyCard.jsx";
 import PropertyDetail from "./PropertyDetail.jsx";
@@ -59,13 +52,8 @@ export default function App({ initialData = null, initialUrl = "" }) {
     !initialData && route.type !== "admin",
   );
   const [error, setError] = useState(initialData?.error || "");
-  const [favorites, setFavorites] = useState([]);
-  const [favoriteNotice, setFavoriteNotice] = useState("");
-  const [privacyOpen, setPrivacyOpen] = useState(false);
-  const [statistics, setStatistics] = useState(false);
   const [catalogRequest, setCatalogRequest] = useState(0);
   const activeLoad = useRef();
-  const viewed = useRef("");
   const wanted = route.type === "property" ? route.key : modalKey;
   const selected =
     detail && (propertyKey(detail) === wanted || detail.id === wanted)
@@ -79,17 +67,18 @@ export default function App({ initialData = null, initialUrl = "" }) {
     setLoading(true);
     setError("");
     try {
-      const [catalog, settings] = await Promise.all([
+      const [catalog] = await Promise.all([
         request("/api/catalog", { signal: controller.signal }),
-        request("/api/site-config", { signal: controller.signal }).catch(
-          () => ({ leadsEnabled: false, retentionDays: 90 }),
-        ),
+        request("/api/site-config", { signal: controller.signal })
+          .then((settings) => {
+            if (!controller.signal.aborted) setConfig(settings);
+          })
+          .catch(() => {}),
       ]);
       if (controller.signal.aborted) return;
       if (!Array.isArray(catalog))
         throw new Error("No pudimos leer el catálogo. Intentá nuevamente.");
       setItems(catalog);
-      setConfig(settings);
     } catch (e) {
       if (!controller.signal.aborted) setError(e.message);
     } finally {
@@ -112,7 +101,7 @@ export default function App({ initialData = null, initialUrl = "" }) {
     return () => removeEventListener("popstate", restore);
   }, []);
   useEffect(() => {
-    if (!["home", "favorites", "zone"].includes(route.type)) return;
+    if (!["home", "zone"].includes(route.type)) return;
     const search = catalogUrl(filters, modalKey).slice(1);
     history.replaceState(
       history.state,
@@ -142,16 +131,6 @@ export default function App({ initialData = null, initialUrl = "" }) {
     return () => controller.abort();
   }, [wanted, route.type, initialData]);
   useEffect(() => {
-    setFavorites(readFavorites());
-    setStatistics(statisticsAllowed());
-    observeVitals();
-  }, []);
-  useEffect(() => {
-    if (!selected || viewed.current === wanted) return;
-    viewed.current = wanted;
-    track("property_view", propertyKey(selected));
-  }, [selected, wanted]);
-  useEffect(() => {
     if (route.type === "property" && selected)
       document.title = `${selected.title} | GMP`;
   }, [selected, route.type]);
@@ -164,7 +143,6 @@ export default function App({ initialData = null, initialUrl = "" }) {
       return;
     setFilters((current) => ({ ...current, [key]: value }));
     if (key === "query") setDraftQuery(value);
-    track("filter_change");
   }
   function reset() {
     setFilters({ ...defaults });
@@ -185,16 +163,6 @@ export default function App({ initialData = null, initialUrl = "" }) {
       location.pathname + catalogUrl(filters).slice(1) + location.hash,
     );
   }
-  function toggleFavorite(key) {
-    const next = favorites.includes(key)
-      ? favorites.filter((id) => id !== key)
-      : [...favorites, key].slice(0, 100);
-    if (!writeFavorites(next))
-      setFavoriteNotice(
-        "Tu navegador no pudo guardar la lista. Los favoritos se conservarán mientras esta página esté abierta.",
-      );
-    setFavorites(next);
-  }
   const locations = [...new Set(items.map(locality))]
     .filter(Boolean)
     .sort((a, b) => a.localeCompare(b, "es"));
@@ -203,11 +171,7 @@ export default function App({ initialData = null, initialUrl = "" }) {
       ? locations.find((value) => slug(value) === route.slug)
       : null;
   const baseItems =
-    route.type === "favorites"
-      ? items.filter((p) => favorites.includes(propertyKey(p)))
-      : route.type === "zone"
-        ? items.filter((p) => locality(p) === zone)
-        : items;
+    route.type === "zone" ? items.filter((p) => locality(p) === zone) : items;
   const validation = filterError(filters);
   const visible = validation ? [] : filterProperties(baseItems, filters);
   const noPage =
@@ -226,12 +190,10 @@ export default function App({ initialData = null, initialUrl = "" }) {
         <AdminApp />
       </Suspense>
     );
-  const showCatalog =
-    ["home", "favorites", "zone"].includes(route.type) && !noPage;
+  const showCatalog = ["home", "zone"].includes(route.type) && !noPage;
   return (
     <>
       <SiteHeader
-        favoriteCount={favorites.length}
         onIntent={(intent, event) => {
           if (
             !intent ||
@@ -243,10 +205,7 @@ export default function App({ initialData = null, initialUrl = "" }) {
           )
             return;
           event.preventDefault();
-          if (intent === "Terreno") {
-            setFilters({ ...defaults, kind: "Terreno" });
-            setDraftQuery("");
-          } else change("operation", intent);
+          change("operation", intent);
           document
             .getElementById("propiedades")
             ?.scrollIntoView({ behavior: "smooth" });
@@ -281,46 +240,58 @@ export default function App({ initialData = null, initialUrl = "" }) {
             alt="Vista de la rambla de Montevideo al atardecer"
             fetchPriority="high"
           />
+        </section>
+      )}
+      {showCatalog && (
+        <main
+          id="contenido"
+          className={`public-main ${route.type === "home" ? "home-catalog" : "public-page"}`}
+          tabIndex={-1}
+        >
+          <div id="propiedades" className="section-head">
+            <div>
+              <p className="eyebrow">Nuestro catálogo</p>
+              {route.type === "home" ? (
+                <h2>Encontrá tu próximo lugar.</h2>
+              ) : (
+                <h1>{`Propiedades en ${zone || "la zona"}`}</h1>
+              )}
+            </div>
+            <p>Cada búsqueda es distinta. La tuya empieza por acá.</p>
+          </div>
+          {route.type === "zone" && (
+            <div className="zone-intro">
+              <p>
+                Explorá el catálogo publicado de GMP en {zone}. Consultá los
+                datos de cada inmueble y combiná operación, tipo y presupuesto
+                para encontrar opciones que se ajusten a tu búsqueda.
+              </p>
+              <p>
+                La disponibilidad se confirma con el equipo. Si querés vender o
+                alquilar un inmueble en esta localidad,{" "}
+                <a href="/propietarios">contanos sobre tu propiedad</a>.
+              </p>
+            </div>
+          )}
           <form
-            className="search-box"
+            className="catalog-search"
+            role="search"
+            aria-label="Buscar propiedades"
             onSubmit={(event) => {
               event.preventDefault();
               change("query", draftQuery);
-              track("search_submit");
-              if (
-                filterProperties(items, { ...filters, query: draftQuery })
-                  .length === 0
-              )
-                track("search_empty");
               document
                 .getElementById("propiedades")
                 ?.scrollIntoView({ behavior: "smooth" });
             }}
           >
-            <div className="operation-tabs">
-              {["Todas", "Venta", "Alquiler"].map((op) => (
-                <button
-                  type="button"
-                  key={op}
-                  className={filters.operation === op ? "active" : ""}
-                  aria-pressed={filters.operation === op}
-                  onClick={() => change("operation", op)}
-                >
-                  {op === "Todas"
-                    ? "Explorar todo"
-                    : op === "Venta"
-                      ? "Comprar"
-                      : "Alquilar"}
-                </button>
-              ))}
-            </div>
             <div className="search-fields">
               <label>
-                <span>¿Dónde estás buscando?</span>
+                <span>Palabra clave o referencia</span>
                 <div className="input-icon">
                   <MapPin size={19} />
                   <input
-                    placeholder="Barrio, ciudad o zona"
+                    placeholder="Zona, característica o referencia"
                     maxLength={160}
                     value={draftQuery}
                     onChange={(e) => setDraftQuery(e.target.value)}
@@ -346,59 +317,7 @@ export default function App({ initialData = null, initialUrl = "" }) {
                 <Search size={18} /> Buscar propiedades
               </button>
             </div>
-            <small className="search-reference-help">
-              También podés buscar por referencia comercial.
-            </small>
           </form>
-        </section>
-      )}
-      {showCatalog && (
-        <main
-          id="contenido"
-          className={`public-main ${route.type === "home" ? "home-catalog" : "public-page"}`}
-          tabIndex={-1}
-        >
-          <div id="propiedades" className="section-head">
-            <div>
-              <p className="eyebrow">
-                {route.type === "favorites"
-                  ? "Tu selección"
-                  : "Nuestro catálogo"}
-              </p>
-              {route.type === "home" ? (
-                <h2>
-                  {filters.kind === "Terreno"
-                    ? "Tierras con futuro."
-                    : "Encontrá tu próximo lugar."}
-                </h2>
-              ) : (
-                <h1>
-                  {route.type === "favorites"
-                    ? "Tus propiedades favoritas"
-                    : `Propiedades en ${zone || "la zona"}`}
-                </h1>
-              )}
-            </div>
-            <p>
-              {route.type === "favorites"
-                ? "Guardadas en este navegador, sin crear una cuenta."
-                : "Cada búsqueda es distinta. La tuya empieza por acá."}
-            </p>
-          </div>
-          {route.type === "zone" && (
-            <div className="zone-intro">
-              <p>
-                Explorá el catálogo publicado de GMP en {zone}. Consultá los
-                datos de cada inmueble y combiná operación, tipo y presupuesto
-                para encontrar opciones que se ajusten a tu búsqueda.
-              </p>
-              <p>
-                La disponibilidad se confirma con el equipo. Si querés vender o
-                alquilar un inmueble en esta localidad,{" "}
-                <a href="/propietarios">contanos sobre tu propiedad</a>.
-              </p>
-            </div>
-          )}
           <CatalogFilters
             filters={filters}
             locations={locations}
@@ -425,63 +344,27 @@ export default function App({ initialData = null, initialUrl = "" }) {
                 {visible.length === 1 ? "propiedad" : "propiedades"} para
                 descubrir
               </p>
-              {favoriteNotice && <p role="status">{favoriteNotice}</p>}
               <div className="grid">
                 {visible.map((p) => (
                   <PropertyCard
                     key={p.id}
                     property={p}
-                    favorite={favorites.includes(propertyKey(p))}
                     onQuickView={openProperty}
-                    onToggleFavorite={toggleFavorite}
                   />
                 ))}
               </div>
               {visible.length === 0 && (
                 <div className="empty-state">
-                  <h3>
-                    {route.type === "favorites" && favorites.length === 0
-                      ? "Todavía no guardaste propiedades."
-                      : "No encontramos propiedades con esos filtros."}
-                  </h3>
-                  <p>
-                    {route.type === "favorites"
-                      ? "Usá el corazón de una tarjeta o ficha para volver a encontrarla acá. Si un inmueble deja de publicarse, no se muestra en esta lista."
-                      : "Probá otra ubicación o ampliá tu presupuesto."}
-                  </p>
-                  {route.type === "favorites" ? (
-                    <a className="primary" href="/#propiedades">
-                      Explorar propiedades
-                    </a>
-                  ) : (
-                    <button onClick={reset}>Ver todas las propiedades</button>
-                  )}
+                  <h3>No encontramos propiedades con esos filtros.</h3>
+                  <p>Probá otra ubicación o ampliá tu presupuesto.</p>
                 </div>
               )}
             </>
-          )}
-          {route.type === "home" && locations.length > 0 && (
-            <section className="zone-links" aria-labelledby="zone-title">
-              <h2 id="zone-title">Explorá por ubicación</h2>
-              <div>
-                {locations.map((city) => (
-                  <a key={city} href={`/zonas/${slug(city)}`}>
-                    {city}
-                    <span>
-                      {items.filter((p) => locality(p) === city).length}{" "}
-                      propiedades
-                    </span>
-                    <ArrowUpRight size={20} />
-                  </a>
-                ))}
-              </div>
-            </section>
           )}
         </main>
       )}
       {route.type === "home" && <HomeSections config={config} />}
       {route.type === "owners" && <OwnerPage config={config} />}
-      {route.type === "privacy" && <PrivacyPage config={config} />}
       {route.type === "property" && (
         <main
           id="contenido"
@@ -498,8 +381,6 @@ export default function App({ initialData = null, initialUrl = "" }) {
               property={selected}
               origin={origin}
               config={config}
-              favorite={favorites.includes(propertyKey(selected))}
-              onToggleFavorite={toggleFavorite}
               fullPage
             />
           ) : detailError || error ? (
@@ -522,7 +403,7 @@ export default function App({ initialData = null, initialUrl = "" }) {
           </a>
         </main>
       )}
-      <SiteFooter onPrivacy={() => setPrivacyOpen(true)} />
+      <SiteFooter showInstagram={route.type === "home"} />
       {!wanted && (
         <aside aria-label="Contacto rápido">
           <a
@@ -531,7 +412,6 @@ export default function App({ initialData = null, initialUrl = "" }) {
             target="_blank"
             rel="noreferrer"
             aria-label="Consultar por WhatsApp"
-            onClick={() => track("whatsapp_click")}
           >
             <MessageCircle size={25} />
           </a>
@@ -547,8 +427,6 @@ export default function App({ initialData = null, initialUrl = "" }) {
               property={selected}
               origin={origin}
               config={config}
-              favorite={favorites.includes(propertyKey(selected))}
-              onToggleFavorite={toggleFavorite}
             />
           ) : detailError ? (
             <div className="state" role="alert">
@@ -560,40 +438,6 @@ export default function App({ initialData = null, initialUrl = "" }) {
               Cargando la ficha…
             </p>
           )}
-        </Modal>
-      )}
-      {privacyOpen && (
-        <Modal
-          label="Preferencias de estadísticas"
-          onClose={() => setPrivacyOpen(false)}
-        >
-          <div className="detail-body privacy-preferences">
-            <h2>Preferencias de estadísticas</h2>
-            <p>
-              Podés ayudarnos a mejorar el sitio compartiendo acciones de uso y
-              mediciones de velocidad, sin datos de contacto ni cookies
-              publicitarias.
-            </p>
-            <label className="consent">
-              <input
-                type="checkbox"
-                checked={statistics}
-                onChange={(e) => {
-                  setStatisticsAllowed(e.target.checked);
-                  setStatistics(statisticsAllowed());
-                }}
-              />
-              <span>Compartir estadísticas de uso y rendimiento</span>
-            </label>
-            <p>
-              Si el navegador indica «No rastrear», la medición permanece
-              desactivada.
-            </p>
-            <a href="/privacidad">Ver detalles de privacidad</a>
-            <button className="primary" onClick={() => setPrivacyOpen(false)}>
-              Guardar preferencia
-            </button>
-          </div>
         </Modal>
       )}
     </>

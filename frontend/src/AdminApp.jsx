@@ -497,9 +497,6 @@ export default function AdminApp() {
           >
             Nosotros
           </a>
-          <a href="/?kind=Terreno#propiedades" onClick={() => setNav(false)}>
-            Tierras para desarrollos
-          </a>
           <a
             className="nav-contact"
             href={admin ? "/#contacto" : "#contacto"}

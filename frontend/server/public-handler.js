@@ -185,11 +185,7 @@ export async function handlePublic(
       ? "Vendé o alquilá tu propiedad | GMP"
       : city
         ? `Propiedades en ${city} | GMP`
-        : route.type === "favorites"
-          ? "Tus propiedades favoritas | GMP"
-          : route.type === "privacy"
-            ? "Privacidad | GMP"
-            : brand;
+        : brand;
   if (status === 404 && route.type !== "property") {
     route = { type: "notfound" };
     title = "Página no encontrada | GMP";
@@ -207,7 +203,6 @@ export async function handlePublic(
     preview ||
     !canonicalOrigin ||
     status !== 200 ||
-    ["favorites", "privacy"].includes(route.type) ||
     (!property && url.searchParams.size > 0);
   const canonical = canonicalOrigin
     ? canonicalOrigin + (property ? propertyPath(property) : url.pathname)

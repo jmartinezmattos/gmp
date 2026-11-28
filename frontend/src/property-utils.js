@@ -115,8 +115,6 @@ export function readRoute(pathname) {
   const pages = {
     admin: "admin",
     propietarios: "owners",
-    favoritos: "favorites",
-    privacidad: "privacy",
   };
   if (segments.length === 1 && pages[segments[0]])
     return { type: pages[segments[0]] };
