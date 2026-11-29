@@ -336,13 +336,22 @@ main[id] {
   padding-block: var(--catalog-space);
 }
 .hero h1 {
-  max-width: 21ch;
-  text-wrap: balance;
-  font-size: clamp(38px, 3.6vw, 50px);
   font-weight: 400;
   letter-spacing: -0.035em;
-  line-height: 1.12;
   margin: 0 0 var(--space-5);
+}
+.hero-title-main {
+  display: block;
+  max-width: 12ch;
+  text-wrap: balance;
+  font-size: clamp(38px, 4.5vw, 60px);
+  line-height: 1.05;
+}
+.hero-title-subtitle {
+  display: block;
+  margin-top: var(--space-2);
+  font-size: clamp(21px, 2vw, 28px);
+  line-height: 1.15;
 }
 .hero-content p {
   max-width: 36ch;
@@ -1695,9 +1704,10 @@ dialog.gallery-lightbox[open] {
     padding-block: var(--section-space);
   }
   .hero h1 {
-    max-width: 24ch;
-    font-size: clamp(30px, 5.4vw, 44px);
     margin-bottom: var(--space-4);
+  }
+  .hero-title-main {
+    font-size: clamp(38px, 6.4vw, 52px);
   }
   .hero-content p {
     margin-bottom: var(--space-4);
@@ -1795,6 +1805,9 @@ dialog.gallery-lightbox[open] {
   }
   .brand-name > span {
     font-size: 11px;
+  }
+  .hero-title-main {
+    font-size: clamp(38px, 11vw, 46px);
   }
   .hero-content p {
     font-size: 15px;

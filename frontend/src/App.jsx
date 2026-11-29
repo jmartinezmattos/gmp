@@ -103,6 +103,13 @@ export default function App({ initialData = null, initialUrl = "" }) {
     return () => removeEventListener("popstate", restore);
   }, []);
   useEffect(() => {
+    if (
+      initial.pathname === "/" &&
+      ["#propiedades", "#propietarios"].includes(initial.hash)
+    )
+      document.getElementById(initial.hash.slice(1))?.scrollIntoView();
+  }, [initial]);
+  useEffect(() => {
     if (!["home", "zone"].includes(route.type)) return;
     const search = catalogUrl(filters, modalKey).slice(1);
     history.replaceState(
@@ -196,23 +203,8 @@ export default function App({ initialData = null, initialUrl = "" }) {
   return (
     <>
       <SiteHeader
+        isHome={route.type === "home"}
         hidePhone={route.type === "property"}
-        onIntent={(intent, event) => {
-          if (
-            !intent ||
-            route.type !== "home" ||
-            event.ctrlKey ||
-            event.metaKey ||
-            event.shiftKey ||
-            event.altKey
-          )
-            return;
-          event.preventDefault();
-          change("operation", intent);
-          document
-            .getElementById("propiedades")
-            ?.scrollIntoView({ behavior: "smooth" });
-        }}
       />
       {showCatalog && (
         <main

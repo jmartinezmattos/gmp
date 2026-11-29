@@ -11,7 +11,6 @@ import {
 import InstagramSection from "./InstagramSection.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
 import instagram from "./data/instagram.json";
-import { ownerMessage, whatsapp } from "./property-utils.js";
 
 export function BrandMark() {
   return (
@@ -24,12 +23,10 @@ export function BrandMark() {
   );
 }
 
-export function SiteHeader({ onIntent, hidePhone = false }) {
+export function SiteHeader({ isHome, hidePhone = false }) {
   const [open, setOpen] = useState(false);
-  const navigate = (intent) => (event) => {
-    setOpen(false);
-    onIntent?.(intent, event);
-  };
+  const closeMenu = () => setOpen(false);
+  const homePath = isHome ? "" : "/";
   return (
     <>
       <a className="skip-link" href="#contenido">
@@ -80,25 +77,13 @@ export function SiteHeader({ onIntent, hidePhone = false }) {
           aria-label="Navegación principal"
           className={open ? "open" : ""}
         >
-          <a href="/?operation=Venta#propiedades" onClick={navigate("Venta")}>
-            Comprar
+          <a href={`${homePath}#propiedades`} onClick={closeMenu}>
+            Catálogo
           </a>
-          <a
-            href="/?operation=Alquiler#propiedades"
-            onClick={navigate("Alquiler")}
-          >
-            Alquilar
+          <a href={`${homePath}#propietarios`} onClick={closeMenu}>
+            Publicá tu propiedad
           </a>
-          <a
-            href={whatsapp(ownerMessage)}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="Vender o alquilar por WhatsApp"
-            onClick={navigate()}
-          >
-            Vender o alquilar
-          </a>
-          <a className="nav-contact" href="/#contacto" onClick={navigate()}>
+          <a className="nav-contact" href="/#contacto" onClick={closeMenu}>
             Contacto
           </a>
         </nav>

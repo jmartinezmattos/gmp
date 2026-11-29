@@ -47,7 +47,12 @@ export function HomeIntro() {
       <div className="page-frame hero-frame">
         <div className="hero-content">
           <h1 id="intro-title">
-            Más de 30 años de experiencia en el sector inmobiliario
+            <span className="hero-title-main">
+              Más de 30 años de experiencia
+            </span>{" "}
+            <span className="hero-title-subtitle">
+              en el sector inmobiliario
+            </span>
           </h1>
           <p>
             Venta y alquiler de casas, apartamentos y terrenos en La Paz,
