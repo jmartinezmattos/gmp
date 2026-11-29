@@ -204,6 +204,64 @@ main[id] {
   align-items: center;
   gap: 12px;
 }
+.header-brand {
+  gap: 20px;
+  min-height: 44px;
+  color: var(--ink);
+  font-family: "Lora", Georgia, serif;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.header-brand-initials {
+  font-size: clamp(42px, 3.5vw, 48px);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+.header-brand-name {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+  font-size: clamp(22px, 1.8vw, 26px);
+  letter-spacing: -0.025em;
+}
+.header-brand-name::before {
+  content: "";
+  inline-size: 1px;
+  block-size: 1.4em;
+  background: var(--control-line);
+}
+@media (max-width: 960px) {
+  .header-brand {
+    gap: var(--space-3);
+  }
+  .header-brand-name {
+    font-size: clamp(16px, calc(3vw - 9px), 22px);
+  }
+}
+@media (max-width: 850px) {
+  .header-brand-initials {
+    font-size: 36px;
+  }
+  .header-brand-name {
+    font-size: 20px;
+  }
+}
+@media (max-width: 600px) {
+  .header-brand {
+    gap: var(--space-2);
+  }
+  .header-brand-initials {
+    font-size: 34px;
+  }
+  .header-brand-name {
+    font-size: 18px;
+  }
+}
+@media (max-width: 490px) {
+  .header-brand-name {
+    display: none;
+  }
+}
 .brand img {
   width: 60px;
   height: 60px;
@@ -278,12 +336,12 @@ main[id] {
   padding-block: var(--catalog-space);
 }
 .hero h1 {
-  max-width: 12ch;
+  max-width: 21ch;
   text-wrap: balance;
-  font-size: clamp(56px, 4.5vw, 64px);
+  font-size: clamp(38px, 3.6vw, 50px);
   font-weight: 400;
   letter-spacing: -0.035em;
-  line-height: 1.08;
+  line-height: 1.12;
   margin: 0 0 var(--space-5);
 }
 .hero-content p {
@@ -697,10 +755,10 @@ h2 {
   object-position: center 52%;
 }
 .services {
-  padding-block: var(--section-space);
+  padding-block: var(--space-6);
 }
 .services .home-heading {
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--space-4);
 }
 .text-link {
   display: inline-flex;
@@ -712,25 +770,20 @@ h2 {
 }
 .service-list {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.75rem), 1fr));
+  gap: var(--space-4);
   margin: 0;
-  padding: var(--space-5) 0;
-  border-block: 1px solid var(--line);
+  padding: 0;
 }
 .service-list > li::marker {
   content: "";
 }
 .service-list > li {
-  padding-inline: clamp(12px, 2vw, var(--space-5));
-}
-.service-list > li:first-child {
-  padding-inline-start: 0;
-}
-.service-list > li:last-child {
-  padding-inline-end: 0;
-}
-.service-list > li + li {
-  border-inline-start: 1px solid var(--line);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface-raised);
+  box-shadow: 0 3px 12px #00000014;
 }
 .service-list svg {
   display: block;
@@ -792,32 +845,22 @@ h2 {
 .contact-query-card .lead-form > .primary {
   margin-top: 0;
 }
-@media (max-width: 900px) {
+@media (max-width: 600px) {
+  .services {
+    padding-block: var(--space-5);
+  }
   .service-list {
     grid-template-columns: minmax(0, 1fr);
-    padding: 0;
+    gap: var(--space-3);
   }
   .service-list > li {
     display: grid;
     grid-template-columns: 22px minmax(0, 1fr);
+    align-items: start;
     gap: var(--space-3);
-    padding: var(--space-3) 0;
-  }
-  .service-list > li + li {
-    border-inline-start: 0;
-    border-top: 1px solid var(--line);
+    padding: var(--space-3) var(--space-4);
   }
   .service-list svg {
-    margin: 0;
-  }
-}
-@media (min-width: 601px) and (max-width: 900px) {
-  .service-list > li > div {
-    display: grid;
-    grid-template-columns: 9rem minmax(0, 1fr);
-    gap: var(--space-4);
-  }
-  .service-list h3 {
     margin: 0;
   }
 }
@@ -1652,8 +1695,8 @@ dialog.gallery-lightbox[open] {
     padding-block: var(--section-space);
   }
   .hero h1 {
-    max-width: none;
-    font-size: clamp(42px, 6.4vw, 52px);
+    max-width: 24ch;
+    font-size: clamp(30px, 5.4vw, 44px);
     margin-bottom: var(--space-4);
   }
   .hero-content p {
@@ -1752,10 +1795,6 @@ dialog.gallery-lightbox[open] {
   }
   .brand-name > span {
     font-size: 11px;
-  }
-  .hero h1 {
-    font-size: clamp(38px, 11vw, 46px);
-    max-width: 12ch;
   }
   .hero-content p {
     font-size: 15px;

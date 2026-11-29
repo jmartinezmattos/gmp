@@ -2,9 +2,11 @@
 
 ## Refinamiento visual local de la portada
 
-El encabezado, el catálogo, los servicios, el contacto y el pie comparten la misma guía de alineación. La invitación a propietarios conserva la fotografía y una acción, con una altura de 286–293 px en los tamaños de escritorio revisados. Los cinco servicios se muestran en columnas en escritorio y en filas en tablet y celular.
+El encabezado, el catálogo, los servicios, el contacto y el pie comparten la misma guía de alineación. La invitación a propietarios conserva la fotografía y una acción, con una altura de 286–293 px en los tamaños de escritorio revisados. Los cinco servicios se muestran en tarjetas, en una fila en escritorio y en una columna en celular, con una grilla adaptable en anchos intermedios.
 
-Las pestañas «Todas», «En venta» y «En alquiler» aparecen encima del buscador. El selector de tipo de propiedad está a la izquierda del campo de palabra clave o referencia. «Filtros avanzados» agrupa los demás filtros, se carga cerrado e indica cuántos están activos. El selector «Orden» está debajo del panel.
+Los botones de operación aparecen encima de la barra de búsqueda. En escritorio, el tipo de propiedad, el campo de búsqueda y el botón de búsqueda comparten una fila. «Filtros avanzados» y «Orden» quedan juntos debajo. El botón indica cuántos filtros están activos y abre un panel que se carga cerrado. En móvil, los controles se distribuyen en varias filas.
+
+En local, el botón de la portada y los accesos para vender o alquilar desde el menú y las páginas de zona abren WhatsApp con un mensaje de consulta. Se retiró la página `/propietarios`.
 
 ## Benchmark publicado · 27/11/2026
 

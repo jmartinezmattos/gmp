@@ -11,6 +11,7 @@ import {
 import InstagramSection from "./InstagramSection.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
 import instagram from "./data/instagram.json";
+import { ownerMessage, whatsapp } from "./property-utils.js";
 
 export function BrandMark() {
   return (
@@ -51,8 +52,18 @@ export function SiteHeader({ onIntent, hidePhone = false }) {
         </div>
       </aside>
       <header className="page-frame site-header public-header">
-        <a className="brand" href="/" title="Volver al inicio">
-          <BrandMark />
+        <a
+          className="brand header-brand"
+          href="/"
+          title="Volver al inicio"
+          aria-label="Gonzalo Martínez Propiedades, inicio"
+        >
+          <span className="header-brand-initials" aria-hidden="true">
+            GMP
+          </span>
+          <span className="header-brand-name" aria-hidden="true">
+            Gonzalo Martínez Propiedades
+          </span>
         </a>
         <button
           className="mobile-menu"
@@ -78,8 +89,14 @@ export function SiteHeader({ onIntent, hidePhone = false }) {
           >
             Alquilar
           </a>
-          <a href="/propietarios" onClick={navigate()}>
-            Propietarios
+          <a
+            href={whatsapp(ownerMessage)}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Vender o alquilar por WhatsApp"
+            onClick={navigate()}
+          >
+            Vender o alquilar
           </a>
           <a className="nav-contact" href="/#contacto" onClick={navigate()}>
             Contacto

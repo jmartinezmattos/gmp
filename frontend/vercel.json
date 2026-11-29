@@ -33,10 +33,6 @@
       "dest": "/api/public?path=/"
     },
     {
-      "src": "^/propietarios$",
-      "dest": "/api/public?path=/propietarios"
-    },
-    {
       "src": "^/sitemap\\.xml$",
       "dest": "/api/public?path=/sitemap.xml"
     },

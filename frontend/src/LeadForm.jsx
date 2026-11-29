@@ -1,6 +1,11 @@
 import React, { useId, useRef, useState } from "react";
 import { request } from "./api.js";
-import { propertyKey, propertyMessage, whatsapp } from "./property-utils.js";
+import {
+  ownerMessage,
+  propertyKey,
+  propertyMessage,
+  whatsapp,
+} from "./property-utils.js";
 
 export default function LeadForm({
   intent = "buyer",
@@ -99,7 +104,7 @@ export default function LeadForm({
                   intent === "visit",
                 )
               : intent === "owner"
-                ? "Hola, tengo una propiedad para vender o alquilar y quisiera asesoramiento."
+                ? ownerMessage
                 : undefined,
           )}
           target="_blank"

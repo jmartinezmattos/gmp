@@ -12,7 +12,9 @@ Los cambios están publicados en https://gmp-frontend-omega.vercel.app, con API 
 
 Los formularios propios permanecen desactivados hasta confirmar quién atenderá la bandeja y programar la purga; WhatsApp y teléfono están activos. El único dominio conectado es el de Vercel: se mantiene noindex y no se publica un canonical o sitemap de un dominio comercial supuesto. Ver el seguimiento por ID al final de [BENCHMARK.md](BENCHMARK.md) y [IMPLEMENTACION.md](IMPLEMENTACION.md). Las referencias de despliegues de las secciones siguientes son historial anterior.
 
-Incluye fichas con HTML renderizado y metadatos propios, filtros de presupuesto/moneda/referencia/superficie/garaje, landing de propietarios, recepción de consultas y solicitudes de visita, bandeja privada, estados comerciales, vista previa y auditoría. Añade variantes de imágenes, fuentes locales, administración diferida, ficha imprimible. Mantiene la identidad, la rambla, el inventario y las galerías existentes.
+Incluye fichas con HTML renderizado y metadatos propios, filtros de presupuesto/moneda/referencia/superficie/garaje, recepción de consultas y solicitudes de visita, bandeja privada, estados comerciales, vista previa y auditoría. Añade variantes de imágenes, fuentes locales, administración diferida, ficha imprimible. Mantiene la identidad, la rambla, el inventario y las galerías existentes.
+
+La versión local retira la página `/propietarios`. El botón de la portada y los accesos para vender o alquilar desde el menú y las páginas de zona abren WhatsApp con el mensaje de consulta de GMP.
 
 Para revisar sin conectar Neon ni S3, abrir dos terminales:
 
@@ -129,7 +131,7 @@ WhatsApp, teléfono y correo abren la aplicación correspondiente; no envían me
 
 ## Identidad e Instagram
 
-El perfil oficial es [@gonzalomartinezpropiedades](https://www.instagram.com/gonzalomartinezpropiedades/), indicado por el usuario y revisado públicamente el 26/11/2026. La web toma como referencia su monograma naranja sobre verde profundo y su fotografía natural de viviendas y barrios. El monograma del perfil se utiliza en cabecera, pie y favicon; la portada y la sección de propietarios muestran fotografías reales publicadas por GMP.
+El perfil oficial es [@gonzalomartinezpropiedades](https://www.instagram.com/gonzalomartinezpropiedades/), indicado por el usuario y revisado públicamente el 26/11/2026. La web toma como referencia su monograma naranja sobre verde profundo y su fotografía natural de viviendas y barrios. El encabezado público usa una firma tipográfica en Lora. El monograma del perfil se utiliza en el pie y el favicon. La portada y la sección de propietarios muestran fotografías reales publicadas por GMP.
 
 El menú, contacto y pie enlazan al perfil. Una sección propia muestra tres publicaciones enlazadas a sus originales. Es una selección estática del 26/11/2026, sin sincronización automática ni scripts o cookies de Instagram incorporados a la web. Los archivos originales están en `frontend/public/images/instagram/` y sus enlaces de fuente y fecha en `frontend/src/data/instagram.json`. El inventario de nueve propiedades y sus 45 fotos en Neon conserva sus fuentes y datos originales; las imágenes de identidad se mantienen separadas del catálogo.
 

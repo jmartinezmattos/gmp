@@ -99,16 +99,15 @@ it("muestra el catálogo y combina barrio, dormitorios, baños y alquiler", asyn
   const user = userEvent.setup();
   render(<App />);
   await screen.findByRole("button", { name: "Ver Proyecto nuevo en Pocitos" });
-  const panelToggle = screen.getByText("Filtros avanzados");
-  const panel = panelToggle.closest("details");
-  expect(panel).not.toHaveAttribute("open");
+  const panelToggle = screen.getByRole("button", { name: "Filtros avanzados" });
+  expect(panelToggle).toHaveAttribute("aria-expanded", "false");
   await user.selectOptions(
     screen.getByLabelText("Tipo de propiedad"),
     "Apartamento",
   );
   expect(screen.getAllByRole("article")).toHaveLength(1);
   await user.click(panelToggle);
-  expect(panel).toHaveAttribute("open");
+  expect(panelToggle).toHaveAttribute("aria-expanded", "true");
   await user.selectOptions(screen.getByLabelText("Ubicación"), "Pocitos");
   await user.selectOptions(screen.getByLabelText("Dormitorios"), "2");
   await user.selectOptions(screen.getByLabelText("Baños"), "1");
@@ -119,8 +118,8 @@ it("muestra el catálogo y combina barrio, dormitorios, baños y alquiler", asyn
     }),
   );
   await user.click(panelToggle);
-  expect(panel).not.toHaveAttribute("open");
-  expect(within(panel).getByText("3 activos")).toBeVisible();
+  expect(panelToggle).toHaveAttribute("aria-expanded", "false");
+  expect(within(panelToggle).getByText("3 activos")).toBeVisible();
   expect(
     screen.getByRole("button", { name: "Ver Proyecto nuevo en Pocitos" }),
   ).toBeInTheDocument();
@@ -635,7 +634,7 @@ it("permite ordenar, cambiar operación y abrir el menú de navegación", async 
   const user = userEvent.setup();
   render(<App />);
   await screen.findByRole("button", { name: "Ver Casa luminosa en Pocitos" });
-  const panelToggle = screen.getByText("Filtros avanzados");
+  const panelToggle = screen.getByRole("button", { name: "Filtros avanzados" });
   const order = screen.getByRole("combobox", { name: "Orden" });
   expect(order).toBeVisible();
   await user.selectOptions(order, "menor");
@@ -645,7 +644,7 @@ it("permite ordenar, cambiar operación y abrir el menú de navegación", async 
   await user.click(
     screen.getByRole("button", { name: "En alquiler", exact: true }),
   );
-  expect(panelToggle.closest("details")).not.toHaveAttribute("open");
+  expect(panelToggle).toHaveAttribute("aria-expanded", "false");
   expect(
     screen.getByRole("button", { name: "En alquiler", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");

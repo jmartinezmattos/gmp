@@ -23,6 +23,9 @@ export const whatsapp = (
   message = "Hola, me gustaría consultar por una propiedad.",
 ) => `https://wa.me/59894163486?text=${encodeURIComponent(message)}`;
 
+export const ownerMessage =
+  "Hola, tengo una propiedad para vender o alquilar y quisiera asesoramiento.";
+
 export function propertyMessage(p, origin = "", visit = false) {
   return `Hola, ${visit ? "quisiera solicitar una visita para" : "quisiera consultar por"} ${p.title} en ${p.location}. Referencia: ${propertyKey(p)}. ${origin}${propertyPath(p)}${visit ? " Entiendo que la visita queda pendiente de confirmación." : ""}`;
 }
@@ -112,11 +115,7 @@ export function readRoute(pathname) {
     return { type: "property", key: segments[1] };
   if (segments[0] === "zonas" && segments.length === 2)
     return { type: "zone", slug: segments[1] };
-  const pages = {
-    admin: "admin",
-    propietarios: "owners",
-  };
-  if (segments.length === 1 && pages[segments[0]])
-    return { type: pages[segments[0]] };
+  if (segments[0] === "admin" && segments.length === 1)
+    return { type: "admin" };
   return { type: "notfound" };
 }

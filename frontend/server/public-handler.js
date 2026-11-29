@@ -124,7 +124,6 @@ export async function handlePublic(
       }
       const routes = [
         "/",
-        "/propietarios",
         ...properties.map(propertyPath),
         ...[...new Set(properties.map(locality))]
           .filter(Boolean)
@@ -181,11 +180,9 @@ export async function handlePublic(
       : "";
   let title = property
     ? `${property.title} | GMP`
-    : route.type === "owners"
-      ? "Vendé o alquilá tu propiedad | GMP"
-      : city
-        ? `Propiedades en ${city} | GMP`
-        : brand;
+    : city
+      ? `Propiedades en ${city} | GMP`
+      : brand;
   if (status === 404 && route.type !== "property") {
     route = { type: "notfound" };
     title = "Página no encontrada | GMP";
@@ -196,9 +193,7 @@ export async function handlePublic(
         .slice(0, 165)
     : city
       ? `Consultá las propiedades publicadas por GMP en ${city}. Fichas, fotos y contacto para compra, venta y alquiler.`
-      : route.type === "owners"
-        ? "Contanos sobre la propiedad que querés vender o alquilar. Atención directa de Gonzalo Martínez Propiedades en La Paz, Canelones y Montevideo."
-        : "Compra, venta y alquiler de casas, apartamentos y terrenos. Atención directa de Gonzalo Martínez Propiedades en La Paz, Canelones y Montevideo.";
+      : "Compra, venta y alquiler de casas, apartamentos y terrenos. Atención directa de Gonzalo Martínez Propiedades en La Paz, Canelones y Montevideo.";
   const noindex =
     preview ||
     !canonicalOrigin ||

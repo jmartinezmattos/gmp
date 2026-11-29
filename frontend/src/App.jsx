@@ -17,13 +17,14 @@ import {
   filterError,
   filterProperties,
   locality,
+  ownerMessage,
   propertyKey,
   readRoute,
   slug,
   whatsapp,
 } from "./property-utils.js";
 import { SiteFooter, SiteHeader } from "./SiteLayout.jsx";
-import { HomeIntro, HomeSections, OwnerPage } from "./ContentPages.jsx";
+import { HomeIntro, HomeSections } from "./ContentPages.jsx";
 import CatalogFilters, { SelectField } from "./CatalogFilters.jsx";
 import PropertyCard from "./PropertyCard.jsx";
 import PropertyDetail from "./PropertyDetail.jsx";
@@ -248,7 +249,14 @@ export default function App({ initialData = null, initialUrl = "" }) {
                 <p>
                   La disponibilidad se confirma con el equipo. Si querés vender
                   o alquilar un inmueble en esta localidad,{" "}
-                  <a href="/propietarios">contanos sobre tu propiedad</a>.
+                  <a
+                    href={whatsapp(ownerMessage)}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    escribinos por WhatsApp
+                  </a>
+                  .
                 </p>
               </div>
             )}
@@ -322,6 +330,7 @@ export default function App({ initialData = null, initialUrl = "" }) {
               locations={locations}
               onChange={change}
               onReset={reset}
+              compact={route.type === "home"}
             />
             {loading && (
               <p className="state" role="status">
@@ -363,7 +372,6 @@ export default function App({ initialData = null, initialUrl = "" }) {
           {route.type === "home" && <HomeSections config={config} />}
         </main>
       )}
-      {route.type === "owners" && <OwnerPage config={config} />}
       {route.type === "property" && (
         <main
           id="contenido"
