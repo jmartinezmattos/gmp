@@ -91,7 +91,7 @@
   border-radius: 3px;
   padding: 10px 12px;
   font: inherit;
-  background: white;
+  background: var(--surface);
   color: var(--ink);
 }
 .additional-filters p {
@@ -272,7 +272,7 @@
   padding: 12px 18px;
   border: 1px solid var(--control-line);
   border-radius: 3px;
-  background: white;
+  background: var(--surface);
   color: var(--brand-green);
   font-size: 13px;
   font-weight: 600;
@@ -343,7 +343,7 @@
   font-family: inherit;
   font-size: 16px;
   color: var(--ink);
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--control-line);
   border-radius: 3px;
   padding: 12px;
@@ -481,11 +481,11 @@
 .workspace-tabs button {
   padding: 10px 16px;
   border: 1px solid var(--control-line);
-  background: white;
+  background: var(--surface);
 }
 .workspace-tabs button[aria-pressed="true"] {
   background: var(--brand-green);
-  color: white;
+  color: var(--on-action);
 }
 .inquiry-list {
   display: grid;
@@ -649,4 +649,4 @@
   .metric-grid div {
     padding: 14px;
   }
-}\n
+}

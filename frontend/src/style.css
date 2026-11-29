@@ -1,7 +1,7 @@
 :root {
   font-family: "DM Sans", sans-serif;
-  color: #193c32;
-  background: #f5f7f6;
+  color: var(--ink);
+  background: var(--canvas);
   font-synthesis: none;
   --page-max: 1280px;
   --page-gutter: 32px;
@@ -24,12 +24,17 @@
   --sand: #eaf0ec;
   --deep-green: #103e30;
   --action-ink: #082b1c;
+  --action-hover: var(--deep-green);
+  --on-action: #fff;
   --line: #d9e2dc;
   --line-on-green: #416255;
   --control-line: #81958a;
+  --focus-ring: #c64a08;
   --mist: #dce7e0;
+  --image-background: var(--mist);
   --danger: #972c27;
   --danger-line: #b04b45;
+  --on-danger: #fff;
 }
 .skip-link {
   position: absolute;
@@ -125,7 +130,7 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 3px solid #c64a08;
+  outline: 3px solid var(--focus-ring);
   outline-offset: 4px;
 }
 button {
@@ -245,7 +250,7 @@ main[id] {
 }
 .site-header nav .nav-contact:hover {
   background: var(--deep-green);
-  color: var(--surface-raised);
+  color: #fff;
 }
 .nav-instagram {
   justify-content: center;
@@ -261,7 +266,7 @@ main[id] {
 .hero {
   position: relative;
   background: var(--deep-green);
-  color: var(--surface);
+  color: #fff;
 }
 .hero-frame {
   min-height: clamp(420px, 36vw, 540px);
@@ -388,15 +393,15 @@ input::placeholder {
   min-height: 50px;
   padding: 14px 24px;
   background: var(--brand-green);
-  color: #fff;
+  color: var(--on-action);
   border: 1px solid var(--brand-green);
   border-radius: 3px;
   font-size: 13px;
   font-weight: 600;
 }
 .primary:hover {
-  background: var(--deep-green);
-  border-color: var(--deep-green);
+  background: var(--action-hover);
+  border-color: var(--action-hover);
 }
 main {
   max-width: 1360px;
@@ -509,7 +514,7 @@ h2 {
 .pills .selected {
   border-color: var(--brand-green);
   background: var(--brand-green);
-  color: var(--surface-raised);
+  color: var(--on-action);
   font-weight: 700;
 }
 .sort {
@@ -536,7 +541,6 @@ h2 {
 }
 .result-count span {
   font-size: 10px;
-  color: #6b7b6e;
 }
 .grid {
   display: grid;
@@ -568,7 +572,7 @@ h2 {
   display: block;
   width: 100%;
   aspect-ratio: 1.32;
-  background: var(--mist);
+  background: var(--image-background);
   overflow: hidden;
 }
 .card-image img {
@@ -682,7 +686,7 @@ h2 {
 }
 .owner-photo {
   position: relative;
-  background: var(--mist);
+  background: var(--image-background);
 }
 .owner-photo img {
   position: absolute;
@@ -916,7 +920,7 @@ footer button:focus-visible {
 }
 footer {
   background: var(--deep-green);
-  color: var(--surface);
+  color: #fff;
 }
 .site-footer-row {
   padding-block: var(--space-4);
@@ -1029,7 +1033,7 @@ footer {
   place-items: center;
   border-radius: 50%;
   background: var(--brand-green);
-  color: #fff;
+  color: var(--on-action);
   border: 1px solid #ffffff85;
   box-shadow: 0 4px 20px #16482e25;
   z-index: 5;
@@ -1244,7 +1248,7 @@ button.danger {
   border-color: var(--danger-line);
 }
 button.danger-solid {
-  color: #ffffff;
+  color: var(--on-danger);
   background: var(--danger);
 }
 .detail-image {
@@ -1254,7 +1258,7 @@ button.danger-solid {
 }
 .gallery-main {
   position: relative;
-  background: var(--mist);
+  background: var(--image-background);
 }
 .property-gallery img[data-loading] {
   opacity: 0;
@@ -1427,7 +1431,7 @@ dialog.gallery-lightbox[open] {
   outline-offset: 3px;
 }
 .gallery-main:focus-visible {
-  outline: 3px solid #c64a08;
+  outline: 3px solid var(--focus-ring);
   outline-offset: -3px;
 }
 .gallery-main .detail-image {

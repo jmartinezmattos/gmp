@@ -9,6 +9,7 @@ import {
   X,
 } from "lucide-react";
 import InstagramSection from "./InstagramSection.jsx";
+import ThemeToggle from "./ThemeToggle.jsx";
 import instagram from "./data/instagram.json";
 
 export function BrandMark() {
@@ -46,6 +47,7 @@ export function SiteHeader({ onIntent, hidePhone = false }) {
               <Phone size={13} /> 094 163 486
             </a>
           )}
+          <ThemeToggle />
         </div>
       </aside>
       <header className="page-frame site-header public-header">

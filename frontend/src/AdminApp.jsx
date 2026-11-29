@@ -16,6 +16,7 @@ import AdminWorkspace from "./AdminWorkspace.jsx";
 import PropertyDetail from "./PropertyDetail.jsx";
 import PreviewDialog from "./Modal.jsx";
 import PropertyImage from "./PropertyImage.jsx";
+import ThemeToggle from "./ThemeToggle.jsx";
 import { catalogUrl, readCatalogUrl } from "./catalog-url.js";
 import instagram from "./data/instagram.json";
 
@@ -452,13 +453,14 @@ export default function AdminApp() {
         Saltar al contenido
       </a>
       <aside className="topbar" aria-label="Ubicación y teléfono">
-        <div>
+        <div className="page-frame">
           <span>
             <MapPin size={13} /> La Paz · Canelones · Montevideo
           </span>
           <a href="tel:+59894163486">
             <Phone size={13} /> 094 163 486
           </a>
+          <ThemeToggle />
         </div>
       </aside>
       <header className="site-header">

@@ -1,0 +1,60 @@
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+}
+
+.theme-toggle svg {
+  width: 18px;
+}
+
+.theme-toggle:hover {
+  background: #ffffff1a;
+}
+
+.theme-toggle:focus-visible {
+  outline: 3px solid #ffad7a;
+  outline-offset: -3px;
+}
+
+.topbar > .page-frame {
+  gap: var(--space-2);
+}
+
+.topbar a {
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+
+@media screen {
+  :root:has(.theme-toggle[aria-pressed="true"]) {
+    color-scheme: dark;
+    --canvas: #101d18;
+    --ink: #e8f2eb;
+    --muted: #b4c6ba;
+    --surface: #1a2c23;
+    --surface-raised: var(--surface);
+    --surface-strong: #233b2e;
+    --brand-green: #a6ddbc;
+    --teal: var(--brand-green);
+    --deep-green: #0b1610;
+    --action-hover: #c3ebd4;
+    --on-action: var(--action-ink);
+    --on-danger: #391715;
+    --line: #3b5749;
+    --control-line: #789385;
+    --focus-ring: #ffad7a;
+    --danger: #ffaca7;
+    --danger-line: #d68780;
+    --image-background: var(--surface-strong);
+  }
+
+  :root:has(.theme-toggle[aria-pressed="true"]) .badge {
+    background: var(--surface);
+    color: var(--ink);
+  }
+}

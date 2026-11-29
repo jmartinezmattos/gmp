@@ -10,6 +10,7 @@ import { MapPin, MessageCircle, Search } from "lucide-react";
 import "./style.css";
 import "./fonts.css";
 import "./commerce.css";
+import "./theme.css";
 import { request } from "./api.js";
 import { catalogUrl, defaults, readCatalogUrl } from "./catalog-url.js";
 import {

@@ -15,6 +15,15 @@ export default function Modal({ children, label, onClose, className = "" }) {
       ref={ref}
       aria-label={label}
       className={className}
+      onClick={(event) => {
+        const bounds = event.currentTarget.getBoundingClientRect();
+        const clickedOutside =
+          event.clientX < bounds.left ||
+          event.clientX > bounds.right ||
+          event.clientY < bounds.top ||
+          event.clientY > bounds.bottom;
+        if (clickedOutside) onClose();
+      }}
       onCancel={(event) => {
         event.preventDefault();
         onClose();
