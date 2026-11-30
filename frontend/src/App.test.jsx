@@ -219,6 +219,12 @@ it("rechaza credenciales administrativas inválidas sin revelar el panel", async
   await waitFor(() =>
     expect(screen.queryByRole("status")).not.toBeInTheDocument(),
   );
+  expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Volver al sitio" })).toHaveAttribute(
+    "href",
+    "/",
+  );
+  expect(fetch).not.toHaveBeenCalled();
   fetch.mockResolvedValueOnce({
     ok: false,
     status: 401,

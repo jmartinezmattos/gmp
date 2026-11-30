@@ -309,14 +309,6 @@ main[id] {
   background: var(--deep-green);
   color: #fff;
 }
-.nav-instagram {
-  justify-content: center;
-  gap: 10px;
-  min-width: 44px;
-}
-.nav-instagram > span {
-  display: none;
-}
 .mobile-menu {
   display: none;
 }
@@ -1011,21 +1003,6 @@ footer {
     font-size: 11px;
   }
 }
-.footer-main {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 25px;
-}
-.footer-main .brand img {
-  width: 56px;
-  height: 56px;
-}
-.footer-main p {
-  font-size: 12px;
-  color: #dce7e0;
-  margin: 0;
-}
 .footer-links {
   display: flex;
   align-items: center;
@@ -1039,24 +1016,52 @@ footer {
   gap: 12px;
   min-height: 44px;
 }
-.footer-bottom {
-  margin-top: 30px;
-  padding-top: 15px;
-  border-top: 1px solid #416255;
+.admin-layout {
   display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+.admin-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.admin-header-inner,
+.admin-footer-inner {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 15px;
-  color: #dce7e0;
-  font-size: 11px;
+  gap: var(--space-2);
+  padding-block: var(--space-3);
 }
-.footer-bottom button {
+.admin-header .brand {
+  flex-shrink: 1;
+}
+.admin-header .brand img,
+.admin-header .theme-toggle {
+  width: 44px;
+  height: 44px;
+}
+.admin-header-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  border: 0;
-  background: none;
-  font-size: 12px;
+  gap: var(--space-2);
+}
+.admin-footer {
+  background: #103e30;
+}
+.admin-footer-inner {
+  color: var(--mist);
+  font-size: 13px;
+}
+.admin-footer a {
+  gap: var(--space-2);
+  color: #fff;
+}
+.admin-footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .whatsapp-float {
   position: fixed;
@@ -1088,7 +1093,19 @@ footer {
   font-size: 12px;
 }
 .admin {
-  min-height: 70vh;
+  flex: 1;
+  max-width: none;
+  margin-block: 0;
+  padding: var(--section-space) 0;
+}
+.admin-login {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.admin-login .section-head {
+  text-align: center;
 }
 .admin h1 {
   font-size: 30px;
@@ -1098,16 +1115,11 @@ footer {
   color: var(--muted);
   font-size: 13px;
 }
-.admin .contact {
-  border: 1px solid var(--line);
-  background: var(--surface-raised);
-  border-radius: 4px;
-  padding: 10px 20px;
-}
 .login {
-  margin-top: 30px;
+  margin-top: var(--space-5);
   display: grid;
   gap: 20px;
+  width: 100%;
   max-width: 420px;
   padding: 28px;
   background: var(--surface-raised);
@@ -1668,14 +1680,6 @@ dialog.gallery-lightbox[open] {
     gap: 8px;
     font-size: 13px;
   }
-  .nav-instagram {
-    justify-content: flex-start;
-    border: 0;
-    border-radius: 0;
-  }
-  .nav-instagram > span {
-    display: inline;
-  }
   .nav-contact {
     justify-content: space-between;
   }
@@ -1715,12 +1719,6 @@ dialog.gallery-lightbox[open] {
   }
   .advanced-filters {
     gap: var(--space-3);
-  }
-  .footer-main {
-    flex-wrap: wrap;
-  }
-  .footer-main p {
-    display: none;
   }
 }
 @media (max-width: 600px) {
@@ -1865,22 +1863,8 @@ dialog.gallery-lightbox[open] {
     font-size: 13px;
     gap: 14px;
   }
-  .footer-main {
-    display: block;
-  }
-  .footer-main .brand {
-    margin-bottom: 20px;
-  }
   .footer-links > a {
     min-height: 44px;
-  }
-  .footer-bottom {
-    flex-direction: column;
-    align-items: start;
-    gap: 10px;
-    margin-top: 20px;
-    font-size: 11px;
-    padding-bottom: 22px;
   }
   .whatsapp-float {
     width: 49px;

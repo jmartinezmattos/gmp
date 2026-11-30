@@ -9,15 +9,6 @@ const statuses = [
   "Visita realizada",
   "Cerrada",
 ];
-const names = {
-  search_submit: "Búsquedas",
-  search_empty: "Búsquedas sin resultados",
-  property_view: "Fichas vistas",
-  whatsapp_click: "Clics en WhatsApp",
-  visit_request: "Intenciones de visita",
-  owner_lead_submit: "Formularios de propietarios",
-  lead_received: "Consultas recibidas",
-};
 export default function AdminWorkspace({ token }) {
   const [open, setOpen] = useState(false),
     [tab, setTab] = useState("inquiries"),
@@ -89,11 +80,9 @@ export default function AdminWorkspace({ token }) {
     }
   }
   const rows = Array.isArray(data) ? data : [];
-  const counters = data?.counters || [];
-  const total = (event) =>
-    counters
-      .filter((row) => row.event === event)
-      .reduce((n, row) => n + row.count, 0);
+  const received = (data?.counters || [])
+    .filter((row) => row.event === "lead_received")
+    .reduce((total, row) => total + row.count, 0);
   return (
     <section className="admin-workspace" aria-label="Consultas y actividad">
       <button
@@ -197,53 +186,13 @@ export default function AdminWorkspace({ token }) {
           )}
           {tab === "metrics" && !loading && (
             <>
-              <p>
-                Últimos {data?.days || 28} días. Son acciones registradas, no
-                usuarios únicos. Las estadísticas de navegación son históricas;
-                su recopilación está desactivada. Las consultas recibidas se
-                cuentan al guardarse.
-              </p>
+              <p>Consultas de los últimos {data?.days || 28} días.</p>
               <div className="metric-grid">
-                {Object.entries(names).map(([event, label]) => (
-                  <div key={event}>
-                    {label}
-                    <strong>{total(event)}</strong>
-                  </div>
-                ))}
+                <div>
+                  Consultas recibidas
+                  <strong>{received}</strong>
+                </div>
               </div>
-              <h3>Experiencia de navegación</h3>
-              <p>
-                LCP, INP y CLS son mediciones opcionales de los visitantes. Sin
-                volumen suficiente no se afirma que Core Web Vitals esté
-                aprobado.
-              </p>
-              {["LCP", "INP", "CLS"].flatMap((metric) =>
-                ["mobile", "desktop"].map((device) => {
-                  const samples = counters.filter(
-                    (row) =>
-                      row.event === "web_vital" &&
-                      row.dimension.split("/")[2] === metric &&
-                      row.dimension.split("/")[1] === device,
-                  );
-                  const count = samples.reduce((n, row) => n + row.count, 0);
-                  const good = samples
-                    .filter((row) => row.dimension.endsWith("/good"))
-                    .reduce((n, row) => n + row.count, 0);
-                  return (
-                    <p key={`${metric}-${device}`}>
-                      <strong>
-                        {metric} ·{" "}
-                        {device === "mobile" ? "móvil" : "escritorio"}
-                      </strong>
-                      :{" "}
-                      {count > 0
-                        ? `${good} de ${count} muestras dentro del objetivo${count < 100 ? " · volumen insuficiente para una conclusión estable" : ""}`
-                        : "sin muestras disponibles"}
-                      .
-                    </p>
-                  );
-                }),
-              )}
               <h3>Seguimiento de consultas conservadas</h3>
               <div className="metric-grid">
                 {Object.entries(data?.outcomes || {}).map(([status, count]) => (
@@ -261,42 +210,6 @@ export default function AdminWorkspace({ token }) {
                 . La medición comienza al marcar la consulta como contactada,
                 calificada o con visita; no verifica llamadas externas.
               </p>
-              <h3>Actividad por propiedad</h3>
-              <ul>
-                {[
-                  ...new Set(
-                    counters.map((row) => row.reference).filter(Boolean),
-                  ),
-                ].map((reference) => (
-                  <li key={reference}>
-                    {reference}:{" "}
-                    {counters
-                      .filter(
-                        (row) =>
-                          row.reference === reference &&
-                          row.event === "property_view",
-                      )
-                      .reduce((n, row) => n + row.count, 0)}{" "}
-                    vistas,{" "}
-                    {counters
-                      .filter(
-                        (row) =>
-                          row.reference === reference &&
-                          row.event === "whatsapp_click",
-                      )
-                      .reduce((n, row) => n + row.count, 0)}{" "}
-                    clics a WhatsApp,{" "}
-                    {counters
-                      .filter(
-                        (row) =>
-                          row.reference === reference &&
-                          row.event === "lead_received",
-                      )
-                      .reduce((n, row) => n + row.count, 0)}{" "}
-                    consultas recibidas.
-                  </li>
-                ))}
-              </ul>
             </>
           )}
           {tab === "audit" && !loading && (

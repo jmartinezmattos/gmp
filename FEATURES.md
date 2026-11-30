@@ -8,11 +8,13 @@ Operación, tipo, búsqueda y botón comparten una fila cuando hay espacio. «Fi
 
 En local, el botón de la portada y los accesos para vender o alquilar desde el menú y las páginas de zona abren WhatsApp con un mensaje de consulta. Se retiró la página `/propietarios`.
 
+La administración local conserva el acceso al sitio y los controles del panel. Las métricas visibles se concentran en consultas recibidas, estados y tiempos de atención. Los datos históricos de navegación siguen almacenados.
+
 ## Benchmark publicado · 27/11/2026
 
 Publicado en https://gmp-frontend-omega.vercel.app: frontend `dpl_JDGXLiAJjBCUe3HdS6fquW68JAuc` y backend `dpl_2sESwAjce1J3c9qWmo2mXXVEMfHv`. Migración 002 aplicada después del ensayo de esquema y rollback; inventario real preservado por hashes (9 propiedades, 46 fotos asociadas). Pasaron 32 pruebas frontend, 64 backend y la revisión pública de 360/390/768/1440 px sin overflow, imágenes fallidas ni errores de JavaScript. Cobertura backend conjunta 96,86 %. Los despliegues citados más abajo son historial anterior.
 
-La recepción de formularios está preparada pero continúa desactivada hasta asignar atención y purga; el contacto público funciona por WhatsApp y teléfono. El dominio comercial y su indexación siguen pendientes.
+Desde el 30/11/2026, el formulario de Contacto está activo en producción y guarda consultas en la bandeja de administración. WhatsApp y teléfono siguen disponibles. El dominio comercial, su indexación y la automatización de la purga siguen pendientes.
 
 - Buscador unificado junto al catálogo, navegación por comprar/alquilar/vender y filtros con etiqueta «Ubicación». Presupuesto con moneda explícita, referencia comercial, superficie y garaje confirmado; rangos validados y estado compartible en URL.
 - Retirado el apartado «Tierras para desarrollos» de ambos menús y su encabezado especial. Los terrenos existentes siguen disponibles en el catálogo general y su filtro por tipo. También se retiró Favoritos: menú, corazones, página y almacenamiento. Estos cambios están aplicados localmente, pendientes de publicación.

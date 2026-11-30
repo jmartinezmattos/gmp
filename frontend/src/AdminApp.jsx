@@ -1,31 +1,15 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import {
-  ArrowUpRight,
-  ArrowRight,
-  MapPin,
-  X,
-  Menu,
-  Plus,
-  Pencil,
-  Trash2,
-  Phone,
-  Instagram,
-} from "lucide-react";
+import { ArrowRight, ArrowUp, X, Plus, Pencil, Trash2 } from "lucide-react";
 import "./style.css";
 import AdminWorkspace from "./AdminWorkspace.jsx";
 import PropertyDetail from "./PropertyDetail.jsx";
 import PreviewDialog from "./Modal.jsx";
 import PropertyImage from "./PropertyImage.jsx";
+import { BrandMark } from "./SiteLayout.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
-import { catalogUrl, readCatalogUrl } from "./catalog-url.js";
-import instagram from "./data/instagram.json";
+import { API, request } from "./api.js";
+import { money, propertyImages } from "./property-utils.js";
 
-const STATIC_CATALOG = import.meta.env.VITE_CATALOG_SOURCE === "static";
-const API = import.meta.env.VITE_API_URL || "";
-const money = (p) =>
-  p.price == null
-    ? "Consultar precio"
-    : `${p.currency === "USD" ? "USD" : "$"} ${Number(p.price).toLocaleString("es-UY")}`;
 const empty = {
   title: "",
   location: "",
@@ -41,39 +25,18 @@ const empty = {
   images: [],
   published: false,
 };
-async function request(path, options = {}) {
-  if (STATIC_CATALOG && path === "/api/properties")
-    return structuredClone((await import("./data/properties.json")).default);
-  const response = await fetch(API + path, options);
-  if (!response.ok) {
-    let error;
-    try {
-      error = await response.json();
-    } catch {
-      // A non-JSON API error falls back to the status-based message below.
-    }
-    throw new Error(
-      typeof error?.detail === "string"
-        ? error.detail
-        : `No pudimos completar la solicitud (${response.status}).`,
-    );
-  }
-  return response.status === 204 ? null : response.json();
-}
-const propertyImages = (property) =>
-  [...new Set([property.image, ...(property.images || [])])].filter(Boolean);
-function LoadState({ loading, error, onRetry }) {
+function LoadState({ loading, loadingMessage, error, onRetry }) {
   return (
     <>
       {loading && (
         <p className="state" role="status">
-          Cargando propiedades…
+          {loadingMessage}
         </p>
       )}
       {error && (
         <div className="state" role="alert">
           <p>{error}</p>
-          <button onClick={onRetry}>Reintentar</button>
+          {onRetry && <button onClick={onRetry}>Reintentar</button>}
         </div>
       )}
     </>
@@ -122,32 +85,10 @@ function Modal({
   );
 }
 
-function BrandMark() {
-  return (
-    <>
-      <img src={instagram.assets.profile.image} alt="" width="64" height="64" />
-      <span className="brand-name">
-        Gonzalo Martínez
-        <span>Propiedades</span>
-      </span>
-    </>
-  );
-}
-
 export default function AdminApp() {
-  const initialCatalog = useRef(readCatalogUrl()).current;
   const [items, setItems] = useState([]),
-    [loading, setLoading] = useState(true),
+    [loading, setLoading] = useState(false),
     [error, setError] = useState(""),
-    [operation, setOperation] = useState(initialCatalog.operation),
-    [kind, setKind] = useState(initialCatalog.kind),
-    [neighborhood, setNeighborhood] = useState(initialCatalog.neighborhood),
-    [beds, setBeds] = useState(initialCatalog.beds),
-    [baths, setBaths] = useState(initialCatalog.baths),
-    [query, setQuery] = useState(initialCatalog.query),
-    [sort, setSort] = useState(initialCatalog.sort),
-    [propertyKey, setPropertyKey] = useState(initialCatalog.property),
-    [admin, setAdmin] = useState(location.pathname === "/admin"),
     [token, setToken] = useState(""),
     [username, setUsername] = useState(""),
     [password, setPassword] = useState(""),
@@ -161,7 +102,6 @@ export default function AdminApp() {
     [deleteError, setDeleteError] = useState(""),
     [discardChanges, setDiscardChanges] = useState(false),
     [notice, setNotice] = useState(""),
-    [nav, setNav] = useState(false),
     [preview, setPreview] = useState(null);
   const newPropertyRef = useRef();
   const cancelDeleteRef = useRef();
@@ -169,42 +109,37 @@ export default function AdminApp() {
   const initialForm = useRef("");
   const editorVersion = useRef(0);
   const authVersion = useRef(0);
-  const routeIsAdmin = useRef(admin);
   const activeLoad = useRef(null);
-  const filters = { operation, kind, neighborhood, beds, baths, query, sort };
   const dirty = form && JSON.stringify(form) !== initialForm.current;
-  const load = useCallback(async (privateView = false, credential = "") => {
+  const load = useCallback(async (credential) => {
     activeLoad.current?.abort();
     const controller = new AbortController();
     activeLoad.current = controller;
     setLoading(true);
     setError("");
     try {
-      const result = await request(
-        privateView ? "/api/admin/properties" : "/api/properties",
-        {
-          signal: controller.signal,
-          ...(privateView
-            ? { headers: { Authorization: `Bearer ${credential}` } }
-            : {}),
-        },
-      );
+      const result = await request("/api/admin/properties", {
+        signal: controller.signal,
+        headers: { Authorization: `Bearer ${credential}` },
+      });
       if (controller.signal.aborted) return;
       setItems(result);
-      if (privateView) setLogged(true);
+      setLogged(true);
     } catch (e) {
       if (!controller.signal.aborted) setError(e.message);
     } finally {
       if (!controller.signal.aborted) setLoading(false);
     }
   }, []);
-  useEffect(() => {
-    load();
-    return () => activeLoad.current?.abort();
-  }, [load]);
+  useEffect(() => () => activeLoad.current?.abort(), []);
   const endSession = useCallback(() => {
     authVersion.current += 1;
     editorVersion.current += 1;
+    activeLoad.current?.abort();
+    setItems([]);
+    setLoading(false);
+    setError("");
+    setNotice("");
     setLogged(false);
     setToken("");
     setPassword("");
@@ -216,8 +151,7 @@ export default function AdminApp() {
     setUploading(false);
     setSaving(false);
     setDeleting(false);
-    load();
-  }, [load]);
+  }, []);
   useEffect(() => {
     if (!sessionExpires) return;
     const timer = setTimeout(
@@ -241,7 +175,7 @@ export default function AdminApp() {
       setToken(session.access_token);
       setPassword("");
       setSessionExpires(Date.now() + session.expires_in * 1000);
-      await load(true, session.access_token);
+      await load(session.access_token);
     } catch (e) {
       if (authVersion.current !== version) return;
       setError(e.message);
@@ -250,62 +184,6 @@ export default function AdminApp() {
       if (authVersion.current === version) setLoading(false);
     }
   }
-  function goAdmin(value) {
-    if (!value) {
-      location.assign("/");
-      return;
-    }
-    setNav(false);
-    if (value === routeIsAdmin.current) return;
-    routeIsAdmin.current = value;
-    setAdmin(value);
-    setError("");
-    setPropertyKey("");
-    history.pushState({}, "", value ? "/admin" : catalogUrl(filters));
-    endSession();
-  }
-  useEffect(() => {
-    const pop = () => {
-      const nextAdmin = location.pathname === "/admin";
-      if (nextAdmin !== routeIsAdmin.current) {
-        routeIsAdmin.current = nextAdmin;
-        setAdmin(nextAdmin);
-        endSession();
-      }
-      const state = readCatalogUrl();
-      setOperation(state.operation);
-      setKind(state.kind);
-      setNeighborhood(state.neighborhood);
-      setBeds(state.beds);
-      setBaths(state.baths);
-      setQuery(state.query);
-      setSort(state.sort);
-      setPropertyKey(state.property);
-    };
-    addEventListener("popstate", pop);
-    return () => removeEventListener("popstate", pop);
-  }, [endSession]);
-  useEffect(() => {
-    if (!admin)
-      history.replaceState(
-        history.state,
-        "",
-        catalogUrl(
-          { operation, kind, neighborhood, beds, baths, query, sort },
-          propertyKey,
-        ) + location.hash,
-      );
-  }, [
-    admin,
-    operation,
-    kind,
-    neighborhood,
-    beds,
-    baths,
-    query,
-    sort,
-    propertyKey,
-  ]);
   useEffect(() => {
     if (!dirty) return;
     const warn = (event) => {
@@ -348,7 +226,7 @@ export default function AdminApp() {
       if (version !== editorVersion.current) return;
       setForm(null);
       setNotice("Propiedad guardada correctamente.");
-      await load(true, token);
+      await load(token);
     } catch (e) {
       if (version === editorVersion.current) setNotice(e.message);
     } finally {
@@ -448,86 +326,36 @@ export default function AdminApp() {
     }
   }
   return (
-    <>
-      <a className="skip-link" href={admin ? "#admin-content" : "#propiedades"}>
+    <div className="admin-layout">
+      <a className="skip-link" href="#admin-content">
         Saltar al contenido
       </a>
-      <aside className="topbar" aria-label="Ubicación y teléfono">
-        <div className="page-frame">
-          <span>
-            <MapPin size={13} /> La Paz · Canelones · Montevideo
-          </span>
-          <a href="tel:+59894163486">
-            <Phone size={13} /> 094 163 486
-          </a>
-          <ThemeToggle />
+      <header className="admin-header" id="admin-inicio" tabIndex={-1}>
+        <div className="page-frame admin-header-inner">
+          <div className="brand">
+            <BrandMark />
+          </div>
+          <div className="admin-header-actions">
+            <ThemeToggle />
+            <a className="text-link" href="/">
+              Volver al sitio
+            </a>
+            {logged && (
+              <button className="secondary" type="button" onClick={endSession}>
+                Cerrar sesión
+              </button>
+            )}
+          </div>
         </div>
-      </aside>
-      <header className="site-header">
-        <a
-          className="brand"
-          href="/"
-          onClick={(e) => {
-            e.preventDefault();
-            goAdmin(false);
-          }}
-          title="Volver al inicio"
-        >
-          <BrandMark />
-        </a>
-        <button
-          className="mobile-menu"
-          onClick={() => setNav(!nav)}
-          aria-label="Menú"
-          aria-expanded={nav}
-        >
-          {nav ? <X /> : <Menu />}
-        </button>
-        <nav className={nav ? "open" : ""} aria-label="Navegación principal">
-          <a
-            href={admin ? "/#propiedades" : "#propiedades"}
-            onClick={() => goAdmin(false)}
-          >
-            Propiedades
-          </a>
-          <a
-            href={admin ? "/#nosotros" : "#nosotros"}
-            onClick={() => {
-              if (admin) goAdmin(false);
-              setNav(false);
-            }}
-          >
-            Nosotros
-          </a>
-          <a
-            className="nav-contact"
-            href={admin ? "/#contacto" : "#contacto"}
-            onClick={() => {
-              if (admin) goAdmin(false);
-              setNav(false);
-            }}
-          >
-            Hablemos <ArrowUpRight size={17} />
-          </a>
-          <a
-            className="nav-instagram"
-            href={instagram.profileUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Instagram oficial de GMP"
-            onClick={() => setNav(false)}
-          >
-            <Instagram size={20} /> <span>Instagram</span>
-          </a>
-        </nav>
       </header>
 
-      <main className="admin" id="admin-content" tabIndex={-1}>
+      <main
+        className={logged ? "page-frame admin" : "page-frame admin admin-login"}
+        id="admin-content"
+        tabIndex={-1}
+      >
         <div className="section-head">
-          <div>
-            <p className="eyebrow">Espacio privado</p>
-            <h1>Administrar propiedades</h1>
-          </div>
+          <h1>Administrar propiedades</h1>
           {logged && (
             <button
               ref={newPropertyRef}
@@ -540,12 +368,6 @@ export default function AdminApp() {
             </button>
           )}
         </div>
-        <p>Publica, edita y decide qué propiedades mostrar en tu catálogo.</p>
-        {logged && (
-          <button className="contact" onClick={endSession}>
-            Cerrar sesión
-          </button>
-        )}
         {!logged && (
           <form className="login" onSubmit={loginAdmin}>
             <label>
@@ -574,15 +396,14 @@ export default function AdminApp() {
             <button className="primary" disabled={loading}>
               Ingresar <ArrowRight size={16} />
             </button>
-            <small>
-              Acceso exclusivo para administradores. La sesión dura una hora.
-            </small>
+            <small>Acceso exclusivo para administradores.</small>
           </form>
         )}
         <LoadState
           loading={loading}
+          loadingMessage={logged ? "Cargando propiedades…" : "Ingresando…"}
           error={error}
-          onRetry={() => load(admin && logged, token)}
+          onRetry={token ? () => load(token) : undefined}
         />
         {notice && !form && <p role="status">{notice}</p>}
         {logged && <AdminWorkspace token={token} />}
@@ -637,35 +458,14 @@ export default function AdminApp() {
           </div>
         )}
       </main>
-      <footer>
-        <div className="footer-main">
-          <a className="brand" href="/" title="Volver al inicio">
-            <BrandMark />
-          </a>
-          <p>Propiedades. Personas. Nuevos comienzos.</p>
-          <div className="footer-links">
-            <a
-              href={instagram.profileUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Instagram size={18} /> Instagram
+      <footer className="admin-footer">
+        <div className="page-frame admin-footer-inner">
+          <span>Administración GMP</span>
+          {logged && (
+            <a className="text-link" href="#admin-inicio">
+              Volver arriba <ArrowUp size={16} aria-hidden="true" />
             </a>
-            <a
-              href={admin ? "/#propiedades" : "#propiedades"}
-              onClick={() => goAdmin(false)}
-            >
-              Explorá las propiedades <ArrowUpRight size={16} />
-            </a>
-          </div>
-        </div>
-        <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} Gonzalo Martínez Propiedades</span>
-          <span>La Paz y Montevideo, Uruguay</span>
-          <button onClick={() => goAdmin(!admin)}>
-            {admin ? "Volver al sitio" : "Administración"}{" "}
-            <ArrowUpRight size={14} />
-          </button>
+          )}
         </div>
       </footer>
       {preview && (
@@ -1065,6 +865,6 @@ export default function AdminApp() {
           </div>
         </Modal>
       )}
-    </>
+    </div>
   );
 }
