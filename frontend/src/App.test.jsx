@@ -697,7 +697,7 @@ it("permite ordenar, cambiar operación y abrir el menú de navegación", async 
   await user.click(screen.getByRole("link", { name: "Catálogo", exact: true }));
   await waitFor(() => expect(location.hash).toBe("#propiedades"));
   await user.click(screen.getByRole("button", { name: "Menú" }));
-  await user.click(screen.getByRole("link", { name: "Publicá tu propiedad" }));
+  await user.click(screen.getByRole("link", { name: "Propietarios" }));
   await waitFor(() => expect(location.hash).toBe("#propietarios"));
   expect(document.getElementById("propietarios")).toContainElement(
     screen.getByRole("heading", { name: "¿Pensando en vender o alquilar?" }),

@@ -53,10 +53,6 @@ export function HomeIntro() {
               en el sector inmobiliario
             </span>
           </h1>
-          <p>
-            Venta y alquiler de casas, apartamentos y terrenos en La Paz,
-            Canelones y Montevideo.
-          </p>
           <a className="hero-link" href="#propiedades">
             Ver propiedades <ArrowDown size={18} aria-hidden="true" />
           </a>

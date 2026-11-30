@@ -81,7 +81,7 @@ export function SiteHeader({ isHome, hidePhone = false }) {
             Catálogo
           </a>
           <a href={`${homePath}#propietarios`} onClick={closeMenu}>
-            Publicá tu propiedad
+            Propietarios
           </a>
           <a className="nav-contact" href="/#contacto" onClick={closeMenu}>
             Contacto
