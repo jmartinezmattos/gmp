@@ -110,6 +110,15 @@ it("muestra el catálogo de a seis y reinicia la lista al cambiar el orden", asy
   await user.click(screen.getByRole("button", { name: "Ver más" }));
   expect(screen.getAllByRole("article")).toHaveLength(12);
   expect(screen.getByRole("button", { name: "Ver Casa 7" })).toHaveFocus();
+  const whatsappLink = screen.getByRole("link", {
+    name: "Consultar por WhatsApp sobre Casa 7",
+  });
+  const contact = new URL(whatsappLink.href);
+  expect(contact.origin + contact.pathname).toBe("https://wa.me/59894163486");
+  expect(contact.searchParams.get("text")).toContain("Casa 7");
+  expect(contact.searchParams.get("text")).toContain(
+    `${location.origin}/propiedades/casa-7/casa-7`,
+  );
   await user.click(screen.getByRole("button", { name: "Ver más" }));
   expect(screen.getAllByRole("article")).toHaveLength(13);
   expect(screen.queryByRole("button", { name: "Ver más" })).toBeNull();
@@ -172,7 +181,7 @@ it("abre la ficha y permite cerrarla", async () => {
     within(dialog).getByText("Casa de prueba luminosa con jardín."),
   ).toBeVisible();
   expect(
-    within(dialog).getByRole("link", { name: "Consultar por esta propiedad" }),
+    within(dialog).getByRole("link", { name: "Consultar por WhatsApp" }),
   ).toHaveAttribute(
     "href",
     expect.stringContaining("https://wa.me/59894163486"),
@@ -550,7 +559,7 @@ it("restaura filtros y una ficha desde la URL y comparte referencia y enlace por
   render(<App />);
   const dialog = await screen.findByRole("dialog", { name: samples[1].title });
   const contact = within(dialog).getByRole("link", {
-    name: "Consultar por esta propiedad",
+    name: "Consultar por WhatsApp",
   });
   const message = new URL(contact.href).searchParams.get("text");
   expect(message).toContain("Referencia: b");

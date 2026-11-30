@@ -1,15 +1,17 @@
 import React from "react";
-import { Bath, BedDouble, MapPin, Maximize } from "lucide-react";
+import { Bath, BedDouble, MapPin, Maximize, MessageCircle } from "lucide-react";
 import PropertyImage from "./PropertyImage.jsx";
 import { API } from "./api.js";
 import {
   imageVariant,
   money,
   propertyImages,
+  propertyMessage,
   propertyPath,
+  whatsapp,
 } from "./property-utils.js";
 
-export default function PropertyCard({ property: p, onQuickView }) {
+export default function PropertyCard({ property: p, origin, onQuickView }) {
   const photos = propertyImages(p);
   return (
     <article className="card">
@@ -78,6 +80,15 @@ export default function PropertyCard({ property: p, onQuickView }) {
             {Number(p.area).toLocaleString("es-UY")} m²
           </span>
         </div>
+        <a
+          className="secondary card-whatsapp"
+          href={whatsapp(propertyMessage(p, origin))}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`Consultar por WhatsApp sobre ${p.title}`}
+        >
+          <MessageCircle size={17} aria-hidden="true" /> Consultar por WhatsApp
+        </a>
       </div>
     </article>
   );

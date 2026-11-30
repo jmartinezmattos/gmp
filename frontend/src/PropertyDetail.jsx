@@ -1,11 +1,13 @@
 import React, { useState } from "react";
-import { ArrowLeft, ArrowUpRight, Share2 } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, MessageCircle, Share2 } from "lucide-react";
 import PropertyGallery from "./PropertyGallery.jsx";
 import { API } from "./api.js";
 import {
   money,
   propertyKey,
+  propertyMessage,
   propertyPath,
+  whatsapp,
 } from "./property-utils.js";
 
 export default function PropertyDetail({
@@ -47,11 +49,13 @@ export default function PropertyDetail({
         ]
       : []),
     ...(formatArea(p.area)
-      ? [[
-          p.areaLabel ||
-            (p.kind === "Terreno" ? "Superficie de terreno" : "Superficie"),
-          formatArea(p.area),
-        ]]
+      ? [
+          [
+            p.areaLabel ||
+              (p.kind === "Terreno" ? "Superficie de terreno" : "Superficie"),
+            formatArea(p.area),
+          ],
+        ]
       : []),
     ...(formatArea(p.landArea) && p.landArea !== p.area
       ? [["Superficie de terreno", formatArea(p.landArea)]]
@@ -108,7 +112,9 @@ export default function PropertyDetail({
       !["no", "0", "false"].includes(normalizedValue) &&
       !summaryLabels.has(normalizedLabel) &&
       !fields.some(([name]) => normalize(name) === normalizedLabel) &&
-      !(normalizedLabel.length >= 5 && descriptionText.includes(normalizedLabel))
+      !(
+        normalizedLabel.length >= 5 && descriptionText.includes(normalizedLabel)
+      )
     );
   });
   const coord = p.latitude != null && p.longitude != null;
@@ -154,7 +160,16 @@ export default function PropertyDetail({
         {!preview && (
           <>
             <div className="property-tools">
-              <button onClick={share}>
+              <a
+                className="primary"
+                href={whatsapp(propertyMessage(p, origin))}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <MessageCircle size={18} aria-hidden="true" /> Consultar por
+                WhatsApp
+              </a>
+              <button type="button" onClick={share}>
                 <Share2 size={17} /> Compartir
               </button>
             </div>

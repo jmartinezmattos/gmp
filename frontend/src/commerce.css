@@ -347,19 +347,23 @@
 .secondary:hover {
   background: var(--surface-strong);
 }
+.card-body .card-whatsapp {
+  min-height: 44px;
+  margin-block-start: var(--space-3);
+  padding: 8px 12px;
+}
 .property-tools {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: stretch;
   gap: 10px;
   margin: 20px 0;
 }
-.property-tools > button,
-.property-tools > a {
+.property-tools > button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
+  min-height: 50px;
   padding: 10px 12px;
   border: 1px solid var(--line);
   font-size: 12px;
@@ -630,10 +634,6 @@
   }
   .property-image-meta .price {
     font-size: 24px;
-  }
-  .property-tools > button,
-  .property-tools > a {
-    font-size: 12px;
   }
   .editor-extra-fields {
     grid-template-columns: 1fr;

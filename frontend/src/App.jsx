@@ -34,7 +34,7 @@ const AdminApp = lazy(() => import("./AdminApp.jsx"));
 const searchLabel = "Barrio, localidad o referencia";
 const catalogPageSize = 6;
 
-function CatalogResults({ properties, onQuickView }) {
+function CatalogResults({ properties, origin, onQuickView }) {
   const [limit, setLimit] = useState(catalogPageSize);
   const grid = useRef(null);
 
@@ -60,6 +60,7 @@ function CatalogResults({ properties, onQuickView }) {
           <PropertyCard
             key={property.id}
             property={property}
+            origin={origin}
             onQuickView={onQuickView}
           />
         ))}
@@ -391,6 +392,7 @@ export default function App({ initialData = null, initialUrl = "" }) {
               <CatalogResults
                 key={`${zone ?? ""}:${catalogUrl(filters)}`}
                 properties={visible}
+                origin={origin}
                 onQuickView={openProperty}
               />
             )}
