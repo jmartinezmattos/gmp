@@ -69,9 +69,11 @@ export function filterProperties(items, filters) {
       (!maxPrice || (p.price != null && Number(p.price) <= Number(maxPrice))) &&
       (!minArea || (p.area != null && Number(p.area) >= Number(minArea))) &&
       (garage !== "si" || (p.garage != null && p.garage > 0)) &&
-      normalize(`${p.title} ${p.location} ${p.reference || p.id}`).includes(
-        normalize(query),
-      ),
+      normalize(
+        [p.title, p.location, propertyKey(p), p.neighborhood, p.city]
+          .filter(Boolean)
+          .join(" "),
+      ).includes(normalize(query)),
   );
   if (sort === "destacadas") return result;
   return result.sort(

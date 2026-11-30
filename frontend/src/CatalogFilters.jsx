@@ -1,23 +1,9 @@
 import React, { useId, useState } from "react";
-import {
-  Bath,
-  BedDouble,
-  ChevronDown,
-  MapPin,
-  SlidersHorizontal,
-  X,
-} from "lucide-react";
+import { Bath, BedDouble, ChevronDown, MapPin, X } from "lucide-react";
 import { defaults } from "./catalog-url.js";
 import { filterError } from "./property-utils.js";
 
-export function SelectField({
-  label,
-  icon: Icon,
-  value,
-  onChange,
-  options,
-  active,
-}) {
+function SelectField({ label, icon: Icon, value, onChange, options, active }) {
   return (
     <label className={active ? "filter-active" : ""}>
       <span className="filter-label">
@@ -41,12 +27,30 @@ export function SelectField({
   );
 }
 
+export function PropertyKindField({ value, onChange }) {
+  return (
+    <SelectField
+      label="Tipo de propiedad"
+      value={value}
+      onChange={onChange}
+      active={value !== defaults.kind}
+      options={[
+        ["Todos", "Todos los tipos"],
+        ...["Apartamento", "Casa", "Terreno", "Local"].map((kind) => [
+          kind,
+          kind,
+        ]),
+      ]}
+    />
+  );
+}
+
 export default function CatalogFilters({
   filters,
   onChange,
   locations,
   onReset,
-  compact = false,
+  resultCount,
 }) {
   const [expanded, setExpanded] = useState(false);
   const panelId = useId();
@@ -68,12 +72,12 @@ export default function CatalogFilters({
     (key) => filters[key] !== defaults[key],
   );
   const activeCount = chips.filter(
-    (key) => key !== "query" && key !== "operation" && key !== "kind",
+    (key) => key !== "query" && key !== "operation",
   ).length;
   const error = filterError(filters);
   const toggleContent = (
     <>
-      <span>Filtros avanzados</span>
+      <span>Filtros</span>
       {activeCount > 0 && (
         <span className="filter-count">
           {activeCount} {activeCount === 1 ? "activo" : "activos"}
@@ -89,6 +93,9 @@ export default function CatalogFilters({
         role="group"
         aria-label="Filtrar propiedades"
       >
+        <div className="panel-kind">
+          <PropertyKindField value={filters.kind} onChange={change("kind")} />
+        </div>
         <SelectField
           label="Ubicación"
           icon={MapPin}
@@ -217,49 +224,38 @@ export default function CatalogFilters({
       )}
     </div>
   );
-  const sortField = (
-    <label className="sort">
-      <SlidersHorizontal size={16} aria-hidden="true" />
-      <select
-        aria-label="Orden"
-        value={filters.sort}
-        onChange={(e) => onChange("sort", e.target.value)}
-      >
-        <option value="destacadas">Orden</option>
-        <option value="menor">Menor precio por moneda</option>
-        <option value="mayor">Mayor precio por moneda</option>
-      </select>
-    </label>
-  );
   return (
     <>
-      {compact ? (
-        <>
-          <div className="catalog-filter-toolbar">
-            <button
-              className="secondary catalog-filter-toggle"
-              type="button"
-              aria-expanded={expanded}
-              aria-controls={panelId}
-              onClick={() => setExpanded((open) => !open)}
-            >
-              {toggleContent}
-            </button>
-            {sortField}
-          </div>
-          <div id={panelId} hidden={!expanded}>
-            {panel}
-          </div>
-        </>
-      ) : (
-        <>
-          <details className="catalog-filters">
-            <summary>{toggleContent}</summary>
-            {panel}
-          </details>
-          {sortField}
-        </>
-      )}
+      <div className="catalog-filter-toolbar">
+        <p className="result-count" aria-live="polite">
+          {resultCount !== null &&
+            `${resultCount} ${resultCount === 1 ? "propiedad" : "propiedades"}`}
+        </p>
+        <div className="catalog-filter-actions">
+          <button
+            className="secondary catalog-filter-toggle"
+            type="button"
+            aria-expanded={expanded}
+            aria-controls={panelId}
+            onClick={() => setExpanded((open) => !open)}
+          >
+            {toggleContent}
+          </button>
+          <select
+            className="catalog-sort"
+            aria-label="Ordenar"
+            value={filters.sort}
+            onChange={(e) => onChange("sort", e.target.value)}
+          >
+            <option value="destacadas">Ordenar</option>
+            <option value="menor">Menor precio</option>
+            <option value="mayor">Mayor precio</option>
+          </select>
+        </div>
+      </div>
+      <div id={panelId} hidden={!expanded}>
+        {panel}
+      </div>
       {error && (
         <p id="budget-error" className="form-error" role="alert">
           {error}

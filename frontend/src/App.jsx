@@ -25,12 +25,59 @@ import {
 } from "./property-utils.js";
 import { SiteFooter, SiteHeader } from "./SiteLayout.jsx";
 import { HomeIntro, HomeSections } from "./ContentPages.jsx";
-import CatalogFilters, { SelectField } from "./CatalogFilters.jsx";
+import CatalogFilters, { PropertyKindField } from "./CatalogFilters.jsx";
 import PropertyCard from "./PropertyCard.jsx";
 import PropertyDetail from "./PropertyDetail.jsx";
 import Modal from "./Modal.jsx";
 
 const AdminApp = lazy(() => import("./AdminApp.jsx"));
+const searchLabel = "Barrio, localidad o referencia";
+const catalogPageSize = 6;
+
+function CatalogResults({ properties, onQuickView }) {
+  const [limit, setLimit] = useState(catalogPageSize);
+  const grid = useRef(null);
+
+  useEffect(() => {
+    if (limit === catalogPageSize) return;
+    grid.current?.children[limit - catalogPageSize]
+      ?.querySelector(".card-image")
+      ?.focus({ preventScroll: true });
+  }, [limit]);
+
+  if (properties.length === 0)
+    return (
+      <div className="empty-state">
+        <h3>No encontramos propiedades con esos filtros.</h3>
+        <p>Probá otra ubicación o ampliá tu presupuesto.</p>
+      </div>
+    );
+
+  return (
+    <>
+      <div className="grid" ref={grid}>
+        {properties.slice(0, limit).map((property) => (
+          <PropertyCard
+            key={property.id}
+            property={property}
+            onQuickView={onQuickView}
+          />
+        ))}
+      </div>
+      {limit < properties.length && (
+        <div className="catalog-more">
+          <button
+            className="secondary"
+            type="button"
+            onClick={() => setLimit((current) => current + catalogPageSize)}
+          >
+            Ver más
+          </button>
+        </div>
+      )}
+    </>
+  );
+}
 
 export default function App({ initialData = null, initialUrl = "" }) {
   const initial = useRef(
@@ -55,6 +102,8 @@ export default function App({ initialData = null, initialUrl = "" }) {
   );
   const [error, setError] = useState(initialData?.error || "");
   const [catalogRequest, setCatalogRequest] = useState(0);
+  const [searchVisible, setSearchVisible] = useState(false);
+  const catalogControls = useRef(null);
   const activeLoad = useRef();
   const wanted = route.type === "property" ? route.key : modalKey;
   const selected =
@@ -187,6 +236,16 @@ export default function App({ initialData = null, initialUrl = "" }) {
     route.type === "notfound" ||
     (route.type === "zone" && !loading && !error && !zone);
   const origin = initial.origin;
+  const showCatalog = ["home", "zone"].includes(route.type) && !noPage;
+  useEffect(() => {
+    if (!showCatalog || !globalThis.IntersectionObserver) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setSearchVisible(entry.isIntersecting),
+      { rootMargin: "16px" },
+    );
+    observer.observe(catalogControls.current);
+    return () => observer.disconnect();
+  }, [showCatalog, route.type]);
   if (route.type === "admin")
     return (
       <Suspense
@@ -199,7 +258,6 @@ export default function App({ initialData = null, initialUrl = "" }) {
         <AdminApp />
       </Suspense>
     );
-  const showCatalog = ["home", "zone"].includes(route.type) && !noPage;
   return (
     <>
       <SiteHeader
@@ -252,78 +310,70 @@ export default function App({ initialData = null, initialUrl = "" }) {
                 </p>
               </div>
             )}
-            <form
-              className="catalog-search"
-              role="search"
-              aria-label="Buscar propiedades"
-              onSubmit={(event) => {
-                event.preventDefault();
-                change("query", draftQuery);
-                document
-                  .getElementById("propiedades")
-                  ?.scrollIntoView({ behavior: "smooth" });
-              }}
-            >
-              <div className="pills" role="group" aria-label="Operación">
-                {[
-                  ["Todas", "Todas"],
-                  ["Venta", "En venta"],
-                  ["Alquiler", "En alquiler"],
-                ].map(([operation, label]) => (
-                  <button
-                    key={operation}
-                    type="button"
-                    className={
-                      filters.operation === operation ? "selected" : ""
-                    }
-                    aria-pressed={filters.operation === operation}
-                    onClick={() => change("operation", operation)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-              <div className="search-fields">
-                <SelectField
-                  label="Tipo de propiedad"
-                  value={filters.kind}
-                  onChange={(value) => change("kind", value)}
-                  active={filters.kind !== defaults.kind}
-                  options={[
-                    "Todos",
-                    "Apartamento",
-                    "Casa",
-                    "Terreno",
-                    "Local",
-                  ].map((value) => [
-                    value,
-                    value === "Todos" ? "Todos los tipos" : value,
-                  ])}
-                />
-                <label>
-                  <span>Palabra clave o referencia</span>
-                  <div className="input-icon">
-                    <MapPin size={19} />
-                    <input
-                      placeholder="Zona o referencia"
-                      maxLength={160}
-                      value={draftQuery}
-                      onChange={(e) => setDraftQuery(e.target.value)}
+            <div ref={catalogControls}>
+              <form
+                className="catalog-search"
+                role="search"
+                aria-label="Buscar propiedades"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  change("query", draftQuery);
+                  document.getElementById("propiedades")?.scrollIntoView();
+                }}
+              >
+                <div className="pills" role="group" aria-label="Operación">
+                  {[
+                    ["Todas", "Todas"],
+                    ["Venta", "En venta"],
+                    ["Alquiler", "En alquiler"],
+                  ].map(([operation, label]) => (
+                    <button
+                      key={operation}
+                      type="button"
+                      className={
+                        filters.operation === operation ? "selected" : ""
+                      }
+                      aria-pressed={filters.operation === operation}
+                      onClick={() => change("operation", operation)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <div className="search-fields">
+                  <div className="search-kind">
+                    <PropertyKindField
+                      value={filters.kind}
+                      onChange={(value) => change("kind", value)}
                     />
                   </div>
-                </label>
-                <button className="primary" type="submit">
-                  <Search size={18} /> Buscar propiedades
-                </button>
-              </div>
-            </form>
-            <CatalogFilters
-              filters={filters}
-              locations={locations}
-              onChange={change}
-              onReset={reset}
-              compact={route.type === "home"}
-            />
+                  <label>
+                    <span>{searchLabel}</span>
+                    <span className="input-icon">
+                      <MapPin size={19} aria-hidden="true" />
+                      <input
+                        placeholder={searchLabel}
+                        maxLength={160}
+                        value={draftQuery}
+                        onChange={(e) => setDraftQuery(e.target.value)}
+                      />
+                    </span>
+                  </label>
+                  <button className="primary" type="submit">
+                    <Search size={18} aria-hidden="true" /> Buscar
+                  </button>
+                </div>
+              </form>
+              <CatalogFilters
+                filters={filters}
+                locations={locations}
+                onChange={change}
+                onReset={reset}
+                resultCount={
+                  loading || error || validation ? null : visible.length
+                }
+              />
+            </div>
             {loading && (
               <p className="state" role="status">
                 Cargando propiedades…
@@ -338,27 +388,11 @@ export default function App({ initialData = null, initialUrl = "" }) {
               </div>
             )}
             {!loading && !error && !validation && (
-              <>
-                <p className="result-count" aria-live="polite">
-                  {visible.length}{" "}
-                  {visible.length === 1 ? "propiedad" : "propiedades"}
-                </p>
-                <div className="grid">
-                  {visible.map((p) => (
-                    <PropertyCard
-                      key={p.id}
-                      property={p}
-                      onQuickView={openProperty}
-                    />
-                  ))}
-                </div>
-                {visible.length === 0 && (
-                  <div className="empty-state">
-                    <h3>No encontramos propiedades con esos filtros.</h3>
-                    <p>Probá otra ubicación o ampliá tu presupuesto.</p>
-                  </div>
-                )}
-              </>
+              <CatalogResults
+                key={`${zone ?? ""}:${catalogUrl(filters)}`}
+                properties={visible}
+                onQuickView={openProperty}
+              />
             )}
           </section>
           {route.type === "home" && <HomeSections config={config} />}
@@ -399,19 +433,21 @@ export default function App({ initialData = null, initialUrl = "" }) {
         </main>
       )}
       <SiteFooter showInstagram={route.type === "home"} />
-      {!wanted && route.type !== "property" && (
-        <aside aria-label="Contacto rápido">
-          <a
-            className="whatsapp-float"
-            href={whatsapp()}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="Consultar por WhatsApp"
-          >
-            <MessageCircle size={25} />
-          </a>
-        </aside>
-      )}
+      {!wanted &&
+        route.type !== "property" &&
+        !(showCatalog && searchVisible) && (
+          <aside aria-label="Contacto rápido">
+            <a
+              className="whatsapp-float"
+              href={whatsapp()}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Consultar por WhatsApp"
+            >
+              <MessageCircle size={25} />
+            </a>
+          </aside>
+        )}
       {modalKey && route.type !== "property" && (
         <Modal
           label={selected?.title || "Ficha de propiedad"}

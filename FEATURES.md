@@ -4,7 +4,7 @@
 
 El encabezado, el catálogo, los servicios, el contacto y el pie comparten la misma guía de alineación. La invitación a propietarios conserva la fotografía y una acción, con una altura de 286–293 px en los tamaños de escritorio revisados. Los cinco servicios se muestran en tarjetas, en una fila en escritorio y en una columna en celular, con una grilla adaptable en anchos intermedios.
 
-Los botones de operación aparecen encima de la barra de búsqueda. En escritorio, el tipo de propiedad, el campo de búsqueda y el botón de búsqueda comparten una fila. «Filtros avanzados» y «Orden» quedan juntos debajo. El botón indica cuántos filtros están activos y abre un panel que se carga cerrado. En móvil, los controles se distribuyen en varias filas.
+Operación, tipo, búsqueda y botón comparten una fila cuando hay espacio. «Filtros» y «Ordenar» aparecen junto al conteo. El panel abre cerrado, indica cuántos filtros están activos y contiene el tipo de propiedad en móvil.
 
 En local, el botón de la portada y los accesos para vender o alquilar desde el menú y las páginas de zona abren WhatsApp con un mensaje de consulta. Se retiró la página `/propietarios`.
 

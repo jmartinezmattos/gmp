@@ -95,14 +95,42 @@ beforeEach(() => {
   );
 });
 
+it("muestra el catálogo de a seis y reinicia la lista al cambiar el orden", async () => {
+  const user = userEvent.setup();
+  const properties = Array.from({ length: 13 }, (_, index) => ({
+    ...samples[0],
+    id: `casa-${index + 1}`,
+    title: `Casa ${index + 1}`,
+    price: samples[0].price + index,
+  }));
+  render(<App initialData={{ properties }} />);
+
+  expect(screen.getAllByRole("article")).toHaveLength(6);
+  expect(screen.getByText("13 propiedades")).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "Ver más" }));
+  expect(screen.getAllByRole("article")).toHaveLength(12);
+  expect(screen.getByRole("button", { name: "Ver Casa 7" })).toHaveFocus();
+  await user.click(screen.getByRole("button", { name: "Ver más" }));
+  expect(screen.getAllByRole("article")).toHaveLength(13);
+  expect(screen.queryByRole("button", { name: "Ver más" })).toBeNull();
+
+  await user.selectOptions(
+    screen.getByRole("combobox", { name: "Ordenar" }),
+    "mayor",
+  );
+  expect(screen.getAllByRole("article")).toHaveLength(6);
+  expect(screen.getAllByRole("article")[0]).toHaveTextContent("Casa 13");
+  expect(screen.getByRole("button", { name: "Ver más" })).toBeVisible();
+});
+
 it("muestra el catálogo y combina barrio, dormitorios, baños y alquiler", async () => {
   const user = userEvent.setup();
   render(<App />);
   await screen.findByRole("button", { name: "Ver Proyecto nuevo en Pocitos" });
-  const panelToggle = screen.getByRole("button", { name: "Filtros avanzados" });
+  const panelToggle = screen.getByRole("button", { name: "Filtros" });
   expect(panelToggle).toHaveAttribute("aria-expanded", "false");
   await user.selectOptions(
-    screen.getByLabelText("Tipo de propiedad"),
+    screen.getByRole("combobox", { name: "Tipo de propiedad" }),
     "Apartamento",
   );
   expect(screen.getAllByRole("article")).toHaveLength(1);
@@ -119,7 +147,7 @@ it("muestra el catálogo y combina barrio, dormitorios, baños y alquiler", asyn
   );
   await user.click(panelToggle);
   expect(panelToggle).toHaveAttribute("aria-expanded", "false");
-  expect(within(panelToggle).getByText("3 activos")).toBeVisible();
+  expect(within(panelToggle).getByText("4 activos")).toBeVisible();
   expect(
     screen.getByRole("button", { name: "Ver Proyecto nuevo en Pocitos" }),
   ).toBeInTheDocument();
@@ -168,14 +196,14 @@ it("muestra el estado vacío y permite restablecer la búsqueda", async () => {
   render(<App />);
   await screen.findByRole("button", { name: "Ver Casa luminosa en Pocitos" });
   await user.type(
-    screen.getByLabelText("Palabra clave o referencia"),
+    screen.getByLabelText("Barrio, localidad o referencia"),
     "Atlantida",
   );
-  await user.click(screen.getByRole("button", { name: "Buscar propiedades" }));
+  await user.click(screen.getByRole("button", { name: "Buscar" }));
   expect(
     screen.getByText("No encontramos propiedades con esos filtros."),
   ).toBeVisible();
-  await user.click(screen.getByText("Filtros avanzados"));
+  await user.click(screen.getByText("Filtros"));
   await user.click(
     screen.getByRole("button", { name: "Limpiar todos los filtros" }),
   );
@@ -525,7 +553,7 @@ it("restaura filtros y una ficha desde la URL y comparte referencia y enlace por
   );
   await user.click(within(dialog).getByRole("button", { name: "Cerrar" }));
   expect(screen.getByText("1 activo")).toBeVisible();
-  await user.click(screen.getByText("Filtros avanzados"));
+  await user.click(screen.getByText("Filtros"));
   expect(screen.getByLabelText("Dormitorios")).toHaveValue("2");
   expect(screen.getAllByRole("article")).toHaveLength(1);
   expect(location.search).toContain("operation=Alquiler");
@@ -634,8 +662,8 @@ it("permite ordenar, cambiar operación y abrir el menú de navegación", async 
   const user = userEvent.setup();
   render(<App />);
   await screen.findByRole("button", { name: "Ver Casa luminosa en Pocitos" });
-  const panelToggle = screen.getByRole("button", { name: "Filtros avanzados" });
-  const order = screen.getByRole("combobox", { name: "Orden" });
+  const panelToggle = screen.getByRole("button", { name: "Filtros" });
+  const order = screen.getByRole("combobox", { name: "Ordenar" });
   expect(order).toBeVisible();
   await user.selectOptions(order, "menor");
   expect(screen.getAllByRole("article")[0]).toHaveTextContent(

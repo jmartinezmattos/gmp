@@ -126,7 +126,6 @@ textarea {
 }
 button:focus-visible,
 a:focus-visible,
-.catalog-filters > summary:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
@@ -381,7 +380,8 @@ main[id] {
   object-position: center 52%;
 }
 .home-catalog {
-  padding-block: var(--catalog-space);
+  padding-block: calc(var(--catalog-space) - var(--space-4))
+    var(--catalog-space);
 }
 .home-page h2.home-heading {
   font-size: clamp(30px, 2.6vw, 36px);
@@ -583,23 +583,6 @@ h2 {
   background: var(--brand-green);
   color: var(--on-action);
   font-weight: 700;
-}
-.sort {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: fit-content;
-  margin: var(--space-2) 0 0 auto;
-  color: var(--muted);
-}
-.sort select {
-  border: 0;
-  border-radius: 3px;
-  background: transparent;
-  padding: 0 8px;
-  min-height: 44px;
-  font-size: 12px;
-  max-width: 195px;
 }
 .result-count {
   font-size: 12px;
@@ -1763,19 +1746,6 @@ dialog.gallery-lightbox[open] {
     border-inline-start: 0;
     border-top: 1px solid var(--line);
     padding: var(--space-5) 0 0;
-  }
-  .search-fields {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    gap: var(--space-3);
-  }
-  .search-fields > .primary {
-    grid-column: 1 / -1;
-  }
-  .search-fields .filter-select select {
-    padding-inline: 8px 26px;
-  }
-  .search-fields .filter-select > svg {
-    right: 7px;
   }
 }
 @media (max-width: 540px) {

@@ -54,9 +54,11 @@ python -m venv .venv
 `.env.local` de la raíz contiene las variables descargadas por Neon y está ignorado por Git. FastAPI lo carga; Vite solo expone variables con prefijo `VITE_`. Iniciar en dos terminales:
 
 ```powershell
-.venv/Scripts/python -m uvicorn backend.app:app --reload --port 8006
+npm run dev:backend
 npm run dev
 ```
+
+`npm run dev:backend` usa el Python de `.venv` si está disponible.
 
 Abrir http://127.0.0.1:5175. El catálogo usa la API por defecto; `/api` pasa por el proxy de Vite a FastAPI. Un fallo muestra un error y permite reintentar sin sustituir datos por el snapshot. Para abrir explícitamente el snapshot sin backend, configurar `VITE_CATALOG_SOURCE=static` en `.env.local` y reiniciar Vite. `/admin` siempre requiere API real.
 
