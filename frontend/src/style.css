@@ -1859,10 +1859,6 @@ dialog.gallery-lightbox[open] {
   .filter-select > svg {
     right: 11px;
   }
-  .pills {
-    justify-content: space-between;
-    gap: 2px;
-  }
   .pills button {
     padding: 9px 12px;
     min-height: 44px;

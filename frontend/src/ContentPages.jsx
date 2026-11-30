@@ -10,7 +10,6 @@ import {
 } from "lucide-react";
 import { ContactDetails } from "./SiteLayout.jsx";
 import LeadForm from "./LeadForm.jsx";
-import instagram from "./data/instagram.json";
 import { ownerMessage, whatsapp } from "./property-utils.js";
 
 const services = [
@@ -105,12 +104,12 @@ export function HomeSections({ config }) {
         </div>
         <div className="owner-photo">
           <img
-            src={instagram.assets.interior.image}
+            src="/images/casa-rioplatense.webp"
             alt=""
             loading="lazy"
             decoding="async"
-            width="800"
-            height="600"
+            width="1672"
+            height="941"
           />
         </div>
       </section>
