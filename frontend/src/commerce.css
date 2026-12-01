@@ -155,13 +155,10 @@
   .hero::before {
     background: linear-gradient(
       to top,
-      rgb(16 62 48 / 50%),
-      rgb(16 62 48 / 20%) 45%,
+      rgb(16 62 48 / 30%),
+      rgb(16 62 48 / 12%) 45%,
       transparent 100%
     );
-  }
-  .hero h1 {
-    text-shadow: 0 2px 8px rgb(0 0 0 / 70%);
   }
   .catalog-search .search-fields {
     grid-template-columns: repeat(2, minmax(0, 1fr));

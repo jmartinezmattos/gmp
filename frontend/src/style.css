@@ -342,10 +342,9 @@ main[id] {
   content: "";
   background: linear-gradient(
     90deg,
-    rgb(16 62 48 / 92%) 0%,
-    rgb(16 62 48 / 78%) 34%,
-    rgb(16 62 48 / 42%) 58%,
-    rgb(16 62 48 / 0%) 82%
+    rgb(16 62 48 / 35%) 0%,
+    rgb(16 62 48 / 18%) 45%,
+    transparent 82%
   );
   pointer-events: none;
 }
@@ -370,6 +369,7 @@ main[id] {
   }
 }
 .hero h1 {
+  text-shadow: 0 2px 8px rgb(0 0 0 / 70%);
   font-weight: 400;
   letter-spacing: -0.035em;
   margin: 0 0 var(--space-5);
@@ -1930,14 +1930,6 @@ dialog.gallery-lightbox[open] {
     inset: 0;
     width: 100%;
     height: 100%;
-  }
-  .hero::before {
-    background: linear-gradient(
-      90deg,
-      rgb(16 62 48 / 88%) 0%,
-      rgb(16 62 48 / 67%) 58%,
-      rgb(16 62 48 / 22%) 100%
-    );
   }
   .section-head {
     align-items: start;
