@@ -35,7 +35,9 @@ export function readCatalogUrl(search = location.search) {
       )
         filters.kind = selected.join(",");
     } else if (options[key]?.includes(value)) filters[key] = value;
-    else if (["neighborhood", "query"].includes(key) && value)
+    else if (key === "neighborhood" && value)
+      filters[key] = value.trim().slice(0, 1600);
+    else if (key === "query" && value)
       filters[key] = value.trim().slice(0, 160);
     else if (
       ["minPrice", "maxPrice", "minArea"].includes(key) &&

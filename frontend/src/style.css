@@ -67,6 +67,7 @@
   margin: 20px 0;
 }
 .filter-chips button {
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -315,8 +316,9 @@ main[id] {
 }
 .hero {
   position: relative;
+  z-index: 1;
   isolation: isolate;
-  overflow: hidden;
+  overflow: visible;
   min-height: clamp(420px, 36vw, 540px);
   background: var(--deep-green);
   color: #fff;

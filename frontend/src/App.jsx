@@ -25,7 +25,10 @@ import {
 } from "./property-utils.js";
 import { SiteFooter, SiteHeader } from "./SiteLayout.jsx";
 import { HomeIntro, HomeSections } from "./ContentPages.jsx";
-import CatalogFilters, { PropertyKindField } from "./CatalogFilters.jsx";
+import CatalogFilters, {
+  LocationField,
+  PropertyKindField,
+} from "./CatalogFilters.jsx";
 import PropertyCard from "./PropertyCard.jsx";
 import PropertyDetail from "./PropertyDetail.jsx";
 import Modal from "./Modal.jsx";
@@ -247,6 +250,66 @@ export default function App({ initialData = null, initialUrl = "" }) {
     observer.observe(catalogControls.current);
     return () => observer.disconnect();
   }, [showCatalog, route.type]);
+  const catalogSearch = (
+    <form
+      className="catalog-search"
+      role="search"
+      aria-label="Buscar propiedades"
+      onSubmit={(event) => {
+        event.preventDefault();
+        change("query", draftQuery);
+        document.getElementById("propiedades")?.scrollIntoView();
+      }}
+    >
+      <div className="pills" role="group" aria-label="Operación">
+        {[
+          ["Todas", "Todas"],
+          ["Venta", "En venta"],
+          ["Alquiler", "En alquiler"],
+        ].map(([operation, label]) => (
+          <button
+            key={operation}
+            type="button"
+            className={filters.operation === operation ? "selected" : ""}
+            aria-pressed={filters.operation === operation}
+            onClick={() => change("operation", operation)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="search-fields">
+        <div className="search-kind">
+          <PropertyKindField
+            value={filters.kind}
+            onChange={(value) => change("kind", value)}
+          />
+        </div>
+        <LocationField
+          value={filters.neighborhood}
+          onChange={(value) => change("neighborhood", value)}
+          locations={locations}
+        />
+        <div className="catalog-query">
+          <label className="sr-only" htmlFor="catalog-query">
+            {searchLabel}
+          </label>
+          <div className="catalog-query-control">
+            <input
+              id="catalog-query"
+              placeholder="Buscar por palabra o referencia"
+              maxLength={160}
+              value={draftQuery}
+              onChange={(e) => setDraftQuery(e.target.value)}
+            />
+            <button type="submit" aria-label="Buscar propiedades">
+              <Search size={19} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  );
   if (route.type === "admin")
     return (
       <Suspense
@@ -271,25 +334,21 @@ export default function App({ initialData = null, initialUrl = "" }) {
           className={route.type === "home" ? "home-page" : "public-page"}
           tabIndex={-1}
         >
-          {route.type === "home" && <HomeIntro />}
+          {route.type === "home" && <HomeIntro>{catalogSearch}</HomeIntro>}
           <section
             className={
               route.type === "home" ? "page-frame home-catalog" : undefined
             }
             aria-labelledby="catalog-title"
           >
-            <div id="propiedades" className="section-head">
-              {route.type === "home" ? (
-                <h2 className="home-heading" id="catalog-title">
-                  Propiedades disponibles
-                </h2>
-              ) : (
+            {route.type === "zone" && (
+              <div id="propiedades" className="section-head">
                 <div>
                   <p className="eyebrow">Nuestro catálogo</p>
                   <h1 id="catalog-title">{`Propiedades en ${zone || "la zona"}`}</h1>
                 </div>
-              )}
-            </div>
+              </div>
+            )}
             {route.type === "zone" && (
               <div className="zone-intro">
                 <p>
@@ -311,65 +370,17 @@ export default function App({ initialData = null, initialUrl = "" }) {
                 </p>
               </div>
             )}
-            <div ref={catalogControls} className="catalog-controls">
-              <form
-                className="catalog-search"
-                role="search"
-                aria-label="Buscar propiedades"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  change("query", draftQuery);
-                  document.getElementById("propiedades")?.scrollIntoView();
-                }}
-              >
-                <div className="pills" role="group" aria-label="Operación">
-                  {[
-                    ["Todas", "Todas"],
-                    ["Venta", "En venta"],
-                    ["Alquiler", "En alquiler"],
-                  ].map(([operation, label]) => (
-                    <button
-                      key={operation}
-                      type="button"
-                      className={
-                        filters.operation === operation ? "selected" : ""
-                      }
-                      aria-pressed={filters.operation === operation}
-                      onClick={() => change("operation", operation)}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-                <div className="search-fields">
-                  <div className="search-kind">
-                    <PropertyKindField
-                      value={filters.kind}
-                      onChange={(value) => change("kind", value)}
-                    />
-                  </div>
-                  <div className="catalog-query">
-                    <label className="sr-only" htmlFor="catalog-query">
-                      {searchLabel}
-                    </label>
-                    <div className="catalog-query-control">
-                      <input
-                        id="catalog-query"
-                        placeholder={searchLabel}
-                        maxLength={160}
-                        value={draftQuery}
-                        onChange={(e) => setDraftQuery(e.target.value)}
-                      />
-                      <button type="submit" aria-label="Buscar propiedades">
-                        <Search size={19} aria-hidden="true" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </form>
+            <div
+              ref={catalogControls}
+              className="catalog-controls"
+              id={route.type === "home" ? "propiedades" : undefined}
+            >
+              {route.type !== "home" && catalogSearch}
               <CatalogFilters
                 filters={filters}
-                locations={locations}
+                heading={
+                  route.type === "home" ? "Propiedades disponibles" : undefined
+                }
                 onChange={change}
                 onReset={reset}
                 resultCount={

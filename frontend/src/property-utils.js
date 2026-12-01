@@ -19,6 +19,24 @@ export const slug = (text) =>
 export const propertyPath = (p) =>
   `/propiedades/${encodeURIComponent(propertyKey(p))}/${slug(p.title)}`;
 export const locality = (p) => p.city || p.location?.split(",")[0].trim() || "";
+export function selectedLocations(value) {
+  if (!value || value === "Todos") return [];
+  if (value.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(value);
+      if (
+        Array.isArray(parsed) &&
+        parsed.every((item) => typeof item === "string")
+      )
+        return parsed;
+    } catch {
+      return [];
+    }
+    return [];
+  }
+  return [value];
+}
+
 export const whatsapp = (
   message = "Hola, me gustaría consultar por una propiedad.",
 ) => `https://wa.me/59894163486?text=${encodeURIComponent(message)}`;
@@ -58,8 +76,9 @@ export function filterProperties(items, filters) {
       (operation === "Todas" || p.operation === operation) &&
       (kind === "Todos" || kind.split(",").includes(p.kind)) &&
       (neighborhood === "Todos" ||
-        locality(p) === neighborhood ||
-        p.neighborhood === neighborhood) &&
+        selectedLocations(neighborhood).some(
+          (location) => locality(p) === location || p.neighborhood === location,
+        )) &&
       (beds === "Todos" ||
         (beds === "4+" ? p.bedrooms >= 4 : p.bedrooms === Number(beds))) &&
       (baths === "Todos" ||

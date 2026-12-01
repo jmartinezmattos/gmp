@@ -1,7 +1,7 @@
 import React, { useId, useState } from "react";
-import { Bath, BedDouble, ChevronDown, MapPin, X } from "lucide-react";
+import { Bath, BedDouble, ChevronDown, X } from "lucide-react";
 import { defaults } from "./catalog-url.js";
-import { filterError } from "./property-utils.js";
+import { filterError, selectedLocations } from "./property-utils.js";
 
 function SelectField({ label, icon: Icon, value, onChange, options, active }) {
   return (
@@ -36,14 +36,16 @@ export function PropertyKindField({ value, onChange }) {
   ];
   const selected = value === "Todos" ? [] : value.split(",");
   return (
-    <details className="kind-picker">
-      <summary aria-label="Tipos de propiedad">
-        {selected.length
-          ? kinds
-              .filter(([kind]) => selected.includes(kind))
-              .map(([, label]) => label)
-              .join(", ")
-          : "Tipo de propiedad"}
+    <details className="kind-picker" name="catalog-search-picker">
+      <summary>
+        <span className="kind-picker-label">
+          {selected.length
+            ? kinds
+                .filter(([kind]) => selected.includes(kind))
+                .map(([, label]) => label)
+                .join(", ")
+            : "Tipo de propiedad"}
+        </span>
         <ChevronDown size={18} aria-hidden="true" />
       </summary>
       <fieldset className="kind-options">
@@ -75,12 +77,50 @@ export function PropertyKindField({ value, onChange }) {
   );
 }
 
+export function LocationField({ value, onChange, locations }) {
+  const selected = selectedLocations(value);
+  return (
+    <details className="kind-picker" name="catalog-search-picker">
+      <summary aria-label="Ubicaciones">
+        <span className="kind-picker-label">
+          {selected.length ? selected.join(", ") : "Ubicación"}
+        </span>
+        <ChevronDown size={18} aria-hidden="true" />
+      </summary>
+      <fieldset className="kind-options">
+        <legend className="sr-only">Ubicaciones</legend>
+        {locations.map((location) => (
+          <label key={location}>
+            <input
+              type="checkbox"
+              checked={selected.includes(location)}
+              onChange={(event) => {
+                const next = event.target.checked
+                  ? [...selected, location]
+                  : selected.filter((item) => item !== location);
+                onChange(
+                  next.length === 0
+                    ? "Todos"
+                    : next.length === 1
+                      ? next[0]
+                      : JSON.stringify(next),
+                );
+              }}
+            />
+            {location}
+          </label>
+        ))}
+      </fieldset>
+    </details>
+  );
+}
+
 export default function CatalogFilters({
   filters,
   onChange,
-  locations,
   onReset,
   resultCount,
+  heading,
 }) {
   const [expanded, setExpanded] = useState(false);
   const panelId = useId();
@@ -123,17 +163,6 @@ export default function CatalogFilters({
         role="group"
         aria-label="Filtrar propiedades"
       >
-        <SelectField
-          label="Ubicación"
-          icon={MapPin}
-          value={filters.neighborhood}
-          onChange={change("neighborhood")}
-          active={filters.neighborhood !== "Todos"}
-          options={[
-            ["Todos", "Todas"],
-            ...locations.map((value) => [value, value]),
-          ]}
-        />
         <SelectField
           label="Dormitorios"
           icon={BedDouble}
@@ -234,30 +263,22 @@ export default function CatalogFilters({
           confirmar no se consideran cero.
         </p>
       </fieldset>
-      {chips.length > 0 && (
-        <div className="filter-chips" aria-label="Filtros activos">
-          {chips.map((key) => (
-            <button
-              key={key}
-              aria-label={`Quitar filtro de ${labels[key]}`}
-              onClick={() => onChange(key, defaults[key])}
-            >
-              {labels[key]}: {filters[key]}
-              <X size={15} />
-            </button>
-          ))}
-          <button onClick={onReset}>Limpiar todos los filtros</button>
-        </div>
-      )}
     </div>
   );
   return (
     <>
       <div className="catalog-filter-toolbar">
-        <p className="result-count" aria-live="polite">
-          {resultCount !== null &&
-            `${resultCount} ${resultCount === 1 ? "propiedad" : "propiedades"}`}
-        </p>
+        <div className="catalog-title-count">
+          {heading && (
+            <h2 className="home-heading" id="catalog-title">
+              {heading}
+            </h2>
+          )}
+          <p className="result-count" aria-live="polite">
+            {resultCount !== null &&
+              `${resultCount} ${resultCount === 1 ? "propiedad" : "propiedades"}`}
+          </p>
+        </div>
         <div className="catalog-filter-actions">
           <button
             className="secondary catalog-filter-toggle"
@@ -286,6 +307,24 @@ export default function CatalogFilters({
       <div id={panelId} hidden={!expanded}>
         {panel}
       </div>
+      {chips.length > 0 && (
+        <div className="filter-chips" aria-label="Filtros activos">
+          {chips.map((key) => (
+            <button
+              key={key}
+              aria-label={`Quitar filtro de ${labels[key]}: ${key === "neighborhood" ? selectedLocations(filters[key]).join(", ") : filters[key]}`}
+              onClick={() => onChange(key, defaults[key])}
+            >
+              {labels[key]}:{" "}
+              {key === "neighborhood"
+                ? selectedLocations(filters[key]).join(", ")
+                : filters[key]}
+              <X size={15} aria-hidden="true" />
+            </button>
+          ))}
+          <button onClick={onReset}>Limpiar todos los filtros</button>
+        </div>
+      )}
       {error && (
         <p id="budget-error" className="form-error" role="alert">
           {error}

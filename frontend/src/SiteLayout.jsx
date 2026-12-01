@@ -50,7 +50,7 @@ export function SiteHeader({ isHome, hidePhone = false }) {
       >
         <div className="page-frame">
           <span>
-            <MapPin size={13} /> La Paz · Canelones · Montevideo
+            <MapPin size={13} /> Montevideo · Canelones
           </span>
           {!hidePhone && (
             <a href="tel:+59894163486">
