@@ -27,6 +27,18 @@ export function SiteHeader({ isHome, hidePhone = false }) {
   const [open, setOpen] = useState(false);
   const closeMenu = () => setOpen(false);
   const homePath = isHome ? "" : "/";
+  const goToOwners = (event) => {
+    closeMenu();
+    if (!isHome) return;
+    const target = document.getElementById("propietarios");
+    if (!target) return;
+    event.preventDefault();
+    window.history.pushState(null, "", "#propietarios");
+    target.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      block: "center",
+    });
+  };
   return (
     <>
       <a className="skip-link" href="#contenido">
@@ -80,8 +92,11 @@ export function SiteHeader({ isHome, hidePhone = false }) {
           <a href={`${homePath}#propiedades`} onClick={closeMenu}>
             Catálogo
           </a>
-          <a href={`${homePath}#propietarios`} onClick={closeMenu}>
+          <a href={`${homePath}#propietarios`} onClick={goToOwners}>
             Propietarios
+          </a>
+          <a href={`${homePath}#nosotros`} onClick={closeMenu}>
+            Servicios
           </a>
           <a className="nav-contact" href="/#contacto" onClick={closeMenu}>
             Contacto

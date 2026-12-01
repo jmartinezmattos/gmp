@@ -79,32 +79,47 @@ export function HomeIntro() {
 
 export function HomeSections({ config }) {
   const servicesRef = useRef(null);
+  const ownerRef = useRef(null);
+
+  useEffect(() => {
+    if (window.location.hash === "#propietarios") {
+      requestAnimationFrame(() => ownerRef.current?.scrollIntoView({ block: "center" }));
+    }
+  }, []);
 
   useEffect(() => {
     if (!window.IntersectionObserver || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const cards = servicesRef.current?.querySelectorAll("li") ?? [];
+    const elements = [...cards, ownerRef.current].filter(Boolean);
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
-        entry.target.dataset.revealed = String(entry.isIntersecting);
+        const revealAt = entry.target === ownerRef.current ? 0.4 : 0.25;
+        if (entry.isIntersecting && entry.intersectionRatio >= revealAt) {
+          entry.target.dataset.revealed = "true";
+        } else if (entry.boundingClientRect.top >= window.innerHeight) {
+          entry.target.dataset.revealed = "false";
+        }
       });
-    }, { threshold: 0.25 });
-    cards.forEach((card) => {
-      card.dataset.revealed = "false";
-      observer.observe(card);
+    }, { threshold: [0, 0.25, 0.4] });
+    elements.forEach((element) => {
+      element.dataset.revealed = "false";
+      observer.observe(element);
     });
     return () => observer.disconnect();
   }, []);
 
   return (
     <>
+      <div className="owner-band">
       <section
         className="page-frame owner-section"
+        ref={ownerRef}
         id="propietarios"
         aria-labelledby="owner-title"
       >
         <div className="owner-copy">
           <h2 className="home-heading" id="owner-title">
-            ¿Pensando en vender o alquilar?
+            ¿Pensando en vender o alquilar tu propiedad?
           </h2>
           <p>
             Contanos sobre tu propiedad. Te orientamos sobre cómo prepararla
@@ -131,11 +146,13 @@ export function HomeSections({ config }) {
           />
         </div>
       </section>
+      </div>
       <section
-        className="page-frame services"
+        className="services"
         id="nosotros"
         aria-labelledby="services-title"
       >
+        <div className="page-frame">
         <h2 className="home-heading" id="services-title">
           Nuestros servicios
         </h2>
@@ -150,6 +167,7 @@ export function HomeSections({ config }) {
             </li>
           ))}
         </ul>
+        </div>
       </section>
       <section
         className="contact-section"
