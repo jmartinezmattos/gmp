@@ -259,8 +259,20 @@ main[id] {
   }
 }
 @media (max-width: 490px) {
+  .site-header.public-header {
+    gap: 8px;
+  }
+  .header-brand {
+    gap: 8px;
+    min-width: 0;
+  }
+  .header-brand-initials {
+    font-size: clamp(24px, 6.8vw, 30px);
+  }
   .header-brand-name {
-    display: none;
+    display: inline-flex;
+    gap: 8px;
+    font-size: clamp(15px, 4.25vw, 19px);
   }
 }
 .brand img {
@@ -939,6 +951,7 @@ h2 {
 @media (max-width: 600px) {
   .services {
     padding-block: var(--space-5) var(--catalog-space);
+    background-position: center, 80% center;
   }
   .service-list {
     grid-template-columns: minmax(0, 1fr);
@@ -963,6 +976,7 @@ h2 {
     margin-inline: 0;
   }
   .service-list svg {
+    align-self: center;
     margin: 0;
   }
 }
@@ -1024,6 +1038,18 @@ h2 {
 .contact-location-address { display: flex; gap: 14px; min-height: 64px; }
 .contact-location iframe { display: block; width: 100%; height: 150px; border: 0; border-radius: 4px; }
 .contact-location > a { display: inline-flex; align-items: center; min-height: 44px; color: var(--brand-green); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 600px) {
+  .contact-section .home-heading {
+    border-bottom: 1px solid var(--line);
+    padding-bottom: var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+  .contact-details > .contact-locations {
+    margin-top: var(--space-2);
+    border-top: 1px solid var(--line);
+    padding-top: var(--space-5);
+  }
+}
 @media (max-width: 540px) {
   .contact-details > .contact-locations { grid-template-columns: minmax(0, 1fr); }
   .contact-location-address { min-height: 0; margin-bottom: var(--space-2); }
@@ -1939,11 +1965,18 @@ dialog.gallery-lightbox[open] {
   .contact-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+  .owner-band {
+    padding-top: 80px;
+    background-position: center, center, 68% 85%;
+  }
+  .owner-section {
+    background: color-mix(in srgb, var(--surface-raised) 83%, transparent);
+  }
   .owner-copy {
     padding: var(--space-5);
   }
   .owner-photo {
-    aspect-ratio: 2.2;
+    display: none;
   }
   .contact-grid {
     gap: var(--space-5);

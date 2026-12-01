@@ -37,15 +37,28 @@ const AdminApp = lazy(() => import("./AdminApp.jsx"));
 const searchLabel = "Barrio, localidad o referencia";
 const catalogPageSize = 6;
 
-function CatalogResults({ properties, origin, onQuickView }) {
-  const [limit, setLimit] = useState(catalogPageSize);
+function CatalogResults({ properties, origin, onQuickView, compactOnMobile }) {
+  const [extra, setExtra] = useState(0);
+  const [mobile, setMobile] = useState(false);
   const grid = useRef(null);
+  const nextFocus = useRef(null);
+  const limit = (mobile && compactOnMobile ? 3 : catalogPageSize) + extra;
 
   useEffect(() => {
-    if (limit === catalogPageSize) return;
-    grid.current?.children[limit - catalogPageSize]
+    if (!globalThis.matchMedia) return;
+    const media = globalThis.matchMedia("(max-width: 600px)");
+    const update = () => setMobile(media.matches);
+    update();
+    media.addEventListener?.("change", update);
+    return () => media.removeEventListener?.("change", update);
+  }, []);
+
+  useEffect(() => {
+    if (nextFocus.current === null) return;
+    grid.current?.children[nextFocus.current]
       ?.querySelector(".card-image")
       ?.focus({ preventScroll: true });
+    nextFocus.current = null;
   }, [limit]);
 
   if (properties.length === 0)
@@ -73,7 +86,10 @@ function CatalogResults({ properties, origin, onQuickView }) {
           <button
             className="secondary"
             type="button"
-            onClick={() => setLimit((current) => current + catalogPageSize)}
+            onClick={() => {
+              nextFocus.current = limit;
+              setExtra((current) => current + catalogPageSize);
+            }}
           >
             Ver más
           </button>
@@ -405,6 +421,12 @@ export default function App({ initialData = null, initialUrl = "" }) {
               <CatalogResults
                 key={`${zone ?? ""}:${catalogUrl(filters)}`}
                 properties={visible}
+                compactOnMobile={
+                  route.type === "home" &&
+                  Object.keys(defaults).every(
+                    (key) => key === "sort" || filters[key] === defaults[key],
+                  )
+                }
                 origin={origin}
                 onQuickView={openProperty}
               />
