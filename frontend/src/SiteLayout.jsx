@@ -95,31 +95,41 @@ export function SiteHeader({ isHome, hidePhone = false }) {
 export function ContactDetails({ showInstagram = true }) {
   return (
     <div className="contact-details">
-      <a href="tel:+59894163486">
-        <Phone size={18} />
-        <span>094 163 486</span>
-      </a>
-      <a href="mailto:info@gonzalomartinez.com.uy">
-        <Mail size={18} />
-        <span>info@gonzalomartinez.com.uy</span>
-      </a>
+      <div className="contact-channels">
+        <a href="tel:+59894163486">
+          <Phone size={18} />
+          <span>094 163 486</span>
+        </a>
+        <a href="mailto:info@gonzalomartinez.com.uy">
+          <Mail size={18} />
+          <span>info@gonzalomartinez.com.uy</span>
+        </a>
+      </div>
       {showInstagram && (
         <a href={instagram.profileUrl} target="_blank" rel="noreferrer">
           <Instagram size={18} />
           <span>Instagram</span>
         </a>
       )}
-      <div>
-        <MapPin size={18} />
-        <span>
-          <strong>La Paz, Canelones</strong>Batlle y Ordóñez 396
-        </span>
-      </div>
-      <div>
-        <MapPin size={18} />
-        <span>
-          <strong>Parque Batlle, Montevideo</strong>Br. Artigas 1522
-        </span>
+      <div className="contact-locations">
+        {[
+          ["Sede Montevideo", "Br. Artigas 1522, Montevideo", "Bulevar Artigas 1522, Montevideo, Uruguay"],
+          ["Sede La Paz", "Batlle y Ordóñez 396, La Paz, Canelones", "José Batlle y Ordóñez 396, La Paz, Canelones, Uruguay"],
+        ].map(([name, address, query]) => (
+          <section className="contact-location" key={name}>
+            <div className="contact-location-address">
+              <MapPin size={18} aria-hidden="true" />
+              <span><strong>{name}</strong>{address}</span>
+            </div>
+            <iframe
+              title={`Mapa de ${name}`}
+              src={`https://maps.google.com/maps?q=${encodeURIComponent(query)}&output=embed`}
+              loading="lazy"
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
+            <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`} target="_blank" rel="noreferrer">Ver en Google Maps</a>
+          </section>
+        ))}
       </div>
     </div>
   );
