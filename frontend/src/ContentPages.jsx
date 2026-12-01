@@ -43,6 +43,16 @@ const services = [
 export function HomeIntro() {
   return (
     <section className="hero" aria-labelledby="intro-title">
+      <img
+        className="hero-photo"
+        src="/images/rambla-1280.webp"
+        srcSet="/images/rambla-768.webp 768w, /images/rambla-1280.webp 1280w, /images/rambla-1672.webp 1672w"
+        sizes="100vw"
+        width="1672"
+        height="941"
+        alt="Vista de la rambla de Montevideo al atardecer"
+        fetchPriority="high"
+      />
       <div className="page-frame hero-frame">
         <div className="hero-content">
           <h1 id="intro-title">
@@ -58,16 +68,6 @@ export function HomeIntro() {
           </a>
         </div>
       </div>
-      <img
-        className="hero-photo"
-        src="/images/rambla-1280.webp"
-        srcSet="/images/rambla-768.webp 768w, /images/rambla-1280.webp 1280w, /images/rambla-1672.webp 1672w"
-        sizes="(max-width: 850px) 100vw, 53vw"
-        width="1672"
-        height="941"
-        alt="Vista de la rambla de Montevideo al atardecer"
-        fetchPriority="high"
-      />
     </section>
   );
 }

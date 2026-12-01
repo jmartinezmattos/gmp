@@ -314,10 +314,29 @@ main[id] {
 }
 .hero {
   position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: clamp(420px, 36vw, 540px);
   background: var(--deep-green);
   color: #fff;
 }
+.hero::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  content: "";
+  background: linear-gradient(
+    90deg,
+    rgb(16 62 48 / 92%) 0%,
+    rgb(16 62 48 / 78%) 34%,
+    rgb(16 62 48 / 42%) 58%,
+    rgb(16 62 48 / 0%) 82%
+  );
+  pointer-events: none;
+}
 .hero-frame {
+  position: relative;
+  z-index: 1;
   min-height: clamp(420px, 36vw, 540px);
   display: flex;
   align-items: center;
@@ -365,8 +384,9 @@ main[id] {
 }
 .hero-photo {
   position: absolute;
-  inset: 0 0 0 auto;
-  width: 53%;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center 52%;
@@ -1684,7 +1704,7 @@ dialog.gallery-lightbox[open] {
     justify-content: space-between;
   }
   .hero-frame {
-    min-height: 0;
+    min-height: clamp(420px, 70vw, 540px);
   }
   .hero-content {
     max-width: none;
@@ -1700,10 +1720,18 @@ dialog.gallery-lightbox[open] {
     margin-bottom: var(--space-4);
   }
   .hero-photo {
-    position: static;
-    display: block;
+    position: absolute;
+    inset: 0;
     width: 100%;
-    height: clamp(180px, 36vw, 290px);
+    height: 100%;
+  }
+  .hero::before {
+    background: linear-gradient(
+      90deg,
+      rgb(16 62 48 / 88%) 0%,
+      rgb(16 62 48 / 67%) 58%,
+      rgb(16 62 48 / 22%) 100%
+    );
   }
   .section-head {
     align-items: start;
