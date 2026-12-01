@@ -15,37 +15,37 @@ const services = [
   {
     title: "Ventas",
     description:
-      "Te acompañamos en la compraventa de tu propiedad, desde la búsqueda o publicación hasta la coordinación de visitas y los pasos de la operación.",
+      "Te acompañamos en la compraventa, desde la búsqueda o publicación hasta la operación.",
     Icon: Home,
   },
   {
     title: "Alquileres",
     description:
-      "Te ayudamos a encontrar un lugar para alquilar o a ofrecer tu propiedad, con atención a tus necesidades y coordinación de visitas.",
+      "Te ayudamos a encontrar o alquilar tu propiedad y coordinamos las visitas.",
     Icon: KeyRound,
   },
   {
     title: "Tasaciones",
     description:
-      "Evaluamos las características y ubicación de tu inmueble para orientarte sobre su valor en el mercado de venta o alquiler.",
+      "Evaluamos tu inmueble para orientarte sobre su valor de venta o alquiler.",
     Icon: Ruler,
   },
   {
     title: "Administración",
     description:
-      "Nos ocupamos de la gestión y el seguimiento de tu alquiler, acompañándote en las consultas que puedan surgir durante el arrendamiento.",
+      "Gestionamos tu alquiler y te acompañamos durante el arrendamiento.",
     Icon: ClipboardList,
   },
   {
     title: "Asesoramiento",
     description:
-      "Escuchamos tus planes y te orientamos para que puedas tomar decisiones informadas al comprar, vender o alquilar una propiedad.",
+      "Te orientamos para tomar decisiones informadas al comprar, vender o alquilar.",
     Icon: Handshake,
   },
   {
     title: "Encontramos tu lugar",
     description:
-      "Nos contás qué estás buscando y exploramos el mercado para acercarte opciones que se ajusten a tus necesidades y proyectos.",
+      "Buscamos opciones que se ajusten a tus necesidades y proyectos.",
     Icon: Home,
   },
 ];
