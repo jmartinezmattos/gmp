@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <rect width="800" height="600" fill="#edf2ef"/>
+  <path d="m312 288 88-72 88 72v98H312Z" fill="none" stroke="#58675f" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M378 386v-64h44v64" fill="none" stroke="#58675f" stroke-width="8"/>
+  <text x="400" y="450" text-anchor="middle" fill="#58675f" font-family="sans-serif" font-size="25">Fotografía no disponible</text>
+</svg>

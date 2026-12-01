@@ -8,7 +8,7 @@
   },
   "routes": [
     {
-      "src": "^/(admin|index\\.html)$",
+      "src": "^/index\\.html$",
       "headers": {
         "X-Robots-Tag": "noindex, nofollow, noarchive",
         "Cache-Control": "no-store"
@@ -23,10 +23,6 @@
         "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https: data: blob:; connect-src 'self' https://gmp-backend.vercel.app; frame-src https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
       },
       "continue": true
-    },
-    {
-      "src": "^/admin$",
-      "dest": "/index.html"
     },
     {
       "src": "^/$",

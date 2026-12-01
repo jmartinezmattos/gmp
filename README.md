@@ -1,7 +1,8 @@
-
 > Publicado: administración de barrios por departamento y ciudad, y controles para elegir qué datos se muestran en la ubicación de una propiedad. La migración `003_neighborhoods.sql` incorporó 22 ubicaciones iniciales editables y conservó el texto de las propiedades existentes. El backend `dpl_4w5Q4RHEHJw8UjgtL574aBdTprTs` y el frontend `dpl_F58m7CdpsV4emz8xHhUwLbeaktT8` están publicados; la API y la portada responden correctamente. Los nombres iniciales de Montevideo se basan en la [Intendencia de Montevideo](https://montevideo.gub.uy/sites/default/files/biblioteca/2023cvmibarrio.pdf) y Villamonte en la [Intendencia de Canelones](https://www.imcanelones.gub.uy/sites/default/files/pagina_sitio/archivos_adjuntos/decreto_0024_16._articulado_0.pdf). Centro de La Paz se incluye como zona comercial orientativa.
 
 # GMP · Gonzalo Martínez Propiedades
+
+> Cambio preparado, aún no desplegado: el sitio público vive en `frontend/` y la administración independiente en `frontend_admin/`. El proyecto público deja de enlazar y servir `/admin`; el nuevo panel se prepara para `https://admin.gmp.uy`. La versión publicada sigue funcionando como antes hasta desplegar los proyectos y el backend actualizado.
 
 Sitio de GMP con React/Vite y FastAPI/SQLAlchemy. Conserva **9 propiedades reales y 45 fotografías** importadas del sitio original el 26/11/2026. Precios, referencias, fuentes, descripciones y características corresponden a esas publicaciones; no hay sincronización automática con el sitio anterior ni con portales.
 
@@ -63,7 +64,7 @@ npm run dev
 
 `npm run dev:backend` usa el Python de `.venv` si está disponible.
 
-Abrir http://127.0.0.1:5175. El catálogo usa la API por defecto; `/api` pasa por el proxy de Vite a FastAPI. Un fallo muestra un error y permite reintentar sin sustituir datos por el snapshot. Para abrir explícitamente el snapshot sin backend, configurar `VITE_CATALOG_SOURCE=static` en `.env.local` y reiniciar Vite. `/admin` siempre requiere API real.
+Abrir http://127.0.0.1:5175. El catálogo usa la API por defecto; `/api` pasa por el proxy de Vite a FastAPI. Un fallo muestra un error y permite reintentar sin sustituir datos por el snapshot. Para abrir explícitamente el snapshot sin backend, configurar `VITE_CATALOG_SOURCE=static` en `.env.local` y reiniciar Vite. El nuevo panel local se inicia con `npm run dev:admin` y abre en http://127.0.0.1:5176; siempre requiere la API real o la rama de prueba configurada.
 
 ## Neon e inventario
 
@@ -194,6 +195,12 @@ Para repetir la comprobación pública:
 ```powershell
 .venv/Scripts/python -m backend.verify_neon --base-url https://gmp-backend.vercel.app
 ```
+
+### Administración separada y publicación pendiente
+
+`frontend_admin/` es un workspace Vite independiente, usa el mismo backend y reutiliza componentes y estilos de `frontend/src/`. Para desarrollar, ejecutar `npm run dev:backend`, `npm run dev` y `npm run dev:admin`; el sitio público corre en `127.0.0.1:5175` y el panel en `127.0.0.1:5176`. El enlace del panel vuelve a `https://www.gmp.uy`; `VITE_PUBLIC_SITE_URL` permite cambiar ese destino al construir. En producción el administrador usa `https://gmp-backend.vercel.app` por defecto; `VITE_API_URL` puede especificar otra API.
+
+Para publicar, crear un proyecto Vercel independiente con directorio raíz `frontend_admin` y activar la inclusión de archivos fuera de la raíz, ya que comparte código de `frontend/`. Configurar el dominio `admin.gmp.uy` y sus registros DNS según indique Vercel. Publicar y comprobar primero el backend con CORS para ese origen y después el panel; comprobar inicio de sesión y funciones administrativas antes de publicar el frontend público que retira `/admin`. No hay nuevo proyecto ni dominio configurado por este cambio.
 
 ### Rama de prueba local para barrios
 

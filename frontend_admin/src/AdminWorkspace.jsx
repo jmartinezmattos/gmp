@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { request } from "./api.js";
+import { request } from "../../frontend/src/api.js";
 
 const statuses = [
   "Nueva",

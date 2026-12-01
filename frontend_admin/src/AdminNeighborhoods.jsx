@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { request } from "./api.js";
+import { request } from "../../frontend/src/api.js";
 
 const blank = { department: "", city: "", name: "" };
 

@@ -136,7 +136,5 @@ export function readRoute(pathname) {
     return { type: "property", key: segments[1] };
   if (segments[0] === "zonas" && segments.length === 2)
     return { type: "zone", slug: segments[1] };
-  if (segments[0] === "admin" && segments.length === 1)
-    return { type: "admin" };
   return { type: "notfound" };
 }

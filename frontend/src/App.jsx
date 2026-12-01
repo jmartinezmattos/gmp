@@ -1,11 +1,4 @@
-import React, {
-  lazy,
-  Suspense,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { MessageCircle, Search } from "lucide-react";
 import "./style.css";
 import "./fonts.css";
@@ -33,7 +26,6 @@ import PropertyCard from "./PropertyCard.jsx";
 import PropertyDetail from "./PropertyDetail.jsx";
 import Modal from "./Modal.jsx";
 
-const AdminApp = lazy(() => import("./AdminApp.jsx"));
 const searchLabel = "Barrio, localidad o referencia";
 const catalogPageSize = 6;
 
@@ -117,9 +109,7 @@ export default function App({ initialData = null, initialUrl = "" }) {
   );
   const [detail, setDetail] = useState(initialData?.property || null);
   const [detailError, setDetailError] = useState("");
-  const [loading, setLoading] = useState(
-    !initialData && route.type !== "admin",
-  );
+  const [loading, setLoading] = useState(!initialData);
   const [error, setError] = useState(initialData?.error || "");
   const [catalogRequest, setCatalogRequest] = useState(0);
   const [searchVisible, setSearchVisible] = useState(false);
@@ -157,7 +147,7 @@ export default function App({ initialData = null, initialUrl = "" }) {
     }
   }, []);
   useEffect(() => {
-    if (route.type !== "admin" && (!initialData || catalogRequest > 0)) load();
+    if (!initialData || catalogRequest > 0) load();
     return () => activeLoad.current?.abort();
   }, [load, initialData, catalogRequest, route.type]);
   useEffect(() => {
@@ -188,7 +178,7 @@ export default function App({ initialData = null, initialUrl = "" }) {
     );
   }, [filters, modalKey, route.type]);
   useEffect(() => {
-    if (!wanted || route.type === "admin") return;
+    if (!wanted) return;
     if (
       initialData?.property &&
       (propertyKey(initialData.property) === wanted ||
@@ -345,18 +335,6 @@ export default function App({ initialData = null, initialUrl = "" }) {
       </div>
     </form>
   );
-  if (route.type === "admin")
-    return (
-      <Suspense
-        fallback={
-          <main className="state" role="status">
-            Abriendo administración…
-          </main>
-        }
-      >
-        <AdminApp />
-      </Suspense>
-    );
   return (
     <>
       <SiteHeader

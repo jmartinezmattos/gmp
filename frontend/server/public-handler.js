@@ -168,7 +168,7 @@ export async function handlePublic(
       !properties.some((p) => slug(locality(p)) === route.slug)
     )
       status = 404;
-    if (route.type === "notfound" || route.type === "admin") status = 404;
+    if (route.type === "notfound") status = 404;
   } catch (e) {
     status = e.status === 404 ? 404 : 503;
     error = e.message || "El catálogo no está disponible.";

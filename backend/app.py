@@ -157,8 +157,14 @@ app.add_middleware(RequestLimitsMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        *os.getenv("ALLOWED_ORIGINS", "http://localhost:5175,http://127.0.0.1:5175").split(","),
+        *os.getenv(
+            "ALLOWED_ORIGINS",
+            "http://localhost:5175,http://127.0.0.1:5175,http://localhost:5176,http://127.0.0.1:5176",
+        ).split(","),
         "https://www.gmp.uy",
+        "https://admin.gmp.uy",
+        "http://localhost:5176",
+        "http://127.0.0.1:5176",
     ],
     allow_methods=["GET", "POST", "PUT", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],

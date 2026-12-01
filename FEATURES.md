@@ -1,7 +1,8 @@
-
 > Publicado: administración de barrios por departamento y ciudad, y controles para elegir qué datos se muestran en la ubicación de una propiedad. La migración `003_neighborhoods.sql` incorporó 22 ubicaciones iniciales editables y conservó el texto de las propiedades existentes. El backend `dpl_4w5Q4RHEHJw8UjgtL574aBdTprTs` y el frontend `dpl_F58m7CdpsV4emz8xHhUwLbeaktT8` están publicados; la API y la portada responden correctamente. Los nombres iniciales de Montevideo se basan en la [Intendencia de Montevideo](https://montevideo.gub.uy/sites/default/files/biblioteca/2023cvmibarrio.pdf) y Villamonte en la [Intendencia de Canelones](https://www.imcanelones.gub.uy/sites/default/files/pagina_sitio/archivos_adjuntos/decreto_0024_16._articulado_0.pdf). Centro de La Paz se incluye como zona comercial orientativa.
 
 # Funcionalidades de GMP
+
+> Preparado, pendiente de publicación: `frontend_admin/` es un proyecto independiente para el futuro subdominio `admin.gmp.uy`; el sitio público deja de incluir el acceso al panel. La versión actualmente publicada todavía usa el panel anterior.
 
 ## Refinamiento visual local de la portada
 

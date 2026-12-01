@@ -15,7 +15,7 @@ export default function Modal({ children, label, onClose, className = "" }) {
       ref={ref}
       aria-label={label}
       className={className}
-      onClick={(event) => {
+      onPointerDown={(event) => {
         const bounds = event.currentTarget.getBoundingClientRect();
         const clickedOutside =
           event.clientX < bounds.left ||

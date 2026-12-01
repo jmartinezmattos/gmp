@@ -3,8 +3,10 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import AdminNeighborhoods from "./AdminNeighborhoods.jsx";
-import { request } from "./api.js";
-vi.mock("./api.js", () => ({ request: vi.fn().mockResolvedValue({}) }));
+import { request } from "../../frontend/src/api.js";
+vi.mock("../../frontend/src/api.js", () => ({
+  request: vi.fn().mockResolvedValue({}),
+}));
 it("permite agregar, editar y eliminar barrios con la sesión administrativa", async () => {
   const user = userEvent.setup();
   const onRefresh = vi.fn();

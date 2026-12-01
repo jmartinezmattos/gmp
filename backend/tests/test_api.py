@@ -587,3 +587,25 @@ def test_local_branch_rejects_upload_to_production_storage(client, monkeypatch):
     )
     assert response.status_code == 503
     assert "rama de prueba" in response.json()["detail"]
+
+
+@pytest.mark.parametrize("origin", ["https://admin.gmp.uy", "http://127.0.0.1:5176"])
+def test_admin_frontend_origins_allow_authenticated_api_preflight(client, origin):
+    response = client.options(
+        "/api/admin/properties",
+        headers={
+            "Origin": origin,
+            "Access-Control-Request-Method": "GET",
+            "Access-Control-Request-Headers": "authorization",
+        },
+    )
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == origin
+
+
+def test_admin_frontend_origin_does_not_allow_unrelated_sites(client):
+    response = client.options(
+        "/api/admin/properties",
+        headers={"Origin": "https://example.com", "Access-Control-Request-Method": "GET"},
+    )
+    assert response.status_code == 400

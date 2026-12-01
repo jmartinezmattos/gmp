@@ -102,3 +102,10 @@ it("referencias y zonas inexistentes dan 404", async () => {
     404,
   );
 });
+
+it("no ofrece el panel administrativo desde el sitio público", async () => {
+  const home = await response("/");
+  expect(home.end.mock.calls[0][0]).not.toContain('href="/admin"');
+  const oldAdmin = await response("/admin");
+  expect(oldAdmin.writeHead.mock.calls[0][0]).toBe(404);
+});

@@ -17,3 +17,14 @@ if (typeof HTMLDialogElement !== "undefined") {
 if (typeof Element !== "undefined") Element.prototype.scrollIntoView = vi.fn();
 
 vi.stubEnv("VITE_CATALOG_SOURCE", "api");
+
+if (typeof window !== "undefined" && !window.matchMedia) {
+  Object.defineProperty(window, "matchMedia", {
+    configurable: true,
+    value: () => ({
+      matches: false,
+      addEventListener() {},
+      removeEventListener() {},
+    }),
+  });
+}

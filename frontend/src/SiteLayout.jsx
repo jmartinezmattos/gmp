@@ -1,13 +1,5 @@
 import React, { useState } from "react";
-import {
-  ArrowUpRight,
-  Instagram,
-  Mail,
-  MapPin,
-  Menu,
-  Phone,
-  X,
-} from "lucide-react";
+import { Instagram, Mail, MapPin, Menu, Phone, X } from "lucide-react";
 import InstagramSection from "./InstagramSection.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
 import instagram from "./data/instagram.json";
@@ -35,7 +27,9 @@ export function SiteHeader({ isHome, hidePhone = false }) {
     event.preventDefault();
     window.history.pushState(null, "", "#propietarios");
     target.scrollIntoView({
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
       block: "center",
     });
   };
@@ -128,13 +122,24 @@ export function ContactDetails({ showInstagram = true }) {
       )}
       <div className="contact-locations">
         {[
-          ["Sede Montevideo", "Br. Artigas 1522, Montevideo", "Bulevar Artigas 1522, Montevideo, Uruguay"],
-          ["Sede La Paz", "Batlle y Ordóñez 396, La Paz, Canelones", "José Batlle y Ordóñez 396, La Paz, Canelones, Uruguay"],
+          [
+            "Sede Montevideo",
+            "Br. Artigas 1522, Montevideo",
+            "Bulevar Artigas 1522, Montevideo, Uruguay",
+          ],
+          [
+            "Sede La Paz",
+            "Batlle y Ordóñez 396, La Paz, Canelones",
+            "José Batlle y Ordóñez 396, La Paz, Canelones, Uruguay",
+          ],
         ].map(([name, address, query]) => (
           <section className="contact-location" key={name}>
             <div className="contact-location-address">
               <MapPin size={18} aria-hidden="true" />
-              <span><strong>{name}</strong>{address}</span>
+              <span>
+                <strong>{name}</strong>
+                {address}
+              </span>
             </div>
             <iframe
               title={`Mapa de ${name}`}
@@ -142,7 +147,13 @@ export function ContactDetails({ showInstagram = true }) {
               loading="lazy"
               referrerPolicy="strict-origin-when-cross-origin"
             />
-            <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`} target="_blank" rel="noreferrer">Ver en Google Maps</a>
+            <a
+              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Ver en Google Maps
+            </a>
           </section>
         ))}
       </div>
@@ -178,9 +189,6 @@ export function SiteFooter({ showInstagram = false }) {
             </a>
           </div>
         )}
-        <a className="site-footer-admin" href="/admin">
-          Administración <ArrowUpRight size={14} aria-hidden="true" />
-        </a>
       </div>
     </footer>
   );

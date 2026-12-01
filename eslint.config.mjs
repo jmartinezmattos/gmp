@@ -16,7 +16,7 @@ export default [
     ],
   },
   {
-    files: ["frontend/**/*.{js,jsx}", "*.mjs"],
+    files: ["frontend/**/*.{js,jsx}", "frontend_admin/**/*.{js,jsx}", "*.mjs"],
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "module",

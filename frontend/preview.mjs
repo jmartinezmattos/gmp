@@ -58,20 +58,12 @@ const server = createServer(async (req, res) => {
       res.end();
       return;
     }
-    if (
-      url.pathname === "/admin" ||
-      (await stat(path).catch(() => null))?.isFile()
-    ) {
-      const file =
-        url.pathname === "/admin" ? resolve(root, "index.html") : path;
+    if ((await stat(path).catch(() => null))?.isFile()) {
       res.writeHead(200, {
-        "Content-Type": types[extname(file)] || "application/octet-stream",
+        "Content-Type": types[extname(path)] || "application/octet-stream",
         "Cache-Control": "no-store",
-        ...(url.pathname === "/admin"
-          ? { "X-Robots-Tag": "noindex, nofollow" }
-          : {}),
       });
-      res.end(await readFile(file));
+      res.end(await readFile(path));
       return;
     }
     await handlePublic(req, res, {

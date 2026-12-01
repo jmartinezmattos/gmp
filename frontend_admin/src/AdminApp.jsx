@@ -1,16 +1,21 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUp, X, Plus, Pencil, Trash2 } from "lucide-react";
-import "./style.css";
+import "../../frontend/src/style.css";
+import "../../frontend/src/fonts.css";
+import "../../frontend/src/commerce.css";
+import "../../frontend/src/theme.css";
 import AdminWorkspace from "./AdminWorkspace.jsx";
 import AdminNeighborhoods from "./AdminNeighborhoods.jsx";
 import AdminLocationEditor from "./AdminLocationEditor.jsx";
-import PropertyDetail from "./PropertyDetail.jsx";
-import PreviewDialog from "./Modal.jsx";
-import PropertyImage from "./PropertyImage.jsx";
-import { BrandMark } from "./SiteLayout.jsx";
-import ThemeToggle from "./ThemeToggle.jsx";
-import { API, request } from "./api.js";
-import { money, propertyImages } from "./property-utils.js";
+import PropertyDetail from "../../frontend/src/PropertyDetail.jsx";
+import PreviewDialog from "../../frontend/src/Modal.jsx";
+import PropertyImage from "../../frontend/src/PropertyImage.jsx";
+import { BrandMark } from "../../frontend/src/SiteLayout.jsx";
+import ThemeToggle from "../../frontend/src/ThemeToggle.jsx";
+import { API, request } from "../../frontend/src/api.js";
+import { money, propertyImages } from "../../frontend/src/property-utils.js";
+
+const publicSite = import.meta.env.VITE_PUBLIC_SITE_URL || "https://www.gmp.uy";
 
 const empty = {
   title: "",
@@ -362,7 +367,7 @@ export default function AdminApp() {
             <BrandMark />
           </div>
           <div className="admin-header-actions">
-            <a className="secondary" href="/">
+            <a className="secondary" href={publicSite}>
               Volver al sitio
             </a>
             {logged && (
@@ -549,7 +554,7 @@ export default function AdminApp() {
         >
           <PropertyDetail
             property={preview}
-            origin={location.origin}
+            origin={new URL(publicSite).origin}
             token={token}
             preview
           />
