@@ -140,9 +140,12 @@ app = FastAPI(
 app.add_middleware(RequestLimitsMiddleware)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=os.getenv("ALLOWED_ORIGINS", "http://localhost:5175,http://127.0.0.1:5175").split(
-        ","
-    ),
+    allow_origins=[
+        *os.getenv("ALLOWED_ORIGINS", "http://localhost:5175,http://127.0.0.1:5175").split(
+            ","
+        ),
+        "https://www.gmp.uy",
+    ],
     allow_methods=["GET", "POST", "PUT", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
 )

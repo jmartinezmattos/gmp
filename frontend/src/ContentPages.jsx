@@ -149,7 +149,7 @@ export function HomeSections({ config }) {
       </div>
       <section
         className="services"
-        id="nosotros"
+        id="servicios"
         aria-labelledby="services-title"
       >
         <div className="page-frame">

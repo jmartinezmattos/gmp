@@ -115,7 +115,7 @@ GMP está publicado en dos proyectos de Vercel conectados con Neon:
 | `gmp-frontend` | https://gmp-frontend-omega.vercel.app | `frontend/`, Vite                                  |
 | `gmp-backend`  | https://gmp-backend.vercel.app        | `backend/`, FastAPI con Python 3.13, región `cle1` |
 
-En producción, el frontend tiene `VITE_CATALOG_SOURCE=api` y `VITE_API_URL=https://gmp-backend.vercel.app`. El backend autoriza `ALLOWED_ORIGINS=https://gmp-frontend-omega.vercel.app`. Las credenciales de PostgreSQL y S3 y la clave administrativa son secretos exclusivos de `gmp-backend`; no se copiaron al frontend ni a los entornos de preview. `DATABASE_URL_UNPOOLED` permanece local para migraciones, que no se ejecutan al desplegar. No se usa SQLite ni filesystem efímero para guardar datos de producción.
+En producción, el frontend tiene `VITE_CATALOG_SOURCE=api` y `VITE_API_URL=https://gmp-backend.vercel.app`. El backend autoriza el origen configurado `https://gmp-frontend-omega.vercel.app` y el dominio público `https://www.gmp.uy`. El dominio `gmp.uy` redirige a `www.gmp.uy`. El 01/12/2026 se comprobó desde este último que una ficha abre y su API responde 200. Las credenciales de PostgreSQL y S3 y la clave administrativa son secretos exclusivos de `gmp-backend`; no se copiaron al frontend ni a los entornos de preview. `DATABASE_URL_UNPOOLED` permanece local para migraciones, que no se ejecutan al desplegar. No se usa SQLite ni filesystem efímero para guardar datos de producción.
 
 La vinculación local de ambos proyectos se guarda en `.vercel/repo.json`, ignorado por Git. Para volver a vincular este repositorio y construir despliegues de producción sin asignar aún sus dominios:
 

@@ -95,7 +95,7 @@ export function SiteHeader({ isHome, hidePhone = false }) {
           <a href={`${homePath}#propietarios`} onClick={goToOwners}>
             Propietarios
           </a>
-          <a href={`${homePath}#nosotros`} onClick={closeMenu}>
+          <a href={`${homePath}#servicios`} onClick={closeMenu}>
             Servicios
           </a>
           <a className="nav-contact" href="/#contacto" onClick={closeMenu}>
