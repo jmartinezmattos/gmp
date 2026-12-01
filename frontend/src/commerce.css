@@ -904,3 +904,138 @@
     grid-template-columns: 1fr;
   }
 }
+
+.admin-neighborhoods {
+  margin: var(--space-6) 0;
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--line);
+}
+.admin-neighborhoods h2 {
+  margin-top: var(--space-5);
+}
+.neighborhood-form,
+.location-editor-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  align-items: end;
+}
+.neighborhood-form label,
+.location-editor-fields > div > label:first-child {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.neighborhood-form input {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--control-line);
+  border-radius: 3px;
+  padding: 10px;
+  background: var(--surface);
+}
+.neighborhood-list {
+  margin-top: var(--space-5);
+}
+.neighborhood-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.neighborhood-table th,
+.neighborhood-table td {
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.neighborhood-table th {
+  font-size: 13px;
+}
+.neighborhood-actions {
+  white-space: nowrap;
+}
+.neighborhood-actions button + button {
+  margin-inline-start: var(--space-2);
+}
+.neighborhood-actions button {
+  min-height: 44px;
+  padding-inline: var(--space-3);
+}
+@media (max-width: 600px) {
+  .neighborhood-table thead tr,
+  .neighborhood-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .neighborhood-table th,
+  .neighborhood-table td {
+    min-width: 0;
+  }
+  .neighborhood-table tbody td {
+    border-bottom: 0;
+  }
+  .neighborhood-table tbody tr {
+    border-bottom: 1px solid var(--line);
+  }
+  .neighborhood-actions-heading {
+    display: none;
+  }
+  .neighborhood-table .neighborhood-actions {
+    grid-column: 1 / -1;
+  }
+}
+.property-location-editor {
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+}
+.property-location-editor p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.property-form .location-visibility {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: var(--space-2);
+}
+.property-form .location-visibility input {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  padding: 0;
+}
+@media (max-width: 600px) {
+  .neighborhood-form,
+  .location-editor-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.admin-header-actions .secondary {
+  min-height: 44px;
+  padding: 8px 12px;
+}
+.admin-header-actions .secondary[aria-pressed="true"] {
+  border-color: var(--brand-green);
+  background: var(--surface-strong);
+}
+.admin-header-actions .theme-toggle {
+  border: 1px solid var(--control-line);
+  background: var(--surface);
+  color: var(--brand-green);
+}
+.admin-header-actions .theme-toggle:hover {
+  background: var(--surface-strong);
+}
+@media (max-width: 700px) {
+  .admin-header-actions {
+    width: 100%;
+  }
+  .admin-header-actions .theme-toggle {
+    margin-inline-start: auto;
+  }
+}

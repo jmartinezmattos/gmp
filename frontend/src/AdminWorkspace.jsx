@@ -9,9 +9,8 @@ const statuses = [
   "Visita realizada",
   "Cerrada",
 ];
-export default function AdminWorkspace({ token }) {
-  const [open, setOpen] = useState(false),
-    [tab, setTab] = useState("inquiries"),
+export default function AdminWorkspace({ token, open }) {
+  const [tab, setTab] = useState("inquiries"),
     [data, setData] = useState(null),
     [error, setError] = useState(""),
     [loading, setLoading] = useState(false),
@@ -84,16 +83,12 @@ export default function AdminWorkspace({ token }) {
     .filter((row) => row.event === "lead_received")
     .reduce((total, row) => total + row.count, 0);
   return (
-    <section className="admin-workspace" aria-label="Consultas y actividad">
-      <button
-        className="secondary"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-      >
-        {open
-          ? "Cerrar consultas y actividad"
-          : "Consultas, métricas y actividad"}
-      </button>
+    <section
+      id="admin-consultas"
+      className="admin-workspace"
+      aria-label="Consultas y actividad"
+      hidden={!open}
+    >
       {open && (
         <>
           <h2>Consultas y actividad</h2>

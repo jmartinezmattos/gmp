@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, ArrowUp, X, Plus, Pencil, Trash2 } from "lucide-react";
 import "./style.css";
 import AdminWorkspace from "./AdminWorkspace.jsx";
+import AdminNeighborhoods from "./AdminNeighborhoods.jsx";
+import AdminLocationEditor from "./AdminLocationEditor.jsx";
 import PropertyDetail from "./PropertyDetail.jsx";
 import PreviewDialog from "./Modal.jsx";
 import PropertyImage from "./PropertyImage.jsx";
@@ -102,7 +104,24 @@ export default function AdminApp() {
     [deleteError, setDeleteError] = useState(""),
     [discardChanges, setDiscardChanges] = useState(false),
     [notice, setNotice] = useState(""),
-    [preview, setPreview] = useState(null);
+    [preview, setPreview] = useState(null),
+    [neighborhoods, setNeighborhoods] = useState([]),
+    [neighborhoodError, setNeighborhoodError] = useState(""),
+    [adminView, setAdminView] = useState("properties");
+  const loadNeighborhoods = useCallback(async () => {
+    try {
+      const result = await request("/api/admin/neighborhoods", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setNeighborhoods(result);
+      setNeighborhoodError("");
+    } catch (error) {
+      setNeighborhoodError(error.message);
+    }
+  }, [token]);
+  useEffect(() => {
+    if (logged && token) loadNeighborhoods();
+  }, [logged, token, loadNeighborhoods]);
   const newPropertyRef = useRef();
   const cancelDeleteRef = useRef();
   const cancelDiscardRef = useRef();
@@ -137,6 +156,9 @@ export default function AdminApp() {
     editorVersion.current += 1;
     activeLoad.current?.abort();
     setItems([]);
+    setNeighborhoods([]);
+    setNeighborhoodError("");
+    setAdminView("properties");
     setLoading(false);
     setError("");
     setNotice("");
@@ -210,6 +232,10 @@ export default function AdminApp() {
   async function save(e) {
     e.preventDefault();
     if (saving || uploading) return;
+    if (!form.location || form.location.trim().length < 3) {
+      setNotice("Seleccioná al menos una ubicación visible.");
+      return;
+    }
     const version = editorVersion.current;
     setSaving(true);
     setNotice("");
@@ -336,15 +362,43 @@ export default function AdminApp() {
             <BrandMark />
           </div>
           <div className="admin-header-actions">
-            <ThemeToggle />
-            <a className="text-link" href="/">
+            <a className="secondary" href="/">
               Volver al sitio
             </a>
+            {logged && (
+              <>
+                <button
+                  type="button"
+                  className="secondary"
+                  aria-pressed={adminView === "properties"}
+                  onClick={() => setAdminView("properties")}
+                >
+                  Administrar propiedades
+                </button>
+                <button
+                  type="button"
+                  className="secondary"
+                  aria-pressed={adminView === "neighborhoods"}
+                  onClick={() => setAdminView("neighborhoods")}
+                >
+                  Administrar barrios
+                </button>
+                <button
+                  type="button"
+                  className="secondary"
+                  aria-pressed={adminView === "workspace"}
+                  onClick={() => setAdminView("workspace")}
+                >
+                  Consultas
+                </button>
+              </>
+            )}
             {logged && (
               <button className="secondary" type="button" onClick={endSession}>
                 Cerrar sesión
               </button>
             )}
+            <ThemeToggle />
           </div>
         </div>
       </header>
@@ -354,20 +408,22 @@ export default function AdminApp() {
         id="admin-content"
         tabIndex={-1}
       >
-        <div className="section-head">
-          <h1>Administrar propiedades</h1>
-          {logged && (
-            <button
-              ref={newPropertyRef}
-              className="primary"
-              onClick={() => {
-                openEditor(empty);
-              }}
-            >
-              <Plus size={18} /> Nueva propiedad
-            </button>
-          )}
-        </div>
+        {(!logged || adminView === "properties") && (
+          <div className="section-head">
+            <h1>Administrar propiedades</h1>
+            {logged && (
+              <button
+                ref={newPropertyRef}
+                className="primary"
+                onClick={() => {
+                  openEditor(empty);
+                }}
+              >
+                <Plus size={18} /> Nueva propiedad
+              </button>
+            )}
+          </div>
+        )}
         {!logged && (
           <form className="login" onSubmit={loginAdmin}>
             <label>
@@ -406,8 +462,26 @@ export default function AdminApp() {
           onRetry={token ? () => load(token) : undefined}
         />
         {notice && !form && <p role="status">{notice}</p>}
-        {logged && <AdminWorkspace token={token} />}
         {logged && (
+          <AdminWorkspace token={token} open={adminView === "workspace"} />
+        )}
+        {logged && (
+          <AdminNeighborhoods
+            token={token}
+            rows={neighborhoods}
+            open={adminView === "neighborhoods"}
+            onRefresh={loadNeighborhoods}
+          />
+        )}
+        {logged && neighborhoodError && (
+          <p role="alert">
+            No se pudieron cargar los barrios: {neighborhoodError}{" "}
+            <button type="button" onClick={loadNeighborhoods}>
+              Reintentar
+            </button>
+          </p>
+        )}
+        {logged && adminView === "properties" && (
           <div className="admin-list">
             {items.map((p) => (
               <article key={p.id}>
@@ -490,9 +564,14 @@ export default function AdminApp() {
           <form className="property-form" onSubmit={save}>
             <p className="eyebrow">ADMINISTRACIÓN</p>
             <h2>{form.id ? "Editar propiedad" : "Nueva propiedad"}</h2>
+            <AdminLocationEditor
+              form={form}
+              onChange={setForm}
+              neighborhoods={neighborhoods}
+              disabled={saving}
+            />
             {[
               ["title", "Título", "text"],
-              ["location", "Ubicación (texto de publicación)", "text"],
               ["price", "Precio", "number"],
               ["area", "Superficie (m²)", "number"],
               ["bedrooms", "Dormitorios", "number"],
@@ -541,17 +620,13 @@ export default function AdminApp() {
             <details className="editor-additional">
               <summary>Datos comerciales, ubicación y multimedia</summary>
               <p>
-                Completá únicamente datos confirmados. Ubicación conserva el
-                texto original; localidad y barrio son campos diferentes. Una
-                ubicación aproximada se redondea antes de publicarse. Vendidas y
-                alquiladas salen del catálogo público.
+                Completá únicamente datos confirmados. Una ubicación aproximada
+                se redondea antes de publicarse. Vendidas y alquiladas salen del
+                catálogo público.
               </p>
               <div className="editor-extra-fields">
                 {[
                   ["reference", "Referencia comercial", "text"],
-                  ["department", "Departamento", "text"],
-                  ["city", "Localidad / ciudad", "text"],
-                  ["neighborhood", "Barrio confirmado (opcional)", "text"],
                   [
                     "garage",
                     "Cantidad de garajes (vacío si no está confirmado)",

@@ -1,3 +1,6 @@
+
+> Publicado: administración de barrios por departamento y ciudad, y controles para elegir qué datos se muestran en la ubicación de una propiedad. La migración `003_neighborhoods.sql` incorporó 22 ubicaciones iniciales editables y conservó el texto de las propiedades existentes. El backend `dpl_4w5Q4RHEHJw8UjgtL574aBdTprTs` y el frontend `dpl_F58m7CdpsV4emz8xHhUwLbeaktT8` están publicados; la API y la portada responden correctamente. Los nombres iniciales de Montevideo se basan en la [Intendencia de Montevideo](https://montevideo.gub.uy/sites/default/files/biblioteca/2023cvmibarrio.pdf) y Villamonte en la [Intendencia de Canelones](https://www.imcanelones.gub.uy/sites/default/files/pagina_sitio/archivos_adjuntos/decreto_0024_16._articulado_0.pdf). Centro de La Paz se incluye como zona comercial orientativa.
+
 # GMP · Gonzalo Martínez Propiedades
 
 Sitio de GMP con React/Vite y FastAPI/SQLAlchemy. Conserva **9 propiedades reales y 45 fotografías** importadas del sitio original el 26/11/2026. Precios, referencias, fuentes, descripciones y características corresponden a esas publicaciones; no hay sincronización automática con el sitio anterior ni con portales.
@@ -191,3 +194,7 @@ Para repetir la comprobación pública:
 ```powershell
 .venv/Scripts/python -m backend.verify_neon --base-url https://gmp-backend.vercel.app
 ```
+
+### Rama de prueba local para barrios
+
+La API local puede usar una rama de Neon mediante `.env.local-branch`, ignorado por Git. `npm run dev:backend` prioriza ese archivo para la base de datos y mantiene el resto de la configuración del servidor. La rama `prueba-barrios-local` tiene aplicada la migración 003 y 22 ubicaciones iniciales; es una copia de los datos existentes, aislada de los cambios posteriores de producción. Mientras está configurada, la carga de fotos se deshabilita para evitar escrituras en el almacenamiento de producción; las fotos existentes siguen disponibles. Quitar ese archivo desactiva la configuración de prueba en el próximo inicio. Producción tiene aplicada la migración 003.

@@ -25,6 +25,7 @@ from sqlalchemy import (
     create_engine,
     select,
 )
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import (
     Session,
     selectinload,
@@ -40,7 +41,7 @@ if __package__:
         public_dict,
         validate_property_extensions,
     )
-    from .models import AdminUser, AuditEvent, Property, PropertyImage
+    from .models import AdminUser, AuditEvent, Neighborhood, Property, PropertyImage
     from .models import Base as Base
 else:
     # Vercel imports app.py directly from the configured backend root.
@@ -52,7 +53,7 @@ else:
         public_dict,
         validate_property_extensions,
     )
-    from models import AdminUser, AuditEvent, Property, PropertyImage
+    from models import AdminUser, AuditEvent, Neighborhood, Property, PropertyImage
     from models import Base as Base
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -111,6 +112,9 @@ class PropertyInput(BaseModel):
     department: str | None = Field(default=None, max_length=80)
     city: str | None = Field(default=None, max_length=80)
     neighborhood: str | None = Field(default=None, max_length=100)
+    showDepartment: bool | None = None
+    showCity: bool | None = None
+    showNeighborhood: bool | None = None
     garage: int | None = Field(default=None, ge=0, le=100)
     commonExpenses: Decimal | None = Field(default=None, ge=0, le=999999999, decimal_places=2)
     expensesCurrency: Literal["USD", "UYU"] = "UYU"
@@ -124,6 +128,18 @@ class PropertyInput(BaseModel):
     videoUrl: str | None = Field(default=None, max_length=2048)
     tourUrl: str | None = Field(default=None, max_length=2048)
     planUrl: str | None = Field(default=None, max_length=2048)
+
+
+class NeighborhoodInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    department: str = Field(min_length=1, max_length=80)
+    city: str = Field(min_length=1, max_length=80)
+    name: str = Field(min_length=1, max_length=100)
+
+
+class NeighborhoodOutput(NeighborhoodInput):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
 
 
 class PropertyOutput(PropertyInput):
@@ -141,9 +157,7 @@ app.add_middleware(RequestLimitsMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        *os.getenv("ALLOWED_ORIGINS", "http://localhost:5175,http://127.0.0.1:5175").split(
-            ","
-        ),
+        *os.getenv("ALLOWED_ORIGINS", "http://localhost:5175,http://127.0.0.1:5175").split(","),
         "https://www.gmp.uy",
     ],
     allow_methods=["GET", "POST", "PUT", "DELETE"],
@@ -318,6 +332,78 @@ def admin_properties(session: Session = Depends(db)):
     ).all()
 
 
+@app.get(
+    "/api/admin/neighborhoods",
+    dependencies=[Depends(admin)],
+    response_model=list[NeighborhoodOutput],
+)
+def list_neighborhoods(session: Session = Depends(db)):
+    return session.scalars(
+        select(Neighborhood).order_by(Neighborhood.department, Neighborhood.city, Neighborhood.name)
+    ).all()
+
+
+def save_neighborhood(session, item, payload, actor, action):
+    for key, value in payload.model_dump().items():
+        setattr(item, key, value)
+    session.add(item)
+    try:
+        session.flush()
+        session.add(
+            AuditEvent(
+                actor=actor, action=action, reference=item.id, fields=["department", "city", "name"]
+            )
+        )
+        session.commit()
+    except IntegrityError:
+        session.rollback()
+        raise HTTPException(409, "Ya existe ese barrio en la ciudad y departamento indicados")
+    session.refresh(item)
+    return item
+
+
+@app.post(
+    "/api/admin/neighborhoods",
+    dependencies=[Depends(admin)],
+    response_model=NeighborhoodOutput,
+    status_code=201,
+)
+def create_neighborhood(
+    payload: NeighborhoodInput, session: Session = Depends(db), actor: str = Depends(admin)
+):
+    return save_neighborhood(session, Neighborhood(), payload, actor, "neighborhood_created")
+
+
+@app.put(
+    "/api/admin/neighborhoods/{item_id}",
+    dependencies=[Depends(admin)],
+    response_model=NeighborhoodOutput,
+)
+def update_neighborhood(
+    item_id: str,
+    payload: NeighborhoodInput,
+    session: Session = Depends(db),
+    actor: str = Depends(admin),
+):
+    item = session.get(Neighborhood, item_id)
+    if not item:
+        raise HTTPException(404, "Barrio no encontrado")
+    return save_neighborhood(session, item, payload, actor, "neighborhood_updated")
+
+
+@app.delete("/api/admin/neighborhoods/{item_id}", dependencies=[Depends(admin)], status_code=204)
+def delete_neighborhood(item_id: str, session: Session = Depends(db), actor: str = Depends(admin)):
+    item = session.get(Neighborhood, item_id)
+    if not item:
+        raise HTTPException(404, "Barrio no encontrado")
+    session.add(
+        AuditEvent(actor=actor, action="neighborhood_deleted", reference=item.id, fields=[])
+    )
+    session.delete(item)
+    session.commit()
+    return Response(status_code=204)
+
+
 def valid_image(value):
     if value.startswith("/api/images/"):
         from uuid import UUID
@@ -339,6 +425,21 @@ def valid_image(value):
 
 def apply_property(item, payload):
     validate_property_extensions(payload)
+    flags = (payload.showCity, payload.showNeighborhood, payload.showDepartment)
+    if any(flag is not None for flag in flags):
+        parts = [
+            value.strip()
+            for enabled, value in zip(
+                flags, (payload.city, payload.neighborhood, payload.department), strict=True
+            )
+            if enabled and value and value.strip()
+        ]
+        location = ", ".join(dict.fromkeys(parts))
+        if len(location) < 3 or len(location) > 160:
+            raise HTTPException(
+                422, "Eleg? al menos una ubicaci?n visible de hasta 160 caracteres."
+            )
+        payload = payload.model_copy(update={"location": location})
     urls = list(dict.fromkeys([payload.image, *payload.images]))
     if len(urls) > 100:
         raise HTTPException(422, "Máximo 100 fotos por propiedad")
@@ -457,6 +558,8 @@ def storage():
 
 @app.post("/api/admin/images", dependencies=[Depends(admin)])
 async def upload(request: Request, file: UploadFile = File(...), session: Session = Depends(db)):
+    if os.getenv("GMP_LOCAL_BRANCH") == "1":
+        raise HTTPException(503, "La carga de fotos est? deshabilitada en la rama de prueba local.")
     enforce_limit(session, request, "upload", 100, 3600)
     content = await file.read(4 * 1024 * 1024 + 1)
     if len(content) > 4 * 1024 * 1024:

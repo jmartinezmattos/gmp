@@ -241,15 +241,33 @@ export default function App({ initialData = null, initialUrl = "" }) {
       location.pathname + catalogUrl(filters).slice(1) + location.hash,
     );
   }
-  const locations = [...new Set(items.map(locality))]
-    .filter(Boolean)
-    .sort((a, b) => a.localeCompare(b, "es"));
+  const publishedItems = items.filter(
+    (property) =>
+      property.published &&
+      !["Vendida", "Alquilada"].includes(property.availability),
+  );
+  const localities = [...new Set(publishedItems.map(locality))].filter(Boolean);
   const zone =
     route.type === "zone"
-      ? locations.find((value) => slug(value) === route.slug)
+      ? localities.find((value) => slug(value) === route.slug)
       : null;
   const baseItems =
-    route.type === "zone" ? items.filter((p) => locality(p) === zone) : items;
+    route.type === "zone"
+      ? publishedItems.filter((p) => locality(p) === zone)
+      : publishedItems;
+  const locations = [
+    ...new Set(
+      baseItems.flatMap((property) => [
+        locality(property),
+        property.neighborhood,
+      ]),
+    ),
+  ]
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b, "es"));
+  const availableKinds = [
+    ...new Set(baseItems.map((property) => property.kind)),
+  ];
   const validation = filterError(filters);
   const visible = validation ? [] : filterProperties(baseItems, filters);
   const noPage =
@@ -297,6 +315,7 @@ export default function App({ initialData = null, initialUrl = "" }) {
       <div className="search-fields">
         <div className="search-kind">
           <PropertyKindField
+            availableKinds={availableKinds}
             value={filters.kind}
             onChange={(value) => change("kind", value)}
           />

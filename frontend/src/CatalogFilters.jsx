@@ -27,7 +27,7 @@ function SelectField({ label, icon: Icon, value, onChange, options, active }) {
   );
 }
 
-export function PropertyKindField({ value, onChange }) {
+export function PropertyKindField({ value, onChange, availableKinds }) {
   const kinds = [
     ["Casa", "Casas"],
     ["Apartamento", "Apartamentos"],
@@ -50,28 +50,30 @@ export function PropertyKindField({ value, onChange }) {
       </summary>
       <fieldset className="kind-options">
         <legend className="sr-only">Tipos de propiedad</legend>
-        {kinds.map(([kind, label]) => (
-          <label key={kind}>
-            <input
-              type="checkbox"
-              checked={selected.includes(kind)}
-              onChange={(event) => {
-                const next = event.target.checked
-                  ? [...selected, kind]
-                  : selected.filter((item) => item !== kind);
-                onChange(
-                  next.length
-                    ? kinds
-                        .map(([item]) => item)
-                        .filter((item) => next.includes(item))
-                        .join(",")
-                    : "Todos",
-                );
-              }}
-            />
-            {label}
-          </label>
-        ))}
+        {kinds
+          .filter(([kind]) => availableKinds.includes(kind))
+          .map(([kind, label]) => (
+            <label key={kind}>
+              <input
+                type="checkbox"
+                checked={selected.includes(kind)}
+                onChange={(event) => {
+                  const next = event.target.checked
+                    ? [...selected, kind]
+                    : selected.filter((item) => item !== kind);
+                  onChange(
+                    next.length
+                      ? kinds
+                          .map(([item]) => item)
+                          .filter((item) => next.includes(item))
+                          .join(",")
+                      : "Todos",
+                  );
+                }}
+              />
+              {label}
+            </label>
+          ))}
       </fieldset>
     </details>
   );

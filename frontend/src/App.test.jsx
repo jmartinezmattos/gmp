@@ -80,17 +80,26 @@ beforeEach(() => {
               expires_in: 3600,
               username: "gmp",
             }
-          : url === "/api/site-config"
-            ? { leadsEnabled: false, retentionDays: 90 }
-            : url.startsWith("/api/properties/")
-              ? structuredClone(
-                  samples.find(
-                    (p) =>
-                      p.id === url.split("/").at(-1) ||
-                      p.reference === url.split("/").at(-1),
-                  ),
-                )
-              : structuredClone(samples),
+          : url === "/api/admin/neighborhoods"
+            ? [
+                {
+                  id: "pocitos",
+                  department: "Montevideo",
+                  city: "Montevideo",
+                  name: "Pocitos",
+                },
+              ]
+            : url === "/api/site-config"
+              ? { leadsEnabled: false, retentionDays: 90 }
+              : url.startsWith("/api/properties/")
+                ? structuredClone(
+                    samples.find(
+                      (p) =>
+                        p.id === url.split("/").at(-1) ||
+                        p.reference === url.split("/").at(-1),
+                    ),
+                  )
+                : structuredClone(samples),
     })),
   );
 });
@@ -266,13 +275,34 @@ it("permite al administrador publicar y editar una propiedad sin persistir su to
     "test-admin-token-with-more-than-32-characters",
   );
   await user.click(screen.getByRole("button", { name: "Ingresar" }));
+  const neighborhoodsButton = await screen.findByRole("button", {
+    name: "Administrar barrios",
+  });
+  expect(
+    within(screen.getByRole("banner")).getByRole("button", {
+      name: "Consultas",
+    }),
+  ).toBeInTheDocument();
+  await user.click(neighborhoodsButton);
+  expect(
+    screen.getByRole("heading", { name: "Administrar barrios" }),
+  ).toBeVisible();
+  expect(
+    screen.queryByRole("button", { name: "Nueva propiedad" }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("button", { name: "Editar Casa luminosa en Pocitos" }),
+  ).not.toBeInTheDocument();
+  await user.click(
+    screen.getByRole("button", { name: "Administrar propiedades" }),
+  );
   await user.click(
     await screen.findByRole("button", { name: "Nueva propiedad" }),
   );
   const dialog = screen.getByRole("dialog", { name: "Nueva propiedad" });
+  await user.selectOptions(within(dialog).getByLabelText("Barrio"), "pocitos");
   for (const [label, value] of [
     ["Título", "Nueva casa de prueba"],
-    ["Ubicación (texto de publicación)", "Pocitos, Montevideo"],
     ["Precio", "150000"],
     ["Superficie (m²)", "80"],
     ["Descripción", "Casa de prueba para verificar publicación."],
@@ -715,4 +745,53 @@ it("permite ordenar, cambiar operación y abrir el menú de navegación", async 
     "aria-expanded",
     "false",
   );
+});
+
+it("ofrece solo tipos y ubicaciones de propiedades publicadas disponibles", async () => {
+  const user = userEvent.setup();
+  render(
+    <App
+      initialData={{
+        properties: [
+          { ...samples[0], city: "Montevideo", neighborhood: "Pocitos" },
+          {
+            ...samples[1],
+            kind: "Local",
+            city: "Ciudad oculta",
+            neighborhood: "Barrio oculto",
+            published: false,
+          },
+          {
+            ...samples[2],
+            kind: "Terreno",
+            city: "Ciudad vendida",
+            availability: "Vendida",
+          },
+        ],
+      }}
+    />,
+  );
+  await user.click(screen.getByText("Tipo de propiedad"));
+  expect(screen.getByRole("checkbox", { name: "Casas" })).toBeInTheDocument();
+  expect(
+    screen.queryByRole("checkbox", { name: "Locales" }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("checkbox", { name: "Terrenos" }),
+  ).not.toBeInTheDocument();
+  await user.click(
+    screen.getByText("Ubicación", { selector: ".kind-picker-label" }),
+  );
+  expect(
+    screen.getByRole("checkbox", { name: "Montevideo" }),
+  ).toBeInTheDocument();
+  expect(screen.getByRole("checkbox", { name: "Pocitos" })).toBeInTheDocument();
+  expect(
+    screen.queryByRole("checkbox", { name: "Barrio oculto" }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("checkbox", { name: "Ciudad vendida" }),
+  ).not.toBeInTheDocument();
+  await user.click(screen.getByRole("checkbox", { name: "Pocitos" }));
+  expect(screen.getAllByRole("article")).toHaveLength(1);
 });

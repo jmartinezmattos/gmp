@@ -4,7 +4,17 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from uuid import uuid4
 
-from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Integer, Numeric, String, Text
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    DateTime,
+    ForeignKey,
+    Integer,
+    Numeric,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -21,6 +31,15 @@ class AdminUser(Base):
     failed_attempts: Mapped[int] = mapped_column(Integer, default=0)
     locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     token_version: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class Neighborhood(Base):
+    __tablename__ = "neighborhoods"
+    __table_args__ = (UniqueConstraint("department", "city", "name", name="uq_neighborhood_place"),)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
+    department: Mapped[str] = mapped_column(String(80))
+    city: Mapped[str] = mapped_column(String(80))
+    name: Mapped[str] = mapped_column(String(100))
 
 
 class Property(Base):
@@ -50,6 +69,9 @@ class Property(Base):
     department: Mapped[str | None] = mapped_column(String(80), nullable=True)
     city: Mapped[str | None] = mapped_column(String(80), nullable=True)
     neighborhood: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    showDepartment: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    showCity: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    showNeighborhood: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
     garage: Mapped[int | None] = mapped_column(Integer, nullable=True)
     commonExpenses: Mapped[Decimal | None] = mapped_column(Numeric(14, 2), nullable=True)
     expensesCurrency: Mapped[str] = mapped_column(String(3), default="UYU")

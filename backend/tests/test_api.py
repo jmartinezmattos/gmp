@@ -537,3 +537,53 @@ def test_real_catalog_import_is_idempotent_and_preserves_edits(client, monkeypat
         importer.import_catalog()
     assert client.get("/api/properties").json()[0]["title"] == item["title"]
     iterator.close()
+
+
+def test_neighborhood_management_and_location_visibility(client):
+    neighborhood = {"department": "Montevideo", "city": "Montevideo", "name": "Pocitos"}
+    assert client.get("/api/admin/neighborhoods").status_code == 401
+    assert client.post("/api/admin/neighborhoods", json=neighborhood).status_code == 401
+    created = client.post("/api/admin/neighborhoods", json=neighborhood, headers=AUTH)
+    assert created.status_code == 201
+    key = created.json()["id"]
+    assert (
+        client.post("/api/admin/neighborhoods", json=neighborhood, headers=AUTH).status_code == 409
+    )
+    assert client.get("/api/admin/neighborhoods", headers=AUTH).json()[0]["name"] == "Pocitos"
+    payload = {
+        **PAYLOAD,
+        "department": "Montevideo",
+        "city": "Montevideo",
+        "neighborhood": "Pocitos",
+        "showDepartment": False,
+        "showCity": True,
+        "showNeighborhood": True,
+        "published": True,
+    }
+    prop = client.post("/api/admin/properties", json=payload, headers=AUTH)
+    assert prop.status_code == 201, prop.text
+    assert prop.json()["location"] == "Montevideo, Pocitos"
+    assert client.get("/api/catalog").json()[0]["location"] == "Montevideo, Pocitos"
+    assert (
+        client.put(
+            f"/api/admin/neighborhoods/{key}",
+            json={**neighborhood, "name": "Pocitos Nuevo"},
+            headers=AUTH,
+        ).status_code
+        == 200
+    )
+    assert client.delete(f"/api/admin/neighborhoods/{key}", headers=AUTH).status_code == 204
+    assert client.get("/api/catalog").json()[0]["location"] == "Montevideo, Pocitos"
+    invalid = {**payload, "showCity": False, "showNeighborhood": False}
+    assert client.post("/api/admin/properties", json=invalid, headers=AUTH).status_code == 422
+
+
+def test_local_branch_rejects_upload_to_production_storage(client, monkeypatch):
+    monkeypatch.setenv("GMP_LOCAL_BRANCH", "1")
+    response = client.post(
+        "/api/admin/images",
+        headers=AUTH,
+        files={"file": ("foto.jpg", b"test", "image/jpeg")},
+    )
+    assert response.status_code == 503
+    assert "rama de prueba" in response.json()["detail"]
