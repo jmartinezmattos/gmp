@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import {
   ArrowDown,
   ClipboardList,
@@ -15,28 +15,33 @@ import { ownerMessage, whatsapp } from "./property-utils.js";
 const services = [
   {
     title: "Ventas",
-    description: "Gestión de compraventas de inmuebles.",
+    description: "Te acompañamos en la compraventa de tu propiedad, desde la búsqueda o publicación hasta la coordinación de visitas y los pasos de la operación.",
     Icon: Home,
   },
   {
     title: "Alquileres",
-    description: "Publicación de inmuebles y coordinación de visitas.",
+    description: "Te ayudamos a encontrar un lugar para alquilar o a ofrecer tu propiedad, con atención a tus necesidades y coordinación de visitas.",
     Icon: KeyRound,
   },
   {
     title: "Tasaciones",
-    description: "Estimación del valor de mercado de un inmueble.",
+    description: "Evaluamos las características y ubicación de tu inmueble para orientarte sobre su valor en el mercado de venta o alquiler.",
     Icon: Ruler,
   },
   {
     title: "Administración",
-    description: "Gestión y seguimiento de alquileres.",
+    description: "Nos ocupamos de la gestión y el seguimiento de tu alquiler, acompañándote en las consultas que puedan surgir durante el arrendamiento.",
     Icon: ClipboardList,
   },
   {
     title: "Asesoramiento",
-    description: "Orientación para comprar, vender o alquilar.",
+    description: "Escuchamos tus planes y te orientamos para que puedas tomar decisiones informadas al comprar, vender o alquilar una propiedad.",
     Icon: Handshake,
+  },
+  {
+    title: "Encontramos tu lugar",
+    description: "Nos contás qué estás buscando y exploramos el mercado para acercarte opciones que se ajusten a tus necesidades y proyectos.",
+    Icon: Home,
   },
 ];
 
@@ -73,6 +78,23 @@ export function HomeIntro() {
 }
 
 export function HomeSections({ config }) {
+  const servicesRef = useRef(null);
+
+  useEffect(() => {
+    if (!window.IntersectionObserver || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const cards = servicesRef.current?.querySelectorAll("li") ?? [];
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        entry.target.dataset.revealed = String(entry.isIntersecting);
+      });
+    }, { threshold: 0.25 });
+    cards.forEach((card) => {
+      card.dataset.revealed = "false";
+      observer.observe(card);
+    });
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <>
       <section
@@ -117,7 +139,7 @@ export function HomeSections({ config }) {
         <h2 className="home-heading" id="services-title">
           Nuestros servicios
         </h2>
-        <ul className="service-list">
+        <ul className="service-list" ref={servicesRef}>
           {services.map((service) => (
             <li key={service.title}>
               <service.Icon size={22} strokeWidth={1.5} aria-hidden="true" />
