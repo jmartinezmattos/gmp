@@ -26,7 +26,15 @@ export function readCatalogUrl(search = location.search) {
   const filters = { ...defaults };
   for (const key of Object.keys(filters)) {
     const value = params.get(key);
-    if (options[key]?.includes(value)) filters[key] = value;
+    if (key === "kind" && value && value !== "Todos") {
+      const selected = [...new Set(value.split(","))];
+      if (
+        selected.every(
+          (kind) => options.kind.includes(kind) && kind !== "Todos",
+        )
+      )
+        filters.kind = selected.join(",");
+    } else if (options[key]?.includes(value)) filters[key] = value;
     else if (["neighborhood", "query"].includes(key) && value)
       filters[key] = value.trim().slice(0, 160);
     else if (

@@ -56,7 +56,7 @@ export function filterProperties(items, filters) {
       p.published &&
       !["Vendida", "Alquilada"].includes(p.availability) &&
       (operation === "Todas" || p.operation === operation) &&
-      (kind === "Todos" || p.kind === kind) &&
+      (kind === "Todos" || kind.split(",").includes(p.kind)) &&
       (neighborhood === "Todos" ||
         locality(p) === neighborhood ||
         p.neighborhood === neighborhood) &&

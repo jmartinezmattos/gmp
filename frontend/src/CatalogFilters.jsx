@@ -28,20 +28,50 @@ function SelectField({ label, icon: Icon, value, onChange, options, active }) {
 }
 
 export function PropertyKindField({ value, onChange }) {
+  const kinds = [
+    ["Casa", "Casas"],
+    ["Apartamento", "Apartamentos"],
+    ["Terreno", "Terrenos"],
+    ["Local", "Locales"],
+  ];
+  const selected = value === "Todos" ? [] : value.split(",");
   return (
-    <SelectField
-      label="Tipo de propiedad"
-      value={value}
-      onChange={onChange}
-      active={value !== defaults.kind}
-      options={[
-        ["Todos", "Todos los tipos"],
-        ...["Apartamento", "Casa", "Terreno", "Local"].map((kind) => [
-          kind,
-          kind,
-        ]),
-      ]}
-    />
+    <details className="kind-picker">
+      <summary aria-label="Tipos de propiedad">
+        {selected.length
+          ? kinds
+              .filter(([kind]) => selected.includes(kind))
+              .map(([, label]) => label)
+              .join(", ")
+          : "Tipo de propiedad"}
+        <ChevronDown size={18} aria-hidden="true" />
+      </summary>
+      <fieldset className="kind-options">
+        <legend className="sr-only">Tipos de propiedad</legend>
+        {kinds.map(([kind, label]) => (
+          <label key={kind}>
+            <input
+              type="checkbox"
+              checked={selected.includes(kind)}
+              onChange={(event) => {
+                const next = event.target.checked
+                  ? [...selected, kind]
+                  : selected.filter((item) => item !== kind);
+                onChange(
+                  next.length
+                    ? kinds
+                        .map(([item]) => item)
+                        .filter((item) => next.includes(item))
+                        .join(",")
+                    : "Todos",
+                );
+              }}
+            />
+            {label}
+          </label>
+        ))}
+      </fieldset>
+    </details>
   );
 }
 
@@ -93,9 +123,6 @@ export default function CatalogFilters({
         role="group"
         aria-label="Filtrar propiedades"
       >
-        <div className="panel-kind">
-          <PropertyKindField value={filters.kind} onChange={change("kind")} />
-        </div>
         <SelectField
           label="Ubicación"
           icon={MapPin}
@@ -241,16 +268,19 @@ export default function CatalogFilters({
           >
             {toggleContent}
           </button>
-          <select
-            className="catalog-sort"
-            aria-label="Ordenar"
-            value={filters.sort}
-            onChange={(e) => onChange("sort", e.target.value)}
-          >
-            <option value="destacadas">Ordenar</option>
-            <option value="menor">Menor precio</option>
-            <option value="mayor">Mayor precio</option>
-          </select>
+          <span className="catalog-sort-wrap">
+            <select
+              className="catalog-sort"
+              aria-label="Ordenar"
+              value={filters.sort}
+              onChange={(e) => onChange("sort", e.target.value)}
+            >
+              <option value="destacadas">Ordenar</option>
+              <option value="menor">Menor precio</option>
+              <option value="mayor">Mayor precio</option>
+            </select>
+            <ChevronDown size={18} aria-hidden="true" />
+          </span>
         </div>
       </div>
       <div id={panelId} hidden={!expanded}>

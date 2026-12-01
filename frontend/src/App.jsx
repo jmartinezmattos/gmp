@@ -6,7 +6,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { MapPin, MessageCircle, Search } from "lucide-react";
+import { MessageCircle, Search } from "lucide-react";
 import "./style.css";
 import "./fonts.css";
 import "./commerce.css";
@@ -311,7 +311,7 @@ export default function App({ initialData = null, initialUrl = "" }) {
                 </p>
               </div>
             )}
-            <div ref={catalogControls}>
+            <div ref={catalogControls} className="catalog-controls">
               <form
                 className="catalog-search"
                 role="search"
@@ -348,21 +348,23 @@ export default function App({ initialData = null, initialUrl = "" }) {
                       onChange={(value) => change("kind", value)}
                     />
                   </div>
-                  <label>
-                    <span>{searchLabel}</span>
-                    <span className="input-icon">
-                      <MapPin size={19} aria-hidden="true" />
+                  <div className="catalog-query">
+                    <label className="sr-only" htmlFor="catalog-query">
+                      {searchLabel}
+                    </label>
+                    <div className="catalog-query-control">
                       <input
+                        id="catalog-query"
                         placeholder={searchLabel}
                         maxLength={160}
                         value={draftQuery}
                         onChange={(e) => setDraftQuery(e.target.value)}
                       />
-                    </span>
-                  </label>
-                  <button className="primary" type="submit">
-                    <Search size={18} aria-hidden="true" /> Buscar
-                  </button>
+                      <button type="submit" aria-label="Buscar propiedades">
+                        <Search size={19} aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </form>
               <CatalogFilters
