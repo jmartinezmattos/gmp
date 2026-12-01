@@ -4,7 +4,7 @@ import instagram from "./data/instagram.json";
 export default function InstagramSection() {
   return (
     <section
-      className="page-frame instagram-section"
+      className="instagram-section"
       id="instagram"
       aria-labelledby="instagram-title"
     >

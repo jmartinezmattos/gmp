@@ -128,7 +128,15 @@ export function ContactDetails({ showInstagram = true }) {
 export function SiteFooter({ showInstagram = false }) {
   return (
     <footer className={showInstagram ? "footer-with-instagram" : undefined}>
-      {showInstagram && <InstagramSection />}
+      <div className="page-frame footer-community">
+        <div className="ciu-membership">
+          <a href="https://ciu.org.uy/" target="_blank" rel="noreferrer">
+            <img src="/images/ciu-logo.png" alt="" width="192" height="90" />
+            <span>Socio de la Cámara Inmobiliaria Uruguaya</span>
+          </a>
+        </div>
+        {showInstagram && <InstagramSection />}
+      </div>
       <div className="page-frame site-footer-row">
         <a
           className="brand"

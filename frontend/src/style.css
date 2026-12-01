@@ -899,11 +899,10 @@ h2 {
 }
 .instagram-section {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
+  grid-template-columns: minmax(0, auto) minmax(0, 360px);
   align-items: center;
   gap: var(--space-5);
-  padding: var(--space-5) 0;
-  border-bottom: 1px solid var(--line-on-green);
+  min-width: 0;
 }
 .instagram-heading h2 {
   margin: 0;
@@ -954,7 +953,6 @@ h2 {
   .instagram-section {
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;
-    padding: 20px 0;
   }
   .instagram-gallery {
     justify-self: start;
@@ -968,6 +966,51 @@ footer button:focus-visible {
 footer {
   background: var(--deep-green);
   color: #fff;
+}
+.footer-community {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  align-items: center;
+  gap: var(--space-5);
+  padding-block: var(--space-5);
+  border-bottom: 1px solid var(--line-on-green);
+}
+.ciu-membership { min-width: 0; }
+.footer-community .instagram-section {
+  border-left: 1px solid var(--line-on-green);
+  padding-left: var(--space-5);
+}
+.ciu-membership a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 44px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.ciu-membership a:hover span {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.ciu-membership img {
+  flex-shrink: 0;
+  width: 120px;
+  height: auto;
+  padding: 6px;
+  background: #fff;
+  border-radius: 3px;
+}
+@media (max-width: 700px) {
+  .footer-community {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+  .footer-community .instagram-section {
+    border-left: 0;
+    border-top: 1px solid var(--line-on-green);
+    padding-left: 0;
+    padding-top: var(--space-4);
+  }
 }
 .site-footer-row {
   padding-block: var(--space-4);
