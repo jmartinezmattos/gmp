@@ -193,7 +193,7 @@ export default function LeadForm({
         <label className="wide">
           {intent === "owner"
             ? "¿Qué inmueble querés vender o alquilar? (opcional)"
-            : "¿Qué te gustaría consultar? (opcional)"}
+            : "¿Qué te gustaría consultar?"}
           <textarea
             name="message"
             rows={4}
