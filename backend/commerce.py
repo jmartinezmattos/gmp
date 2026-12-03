@@ -1,4 +1,4 @@
-"""Publicación, consultas y métricas mínimas sin proveedores externos."""
+"""Publicación, consultas y métricas mínimas."""
 
 import hashlib
 import hmac
@@ -26,21 +26,25 @@ from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import Session, load_only, selectinload
 
 if __package__:
+    from . import notifications
     from .models import (
         AuditEvent,
         Inquiry,
         MetricCounter,
         MetricReceipt,
+        NotificationSettings,
         Property,
         PropertyImage,
         RequestLimit,
     )
 else:
+    import notifications
     from models import (
         AuditEvent,
         Inquiry,
         MetricCounter,
         MetricReceipt,
+        NotificationSettings,
         Property,
         PropertyImage,
         RequestLimit,
@@ -307,6 +311,11 @@ class InquiryUpdate(BaseModel):
     ]
 
 
+class NotificationUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    enabled: bool
+
+
 class EventInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
     id: UUID
@@ -414,8 +423,35 @@ def install_commerce(app, db, admin, storage, property_output):
         created = session.scalar(statement)
         if created:
             count_event(session, "lead_received", payload.reference or "", payload.intent)
+        settings = session.get(NotificationSettings, "inquiries") if created else None
+        should_notify = bool(settings and settings.email_enabled)
         session.commit()
+        if should_notify:
+            notifications.send_inquiry(payload)
         return {"id": str(payload.id), "received": True}
+
+    @app.get("/api/admin/notification-settings", dependencies=[Depends(admin)])
+    def get_notification_settings(session: Session = Depends(db)):
+        settings = session.get(NotificationSettings, "inquiries")
+        return {
+            "enabled": bool(settings and settings.email_enabled),
+            "configured": notifications.configured(),
+        }
+
+    @app.put("/api/admin/notification-settings", dependencies=[Depends(admin)])
+    def update_notification_settings(payload: NotificationUpdate, session: Session = Depends(db)):
+        if payload.enabled and not notifications.configured():
+            raise HTTPException(409, "El correo todavía no está configurado en el servidor.")
+        statement = insertion(session, NotificationSettings).values(
+            id="inquiries", email_enabled=payload.enabled
+        )
+        session.execute(
+            statement.on_conflict_do_update(
+                index_elements=[NotificationSettings.id], set_={"email_enabled": payload.enabled}
+            )
+        )
+        session.commit()
+        return {"enabled": payload.enabled, "configured": notifications.configured()}
 
     @app.get("/api/admin/inquiries", dependencies=[Depends(admin)])
     def inquiries(session: Session = Depends(db)):

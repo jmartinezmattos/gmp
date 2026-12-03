@@ -2,7 +2,7 @@
 
 Estado: **publicado el 27/11/2026** en https://gmp-frontend-omega.vercel.app y https://gmp-backend.vercel.app. Frontend `dpl_JDGXLiAJjBCUe3HdS6fquW68JAuc` y backend `dpl_2sESwAjce1J3c9qWmo2mXXVEMfHv`, ambos builds de producción verificados antes de promoverlos. La migración 002 está aplicada; no se ejecutaron seeds ni cargas/borrados de prueba en producción. Los hashes anteriores y posteriores coinciden para las nueve propiedades y las 46 asociaciones de fotos. Se conserva la foto adicional que ya existía en la API; el snapshot sigue teniendo 45.
 
-El formulario de Contacto está activo en producción desde el 30/11/2026. Frontend `dpl_HWjL8eZRXMPmwuATJKgDNPZjYvPJ` y backend `dpl_JCHY1xqbqWmh9tkaiCzjSrvnqRBn`. Las consultas vencen a los 90 días y quedan disponibles en la bandeja mientras están vigentes. La purga sigue siendo manual. WhatsApp y teléfono están disponibles. El dominio publicado es `gmp-frontend-omega.vercel.app`, con noindex y sitemap 404.
+El formulario de Contacto está activo en producción desde el 30/11/2026. Frontend `dpl_HWjL8eZRXMPmwuATJKgDNPZjYvPJ` y backend `dpl_JCHY1xqbqWmh9tkaiCzjSrvnqRBn` corresponden a esa publicación histórica. Las consultas vencen a los 90 días y quedan disponibles en la bandeja mientras están vigentes. La purga sigue siendo manual. WhatsApp y teléfono están disponibles. La dirección pública vigente es https://www.gmp.uy; `PUBLIC_SITE_URL` configura el dominio canónico de producción.
 
 ## Arquitectura y recorrido
 

@@ -20,3 +20,8 @@ it("normaliza parámetros inválidos, limita texto y rechaza referencias malform
     ),
   ).toMatchObject({ query: "La Paz & Centro", property: "189CAQ" });
 });
+
+it("ignora filtros avanzados en enlaces anteriores", () => {
+  expect(readCatalogUrl("?operation=Venta&beds=2&currency=USD&minPrice=100"))
+    .toMatchObject({ operation: "Venta", beds: "Todos", currency: "Todas", minPrice: "" });
+});

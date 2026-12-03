@@ -22,8 +22,12 @@ botocore==1.44.12
     # via
     #   boto3
     #   s3transfer
+certifi==2026.11.20
+    # via requests
 cffi==2.1.1
     # via argon2-cffi-bindings
+charset-normalizer==3.5.3
+    # via requests
 click==8.5.1
     # via uvicorn
 fastapi==0.165.0
@@ -31,7 +35,9 @@ fastapi==0.165.0
 h11==0.16.0
     # via uvicorn
 idna==3.20
-    # via anyio
+    # via
+    #   anyio
+    #   requests
 jmespath==1.1.0
     # via
     #   boto3
@@ -60,6 +66,10 @@ python-dotenv==1.2.4
     # via -r backend/requirements.in
 python-multipart==0.0.34
     # via -r backend/requirements.in
+requests==2.34.2
+    # via resend
+resend==2.56.2
+    # via -r backend/requirements.in
 s3transfer==0.19.3
     # via boto3
 six==1.17.0
@@ -75,6 +85,7 @@ typing-extensions==4.16.0
     #   opentelemetry-api
     #   pydantic
     #   pydantic-core
+    #   resend
     #   sqlalchemy
     #   typing-inspection
 typing-inspection==0.4.5
@@ -84,6 +95,8 @@ typing-inspection==0.4.5
 tzdata==2026.6
     # via psycopg
 urllib3==2.8.0
-    # via botocore
+    # via
+    #   botocore
+    #   requests
 uvicorn==0.54.0
     # via -r backend/requirements.in

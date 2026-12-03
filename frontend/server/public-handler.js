@@ -179,10 +179,10 @@ export async function handlePublic(
       ? locality(properties.find((p) => slug(locality(p)) === route.slug) || {})
       : "";
   let title = property
-    ? `${property.title} | GMP`
+    ? `${property.title}${locality(property) ? ` en ${locality(property)}` : ""} | GMP`
     : city
       ? `Propiedades en ${city} | GMP`
-      : brand;
+      : `Inmobiliaria en La Paz, Canelones | ${brand}`;
   if (status === 404 && route.type !== "property") {
     route = { type: "notfound" };
     title = "Página no encontrada | GMP";
@@ -194,11 +194,14 @@ export async function handlePublic(
     : city
       ? `Consultá las propiedades publicadas por GMP en ${city}. Fichas, fotos y contacto para compra, venta y alquiler.`
       : "Compra, venta y alquiler de casas, apartamentos y terrenos. Atención directa de Gonzalo Martínez Propiedades en La Paz, Canelones y Montevideo.";
+  const hasContentParameters = [...url.searchParams.keys()].some(
+    (key) => !/^(utm_.+|gclid|gbraid|wbraid|fbclid)$/i.test(key),
+  );
   const noindex =
     preview ||
     !canonicalOrigin ||
     status !== 200 ||
-    (!property && url.searchParams.size > 0);
+    (!property && hasContentParameters);
   const canonical = canonicalOrigin
     ? canonicalOrigin + (property ? propertyPath(property) : url.pathname)
     : "";
@@ -216,12 +219,16 @@ export async function handlePublic(
             url: canonical,
             name: property.title,
             description,
-            offers: {
-              "@type": "Offer",
-              price: property.price,
-              priceCurrency: property.currency,
-              url: canonical,
-            },
+            ...(property.price != null && property.currency
+              ? {
+                  offers: {
+                    "@type": "Offer",
+                    price: property.price,
+                    priceCurrency: property.currency,
+                    url: canonical,
+                  },
+                }
+              : {}),
             mainEntity: {
               "@type":
                 property.kind === "Apartamento"

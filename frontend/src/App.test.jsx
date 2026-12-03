@@ -141,32 +141,23 @@ it("muestra el catálogo de a seis y reinicia la lista al cambiar el orden", asy
   expect(screen.getByRole("button", { name: "Ver más" })).toBeVisible();
 });
 
-it("muestra el catálogo y combina barrio, dormitorios, baños y alquiler", async () => {
+it("muestra el catálogo y combina tipo, ubicación y alquiler", async () => {
   const user = userEvent.setup();
   render(<App />);
   await screen.findByRole("button", { name: "Ver Proyecto nuevo en Pocitos" });
-  const panelToggle = screen.getByRole("button", { name: "Filtros" });
-  expect(panelToggle).toHaveAttribute("aria-expanded", "false");
   await user.click(screen.getByText("Tipo de propiedad"));
   await user.click(screen.getByRole("checkbox", { name: "Apartamentos" }));
   expect(screen.getAllByRole("article")).toHaveLength(1);
-  await user.click(panelToggle);
-  expect(panelToggle).toHaveAttribute("aria-expanded", "true");
   await user.click(
     screen.getByText("Ubicación", { selector: ".kind-picker-label" }),
   );
   await user.click(screen.getByRole("checkbox", { name: "Pocitos" }));
-  await user.selectOptions(screen.getByLabelText("Dormitorios"), "2");
-  await user.selectOptions(screen.getByLabelText("Baños"), "1");
   await user.click(
     within(screen.getByRole("main")).getByRole("button", {
       name: "En alquiler",
       exact: true,
     }),
   );
-  await user.click(panelToggle);
-  expect(panelToggle).toHaveAttribute("aria-expanded", "false");
-  expect(within(panelToggle).getByText("4 activos")).toBeVisible();
   expect(
     screen.getByRole("button", { name: "Ver Proyecto nuevo en Pocitos" }),
   ).toBeInTheDocument();
@@ -222,7 +213,6 @@ it("muestra el estado vacío y permite restablecer la búsqueda", async () => {
   expect(
     screen.getByText("No encontramos propiedades con esos filtros."),
   ).toBeVisible();
-  await user.click(screen.getByText("Filtros"));
   await user.click(
     screen.getByRole("button", { name: "Limpiar todos los filtros" }),
   );
@@ -245,15 +235,9 @@ it("restaura filtros y una ficha desde la URL y comparte referencia y enlace por
     `${location.origin}/propiedades/b/proyecto-nuevo-en-pocitos`,
   );
   await user.click(within(dialog).getByRole("button", { name: "Cerrar" }));
-  expect(screen.getByText("1 activo")).toBeVisible();
-  await user.click(screen.getByText("Filtros"));
-  expect(screen.getByLabelText("Dormitorios")).toHaveValue("2");
+  expect(screen.queryByLabelText("Dormitorios")).not.toBeInTheDocument();
   expect(screen.getAllByRole("article")).toHaveLength(1);
   expect(location.search).toContain("operation=Alquiler");
-  await user.click(
-    screen.getByRole("button", { name: /Quitar filtro de dormitorios/ }),
-  );
-  expect(location.search).not.toContain("beds=");
   await user.click(
     screen.getByRole("button", { name: "Limpiar todos los filtros" }),
   );
@@ -275,7 +259,6 @@ it("permite ordenar, cambiar operación y abrir el menú de navegación", async 
   const user = userEvent.setup();
   render(<App />);
   await screen.findByRole("button", { name: "Ver Casa luminosa en Pocitos" });
-  const panelToggle = screen.getByRole("button", { name: "Filtros" });
   const order = screen.getByRole("combobox", { name: "Ordenar" });
   expect(order).toBeVisible();
   await user.selectOptions(order, "menor");
@@ -285,7 +268,6 @@ it("permite ordenar, cambiar operación y abrir el menú de navegación", async 
   await user.click(
     screen.getByRole("button", { name: "En alquiler", exact: true }),
   );
-  expect(panelToggle).toHaveAttribute("aria-expanded", "false");
   expect(
     screen.getByRole("button", { name: "En alquiler", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");

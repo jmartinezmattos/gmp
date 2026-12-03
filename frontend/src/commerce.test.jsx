@@ -72,7 +72,7 @@ it("combina presupuesto por moneda, referencia y atributos sin convertir descono
     readCatalogUrl(
       catalogUrl({ ...defaults, currency: "USD", maxPrice: "100000" }).slice(1),
     ),
-  ).toMatchObject({ currency: "USD", maxPrice: "100000" });
+  ).toMatchObject({ currency: "Todas", maxPrice: "" });
   expect(readCatalogUrl("?minPrice=-1&maxPrice=NaN").minPrice).toBe("");
   expect(propertyPath(rows[0])).toBe("/propiedades/GMP-001/casa");
   expect(readRoute("/propiedades/GMP-001/casa")).toEqual({

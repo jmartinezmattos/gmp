@@ -45,6 +45,7 @@ cachecontrol==0.15.0
     #   pip-audit
 certifi==2026.11.20
     # via
+    #   -c backend/requirements.lock.txt
     #   httpcore
     #   httpx
     #   requests
@@ -53,7 +54,9 @@ cffi==2.1.1
     #   -c backend/requirements.lock.txt
     #   argon2-cffi-bindings
 charset-normalizer==3.5.3
-    # via requests
+    # via
+    #   -c backend/requirements.lock.txt
+    #   requests
 click==8.5.1
     # via
     #   -c backend/requirements.lock.txt
@@ -196,8 +199,14 @@ python-multipart==0.0.34
     #   -r backend/requirements.in
 requests==2.34.2
     # via
+    #   -c backend/requirements.lock.txt
     #   cachecontrol
     #   pip-audit
+    #   resend
+resend==2.56.2
+    # via
+    #   -c backend/requirements.lock.txt
+    #   -r backend/requirements.in
 rich==15.0.0
     # via pip-audit
 ruff==0.17.6
@@ -232,6 +241,7 @@ typing-extensions==4.16.0
     #   opentelemetry-api
     #   pydantic
     #   pydantic-core
+    #   resend
     #   sqlalchemy
     #   typing-inspection
 typing-inspection==0.4.5

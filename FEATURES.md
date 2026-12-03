@@ -2,7 +2,13 @@
 
 # Funcionalidades de GMP
 
-> Preparado, pendiente de publicación: `frontend_admin/` es un proyecto independiente para el futuro subdominio `admin.gmp.uy`; el sitio público deja de incluir el acceso al panel. La versión actualmente publicada todavía usa el panel anterior.
+La dirección pública vigente es **https://www.gmp.uy**. El dominio se configura mediante `PUBLIC_SITE_URL` en producción para habilitar canonical, sitemap e indexación; las URLs de Vercel citadas en el historial corresponden a publicaciones anteriores.
+
+Publicado: avisos de nuevas consultas mediante Resend, habilitados y configurables desde la sección Consultas del panel. La migración 004 está aplicada y se configuró un remitente de prueba; falta comprobar su entrega. La consulta se conserva si el correo falla; no hay reintento automático. Variables documentadas en el README.
+
+SEO publicado en el frontend `dpl_2BfoRfUC9YBd6MboUvgy3ti7umkd`: títulos con localidad para fichas, título descriptivo para la portada, enlace al sitemap en `robots.txt` y canonical sin parámetros de seguimiento. Las búsquedas filtradas mantienen `noindex`; las fichas sin precio no publican una oferta con precio vacío. En el dominio público se verificaron la portada con `index, follow`, el canonical, `robots.txt` y el sitemap; la indexación efectiva depende de Google.
+
+> Publicado: `frontend_admin/` es un proyecto independiente disponible en `https://gmp-frontend-admin.vercel.app`; el sitio público ya no incluye el acceso al panel. `admin.gmp.uy` está asignado en Vercel, pero falta configurar su DNS externo.
 
 ## Refinamiento visual local de la portada
 
@@ -18,9 +24,9 @@ La administración local conserva el acceso al sitio y los controles del panel. 
 
 Publicado en https://gmp-frontend-omega.vercel.app: frontend `dpl_JDGXLiAJjBCUe3HdS6fquW68JAuc` y backend `dpl_2sESwAjce1J3c9qWmo2mXXVEMfHv`. Migración 002 aplicada después del ensayo de esquema y rollback; inventario real preservado por hashes (9 propiedades, 46 fotos asociadas). Pasaron 32 pruebas frontend, 64 backend y la revisión pública de 360/390/768/1440 px sin overflow, imágenes fallidas ni errores de JavaScript. Cobertura backend conjunta 96,86 %. Los despliegues citados más abajo son historial anterior.
 
-Desde el 30/11/2026, el formulario de Contacto está activo en producción y guarda consultas en la bandeja de administración. WhatsApp y teléfono siguen disponibles. El dominio comercial, su indexación y la automatización de la purga siguen pendientes.
+Desde el 30/11/2026, el formulario de Contacto está activo en producción y guarda consultas en la bandeja de administración. WhatsApp y teléfono siguen disponibles. La automatización de la purga sigue pendiente.
 
-- Buscador unificado junto al catálogo, navegación por comprar/alquilar/vender y filtros con etiqueta «Ubicación». Presupuesto con moneda explícita, referencia comercial, superficie y garaje confirmado; rangos validados y estado compartible en URL.
+- Buscador unificado junto al catálogo, navegación por comprar/alquilar/vender y filtros con etiqueta «Ubicación». Búsqueda por referencia comercial y estado compartible en URL.
 - Retirado el apartado «Tierras para desarrollos» de ambos menús y su encabezado especial. Los terrenos existentes siguen disponibles en el catálogo general y su filtro por tipo. También se retiró Favoritos: menú, corazones, página y almacenamiento. Estos cambios están aplicados localmente, pendientes de publicación.
 - Fichas públicas `/propiedades/<referencia>/<slug>` con HTML, metadatos y enlaces rastreables; vista rápida y galería ampliada conservadas. Disponibilidad, gastos comunes y datos geográficos opcionales; ningún dato desconocido se inventa. Compartir y ficha A4 mediante «Imprimir / Guardar PDF» del navegador.
 - Landing `/propietarios`, consultas y solicitudes de visita persistentes, consentimiento, comprobante e idempotencia. Visitas sujetas a confirmación humana. Bandeja privada con estados y borrado; no se envían emails ni WhatsApp automáticamente.

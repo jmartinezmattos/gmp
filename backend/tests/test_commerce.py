@@ -122,6 +122,55 @@ def test_inquiry_persists_once_and_never_discloses_contacts_publicly(client, mon
     assert client.delete(f"/api/admin/inquiries/{data['id']}", headers=AUTH).status_code == 404
 
 
+def test_inquiry_email_settings_and_send_are_private_and_idempotent(client, monkeypatch):
+    from backend import notifications
+
+    for key, value in {
+        "RESEND_API_KEY": "test",
+        "INQUIRY_EMAIL_TO": "owner@example.com",
+        "INQUIRY_EMAIL_FROM": "gmp@example.com",
+    }.items():
+        monkeypatch.setenv(key, value)
+    send = Mock(return_value={"id": "email-test"})
+    monkeypatch.setattr(notifications.resend.Emails, "send", send)
+    path = "/api/admin/notification-settings"
+    assert client.get(path).status_code == 401
+    assert client.put(path, json={"enabled": True}).status_code == 401
+    assert client.get(path, headers=AUTH).json() == {"enabled": False, "configured": True}
+    assert client.put(path, headers=AUTH, json={"enabled": True}).json()["enabled"]
+    payload = inquiry(contactKind="email", contact="person@example.com", message="Me interesa")
+    assert client.post("/api/inquiries", json=payload).status_code == 201
+    assert client.post("/api/inquiries", json=payload).status_code == 201
+    assert send.call_count == 1
+    params, options = send.call_args.args
+    assert params["to"] == ["owner@example.com"] and params["reply_to"] == payload["contact"]
+    assert payload["message"] in params["text"] and options["idempotency_key"].endswith(
+        payload["id"]
+    )
+    assert not client.put(path, headers=AUTH, json={"enabled": False}).json()["enabled"]
+    assert client.post("/api/inquiries", json=inquiry()).status_code == 201
+    assert send.call_count == 1
+
+
+def test_email_failure_does_not_lose_inquiry(client, monkeypatch):
+    from backend import notifications
+
+    for key in ("RESEND_API_KEY", "INQUIRY_EMAIL_TO", "INQUIRY_EMAIL_FROM"):
+        monkeypatch.setenv(key, "test")
+    monkeypatch.setattr(
+        notifications.resend.Emails, "send", Mock(side_effect=RuntimeError("secret"))
+    )
+    assert (
+        client.put(
+            "/api/admin/notification-settings", headers=AUTH, json={"enabled": True}
+        ).status_code
+        == 200
+    )
+    data = inquiry()
+    assert client.post("/api/inquiries", json=data).status_code == 201
+    assert client.get("/api/admin/inquiries", headers=AUTH).json()[0]["id"] == data["id"]
+
+
 @pytest.mark.parametrize(
     "changes",
     [

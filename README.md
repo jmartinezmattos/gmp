@@ -2,7 +2,11 @@
 
 # GMP · Gonzalo Martínez Propiedades
 
-> Cambio preparado, aún no desplegado: el sitio público vive en `frontend/` y la administración independiente en `frontend_admin/`. El proyecto público deja de enlazar y servir `/admin`; el nuevo panel se prepara para `https://admin.gmp.uy`. La versión publicada sigue funcionando como antes hasta desplegar los proyectos y el backend actualizado.
+La dirección pública vigente es **https://www.gmp.uy**. En producción, `PUBLIC_SITE_URL=https://www.gmp.uy` configura el dominio canónico y habilita la indexación y el sitemap; las versiones de vista previa siguen en `noindex`. Las referencias a `gmp-frontend-omega.vercel.app` que aparecen en el historial son direcciones anteriores y no deben usarse como enlace público.
+
+Las notificaciones de nuevas consultas por Resend están publicadas en el backend y el panel, y la migración `004_notification_settings.sql` está aplicada. El servidor tiene configurados `RESEND_API_KEY`, `INQUIRY_EMAIL_TO` y `INQUIRY_EMAIL_FROM`; los avisos están habilitados en Consultas. El remitente temporal `onboarding@resend.dev` solo permite enviar al correo asociado con la cuenta de Resend, condición aún no verificada mediante un envío. Una consulta se guarda antes de intentar el correo; si falla el envío, queda en la bandeja y no hay reintento automático.
+
+> El sitio público vive en `frontend/` y la administración independiente en `frontend_admin/`. El sitio público ya no enlaza ni sirve `/admin`. El panel está publicado en `https://gmp-frontend-admin.vercel.app`; `admin.gmp.uy` está asignado al proyecto, pero su DNS externo aún no resuelve.
 
 Sitio de GMP con React/Vite y FastAPI/SQLAlchemy. Conserva **9 propiedades reales y 45 fotografías** importadas del sitio original el 26/11/2026. Precios, referencias, fuentes, descripciones y características corresponden a esas publicaciones; no hay sincronización automática con el sitio anterior ni con portales.
 
@@ -14,9 +18,9 @@ El refinamiento está implementado en el repositorio y se verificó en Chromium 
 
 Los cambios están publicados en https://gmp-frontend-omega.vercel.app, con API en https://gmp-backend.vercel.app. Frontend `dpl_JDGXLiAJjBCUe3HdS6fquW68JAuc` y backend `dpl_2sESwAjce1J3c9qWmo2mXXVEMfHv`, promovidos después de verificar sus builds de producción. La migración 002 se ensayó sobre una rama que copia solo el esquema y luego se aplicó en GMP; los hashes de las nueve propiedades y sus 46 asociaciones de fotos permanecieron idénticos. El snapshot original conserva sus 45 fotos.
 
-El formulario de Contacto se activó en producción el 30/11/2026. Las consultas llegan a la bandeja de administración y vencen a los 90 días. La purga de consultas vencidas sigue siendo manual. WhatsApp y teléfono están activos. El único dominio conectado es el de Vercel y se mantiene noindex. Ver [BENCHMARK.md](BENCHMARK.md) y [IMPLEMENTACION.md](IMPLEMENTACION.md).
+El formulario de Contacto se activó en producción el 30/11/2026. Las consultas llegan a la bandeja de administración y vencen a los 90 días. La purga de consultas vencidas sigue siendo manual. WhatsApp y teléfono están activos. Ver [BENCHMARK.md](BENCHMARK.md) y [IMPLEMENTACION.md](IMPLEMENTACION.md).
 
-Incluye fichas con HTML renderizado y metadatos propios, filtros de presupuesto/moneda/referencia/superficie/garaje, recepción de consultas y solicitudes de visita, bandeja privada, estados comerciales, vista previa y auditoría. Añade variantes de imágenes, fuentes locales, administración diferida, ficha imprimible. Mantiene la identidad, la rambla, el inventario y las galerías existentes.
+Incluye fichas con HTML renderizado y metadatos propios, búsqueda por ubicación, tipo, operación y referencia, recepción de consultas y solicitudes de visita, bandeja privada, estados comerciales, vista previa y auditoría. Añade variantes de imágenes, fuentes locales, administración diferida, ficha imprimible. Mantiene la identidad, la rambla, el inventario y las galerías existentes.
 
 La versión local retira la página `/propietarios`. El botón de la portada y los accesos para vender o alquilar desde el menú y las páginas de zona abren WhatsApp con el mensaje de consulta de GMP.
 
@@ -114,10 +118,10 @@ Sesiones JWT de una hora en memoria del navegador, issuer/audience de GMP, Argon
 
 GMP está publicado en dos proyectos de Vercel conectados con Neon:
 
-| Proyecto       | URL pública                           | Carpeta y runtime                                  |
-| -------------- | ------------------------------------- | -------------------------------------------------- |
-| `gmp-frontend` | https://gmp-frontend-omega.vercel.app | `frontend/`, Vite                                  |
-| `gmp-backend`  | https://gmp-backend.vercel.app        | `backend/`, FastAPI con Python 3.13, región `cle1` |
+| Proyecto       | URL pública                    | Carpeta y runtime                                  |
+| -------------- | ------------------------------ | -------------------------------------------------- |
+| `gmp-frontend` | https://www.gmp.uy             | `frontend/`, Vite                                  |
+| `gmp-backend`  | https://gmp-backend.vercel.app | `backend/`, FastAPI con Python 3.13, región `cle1` |
 
 En producción, el frontend tiene `VITE_CATALOG_SOURCE=api` y `VITE_API_URL=https://gmp-backend.vercel.app`. El backend autoriza el origen configurado `https://gmp-frontend-omega.vercel.app` y el dominio público `https://www.gmp.uy`. El dominio `gmp.uy` redirige a `www.gmp.uy`. El 01/12/2026 se comprobó desde este último que una ficha abre y su API responde 200. Las credenciales de PostgreSQL y S3 y la clave administrativa son secretos exclusivos de `gmp-backend`; no se copiaron al frontend ni a los entornos de preview. `DATABASE_URL_UNPOOLED` permanece local para migraciones, que no se ejecutan al desplegar. No se usa SQLite ni filesystem efímero para guardar datos de producción.
 
@@ -152,7 +156,7 @@ El rediseño visual conserva el monograma, las fotos propias y el acento naranja
 | Texto secundario       | `#58675f`             | Ubicación, características y descripciones  |
 | Acento de marca        | Naranja `#ff641c`     | Indicador de operación y detalles puntuales |
 
-Los colores están definidos como variables en `frontend/src/style.css`. La revisión local del rediseño midió 147 fragmentos de texto sobre fondos CSS sólidos, con contraste mínimo de 5,26:1; esa medición no incluye el texto sobre fotografías y degradados, revisado visualmente. En móvil, los filtros avanzados se apilan para mantener legibilidad y controles de al menos 44 px.
+Los colores están definidos como variables en `frontend/src/style.css`. La revisión local del rediseño midió 147 fragmentos de texto sobre fondos CSS sólidos, con contraste mínimo de 5,26:1; esa medición no incluye el texto sobre fotografías y degradados, revisado visualmente. Los controles de búsqueda se adaptan a pantallas móviles.
 
 El rediseño está publicado en https://gmp-frontend-omega.vercel.app. Se compiló en el despliegue `dpl_3d8waF8bLasgcnYDEd7nhP6JmtvD`, se compararon los estilos con el build local probado y se promovió esa misma compilación, con estado `READY`. Playwright comprobó en la dirección pública las nueve propiedades desde la API de producción (respuesta 200), imágenes cargadas, filtros combinados, alquileres, terrenos, orden, menú móvil, galería, Escape y retorno del foco. Se revisaron 360, 390, 768 y 1440 px, sin overflow y con controles de al menos 44 px. La consola del navegador no registró errores ni advertencias; la consulta de errores de ejecución del nuevo despliegue devolvió cero registros. Pasaron previamente `npm run check` (11 tests y build), Ruff y los 20 tests backend con 97,67 % de cobertura. Las capturas de revisión están en `output/playwright/premium-*.png`, incluida `premium-published.png`. Esta publicación solo actualizó el frontend.
 
@@ -196,11 +200,11 @@ Para repetir la comprobación pública:
 .venv/Scripts/python -m backend.verify_neon --base-url https://gmp-backend.vercel.app
 ```
 
-### Administración separada y publicación pendiente
+### Administración separada
 
 `frontend_admin/` es un workspace Vite independiente, usa el mismo backend y reutiliza componentes y estilos de `frontend/src/`. Para desarrollar, ejecutar `npm run dev:backend`, `npm run dev` y `npm run dev:admin`; el sitio público corre en `127.0.0.1:5175` y el panel en `127.0.0.1:5176`. El enlace del panel vuelve a `https://www.gmp.uy`; `VITE_PUBLIC_SITE_URL` permite cambiar ese destino al construir. En producción el administrador usa `https://gmp-backend.vercel.app` por defecto; `VITE_API_URL` puede especificar otra API.
 
-Para publicar, crear un proyecto Vercel independiente con directorio raíz `frontend_admin` y activar la inclusión de archivos fuera de la raíz, ya que comparte código de `frontend/`. Configurar el dominio `admin.gmp.uy` y sus registros DNS según indique Vercel. Publicar y comprobar primero el backend con CORS para ese origen y después el panel; comprobar inicio de sesión y funciones administrativas antes de publicar el frontend público que retira `/admin`. No hay nuevo proyecto ni dominio configurado por este cambio.
+El proyecto Vercel `gmp-frontend-admin` tiene raíz `frontend_admin`, incluye los archivos compartidos fuera de la raíz y usa Node 24. El backend permite explícitamente los orígenes `https://admin.gmp.uy` y `https://gmp-frontend-admin.vercel.app`. El panel está publicado en esta última dirección; falta crear en el proveedor DNS autoritativo de `gmp.uy` el registro CNAME que Vercel indique para `admin.gmp.uy` y verificar su resolución. La separación del panel se comprobó con las pruebas automatizadas y un acceso sin credenciales válidas; falta verificar el inicio de sesión real cuando el titular lo utilice.
 
 ### Rama de prueba local para barrios
 

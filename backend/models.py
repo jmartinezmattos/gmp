@@ -112,6 +112,12 @@ class RequestLimit(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
 
 
+class NotificationSettings(Base):
+    __tablename__ = "notification_settings"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    email_enabled: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
 class Inquiry(Base):
     __tablename__ = "inquiries"
     id: Mapped[str] = mapped_column(String(36), primary_key=True)

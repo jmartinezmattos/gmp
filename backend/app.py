@@ -163,6 +163,7 @@ app.add_middleware(
         ).split(","),
         "https://www.gmp.uy",
         "https://admin.gmp.uy",
+        "https://gmp-frontend-admin.vercel.app",
         "http://localhost:5176",
         "http://127.0.0.1:5176",
     ],

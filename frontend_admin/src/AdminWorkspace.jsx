@@ -15,7 +15,25 @@ export default function AdminWorkspace({ token, open }) {
     [error, setError] = useState(""),
     [loading, setLoading] = useState(false),
     [version, setVersion] = useState(0),
-    [busy, setBusy] = useState("");
+    [busy, setBusy] = useState(""),
+    [notifications, setNotifications] = useState(null),
+    [notificationBusy, setNotificationBusy] = useState(false);
+  useEffect(() => {
+    if (!open || tab !== "inquiries") return;
+    const controller = new AbortController();
+    setNotifications(null);
+    request("/api/admin/notification-settings", {
+      signal: controller.signal,
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((result) => {
+        if (!controller.signal.aborted) setNotifications(result);
+      })
+      .catch((e) => {
+        if (!controller.signal.aborted) setError(e.message);
+      });
+    return () => controller.abort();
+  }, [open, tab, token]);
   useEffect(() => {
     if (!open) return;
     const controller = new AbortController();
@@ -37,6 +55,25 @@ export default function AdminWorkspace({ token, open }) {
       });
     return () => controller.abort();
   }, [open, tab, token, version]);
+  async function updateNotifications(enabled) {
+    setNotificationBusy(true);
+    setError("");
+    try {
+      const result = await request("/api/admin/notification-settings", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ enabled }),
+      });
+      setNotifications(result);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setNotificationBusy(false);
+    }
+  }
   async function updateInquiry(item, status) {
     if (busy) return;
     setBusy(item.id);
@@ -110,6 +147,25 @@ export default function AdminWorkspace({ token, open }) {
           </div>
           {loading && <p role="status">Cargando…</p>}
           {error && <p role="alert">{error}</p>}
+          {tab === "inquiries" && notifications && (
+            <div>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={notifications.enabled}
+                  disabled={
+                    notificationBusy ||
+                    (!notifications.configured && !notifications.enabled)
+                  }
+                  onChange={(e) => updateNotifications(e.target.checked)}
+                />
+                Recibir nuevas consultas por correo
+              </label>
+              {!notifications.configured && (
+                <p>El correo todavía no está configurado en el servidor.</p>
+              )}
+            </div>
+          )}
           {tab === "inquiries" && !loading && (
             <div className="inquiry-list">
               {rows.length === 0 && (

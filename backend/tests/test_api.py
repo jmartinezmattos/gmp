@@ -589,7 +589,10 @@ def test_local_branch_rejects_upload_to_production_storage(client, monkeypatch):
     assert "rama de prueba" in response.json()["detail"]
 
 
-@pytest.mark.parametrize("origin", ["https://admin.gmp.uy", "http://127.0.0.1:5176"])
+@pytest.mark.parametrize(
+    "origin",
+    ["https://admin.gmp.uy", "https://gmp-frontend-admin.vercel.app", "http://127.0.0.1:5176"],
+)
 def test_admin_frontend_origins_allow_authenticated_api_preflight(client, origin):
     response = client.options(
         "/api/admin/properties",

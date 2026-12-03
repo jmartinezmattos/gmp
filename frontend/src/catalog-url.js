@@ -24,7 +24,7 @@ const options = {
 export function readCatalogUrl(search = location.search) {
   const params = new URLSearchParams(search);
   const filters = { ...defaults };
-  for (const key of Object.keys(filters)) {
+  for (const key of ["operation", "kind", "neighborhood", "query", "sort"]) {
     const value = params.get(key);
     if (key === "kind" && value && value !== "Todos") {
       const selected = [...new Set(value.split(","))];
@@ -54,7 +54,8 @@ export function readCatalogUrl(search = location.search) {
 }
 export function catalogUrl(filters, property = "") {
   const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(defaults)) {
+  for (const key of ["operation", "kind", "neighborhood", "query", "sort"]) {
+    const value = defaults[key];
     if (filters[key] != null && filters[key] !== value)
       params.set(key, filters[key]);
   }
