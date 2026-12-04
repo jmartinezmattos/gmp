@@ -19,7 +19,7 @@ const json = (value) =>
     .replace(/</g, "\\u003c")
     .replace(/\u2028/g, "\\u2028")
     .replace(/\u2029/g, "\\u2029");
-const brand = "GMP | Gonzalo Martínez Propiedades";
+const brand = "GMP | Gonzalo Martinez Propiedades";
 
 function configuredSite(value) {
   try {
@@ -182,7 +182,7 @@ export async function handlePublic(
     ? `${property.title}${locality(property) ? ` en ${locality(property)}` : ""} | GMP`
     : city
       ? `Propiedades en ${city} | GMP`
-      : `Inmobiliaria en La Paz, Canelones | ${brand}`;
+      : brand;
   if (status === 404 && route.type !== "property") {
     route = { type: "notfound" };
     title = "Página no encontrada | GMP";
