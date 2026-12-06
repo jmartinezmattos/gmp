@@ -42,6 +42,39 @@ def test_authorization(client):
     )
 
 
+def test_manual_catalog_order_requires_admin_and_persists(client):
+    first = client.post(
+        "/api/admin/properties", json={**PAYLOAD, "published": True}, headers=AUTH
+    ).json()
+    second = client.post(
+        "/api/admin/properties", json={**PAYLOAD, "published": True}, headers=AUTH
+    ).json()
+    draft = client.post("/api/admin/properties", json=PAYLOAD, headers=AUTH).json()
+    order = [draft["id"], second["id"], first["id"]]
+    assert client.put("/api/admin/property-order", json={"ids": order}).status_code == 401
+    assert (
+        client.put(
+            "/api/admin/property-order", json={"ids": [first["id"]]}, headers=AUTH
+        ).status_code
+        == 409
+    )
+    assert (
+        client.put("/api/admin/property-order", json={"ids": order}, headers=AUTH).status_code
+        == 200
+    )
+    assert [p["id"] for p in client.get("/api/admin/properties", headers=AUTH).json()] == order
+    for path in ("/api/properties", "/api/catalog"):
+        assert [p["id"] for p in client.get(path).json()] == [second["id"], first["id"]]
+    third = client.post(
+        "/api/admin/properties", json={**PAYLOAD, "published": True}, headers=AUTH
+    ).json()
+    assert [p["id"] for p in client.get("/api/catalog").json()] == [
+        second["id"],
+        first["id"],
+        third["id"],
+    ]
+
+
 def test_publish_edit_and_hide(client):
     created = client.post("/api/admin/properties", json=PAYLOAD, headers=AUTH)
     assert created.status_code == 201, created.text

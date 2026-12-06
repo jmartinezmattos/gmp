@@ -373,7 +373,7 @@ def install_commerce(app, db, admin, storage, property_output):
         items = session.scalars(
             public_query()
             .options(load_only(*columns), selectinload(Property.photos))
-            .order_by(Property.id)
+            .order_by(Property.display_order, Property.id)
             .limit(200)
         ).all()
         return [public_dict(item) for item in items]

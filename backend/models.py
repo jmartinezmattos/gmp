@@ -57,6 +57,7 @@ class Property(Base):
     description: Mapped[str] = mapped_column(Text)
     image: Mapped[str] = mapped_column(String(2048))
     published: Mapped[bool] = mapped_column(Boolean, default=False)
+    display_order: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     reference: Mapped[str | None] = mapped_column(String(64), unique=True, nullable=True)
     landArea: Mapped[int | None] = mapped_column(Integer, nullable=True)
     areaLabel: Mapped[str | None] = mapped_column(String(80), nullable=True)

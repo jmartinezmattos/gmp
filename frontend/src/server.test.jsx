@@ -89,7 +89,7 @@ it("publica títulos locales y canonical para enlaces de seguimiento", async () 
   const options = { siteUrl: "https://www.gmp.uy" };
   const home = await response("/?utm_source=google", options);
   const html = home.end.mock.calls[0][0];
-  expect(html).toContain("Inmobiliaria en La Paz, Canelones");
+  expect(html).toContain("<title>GMP | Gonzalo Martinez Propiedades</title>");
   expect(html).toContain('content="index, follow"');
   expect(html).toContain('rel="canonical" href="https://www.gmp.uy/"');
   const filtered = await response("/?beds=2&utm_source=google", options);

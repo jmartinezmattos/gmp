@@ -1,5 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowRight, ArrowUp, X, Plus, Pencil, Trash2 } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUp,
+  X,
+  Plus,
+  Pencil,
+  Trash2,
+  Save,
+} from "lucide-react";
 import "../../frontend/src/style.css";
 import "../../frontend/src/fonts.css";
 import "../../frontend/src/commerce.css";
@@ -94,6 +102,10 @@ function Modal({
 
 export default function AdminApp() {
   const [items, setItems] = useState([]),
+    [savedOrder, setSavedOrder] = useState([]),
+    [ordering, setOrdering] = useState(false),
+    [dropTarget, setDropTarget] = useState(null),
+    [orderNotice, setOrderNotice] = useState(""),
     [loading, setLoading] = useState(false),
     [error, setError] = useState(""),
     [token, setToken] = useState(""),
@@ -134,7 +146,13 @@ export default function AdminApp() {
   const editorVersion = useRef(0);
   const authVersion = useRef(0);
   const activeLoad = useRef(null);
+  const savedOrderRef = useRef([]);
+  const draggedProperty = useRef(null);
+  const scrollFrame = useRef(null);
+  const dragPoint = useRef(null);
   const dirty = form && JSON.stringify(form) !== initialForm.current;
+  const orderDirty =
+    JSON.stringify(items.map((item) => item.id)) !== JSON.stringify(savedOrder);
   const load = useCallback(async (credential) => {
     activeLoad.current?.abort();
     const controller = new AbortController();
@@ -147,7 +165,21 @@ export default function AdminApp() {
         headers: { Authorization: `Bearer ${credential}` },
       });
       if (controller.signal.aborted) return;
-      setItems(result);
+      const previousOrder = savedOrderRef.current;
+      const freshOrder = result.map((item) => item.id);
+      setItems((current) => {
+        if (
+          JSON.stringify(current.map((item) => item.id)) ===
+          JSON.stringify(previousOrder)
+        )
+          return result;
+        const byId = new Map(result.map((item) => [item.id, item]));
+        const kept = current.map((item) => byId.get(item.id)).filter(Boolean);
+        const keptIds = new Set(kept.map((item) => item.id));
+        return [...kept, ...result.filter((item) => !keptIds.has(item.id))];
+      });
+      savedOrderRef.current = freshOrder;
+      setSavedOrder(freshOrder);
       setLogged(true);
     } catch (e) {
       if (!controller.signal.aborted) setError(e.message);
@@ -156,11 +188,29 @@ export default function AdminApp() {
     }
   }, []);
   useEffect(() => () => activeLoad.current?.abort(), []);
+  useEffect(() => {
+    const onDragOver = (event) => {
+      if (draggedProperty.current)
+        updateDragScroll(event.clientX, event.clientY);
+    };
+    window.addEventListener("dragover", onDragOver);
+    return () => {
+      window.removeEventListener("dragover", onDragOver);
+      stopDragScroll();
+    };
+  }, []);
   const endSession = useCallback(() => {
+    stopDragScroll();
+    draggedProperty.current = null;
+    setDropTarget(null);
     authVersion.current += 1;
     editorVersion.current += 1;
     activeLoad.current?.abort();
     setItems([]);
+    savedOrderRef.current = [];
+    setSavedOrder([]);
+    setOrdering(false);
+    setOrderNotice("");
     setNeighborhoods([]);
     setNeighborhoodError("");
     setAdminView("properties");
@@ -212,14 +262,14 @@ export default function AdminApp() {
     }
   }
   useEffect(() => {
-    if (!dirty) return;
+    if (!dirty && !orderDirty) return;
     const warn = (event) => {
       event.preventDefault();
       event.returnValue = "";
     };
     addEventListener("beforeunload", warn);
     return () => removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  }, [dirty, orderDirty]);
   function openEditor(property) {
     editorVersion.current += 1;
     initialForm.current = JSON.stringify(property);
@@ -336,6 +386,87 @@ export default function AdminApp() {
       "Orden actualizado. Guardá la propiedad para aplicar los cambios.",
     );
   }
+  function moveProperty(index, target) {
+    if (ordering || index === target || target < 0 || target >= items.length)
+      return;
+    const next = [...items];
+    const [moved] = next.splice(index, 1);
+    next.splice(target, 0, moved);
+    setItems(next);
+    setOrderNotice("");
+  }
+  async function savePropertyOrder() {
+    if (ordering || !orderDirty) return;
+    const ids = items.map((item) => item.id);
+    const version = authVersion.current;
+    setOrdering(true);
+    setOrderNotice("Guardando el orden…");
+    try {
+      await request("/api/admin/property-order", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ ids }),
+      });
+      if (version !== authVersion.current) return;
+      savedOrderRef.current = ids;
+      setSavedOrder(ids);
+      setOrderNotice("Orden guardado en el catálogo.");
+    } catch (error) {
+      if (version === authVersion.current) setOrderNotice(error.message);
+    } finally {
+      if (version === authVersion.current) setOrdering(false);
+    }
+  }
+  function stopDragScroll() {
+    if (scrollFrame.current !== null) cancelAnimationFrame(scrollFrame.current);
+    scrollFrame.current = null;
+    dragPoint.current = null;
+  }
+  function updateDragScroll(x, y) {
+    dragPoint.current = { x, y };
+    if (scrollFrame.current !== null) return;
+    function scroll() {
+      scrollFrame.current = null;
+      if (!draggedProperty.current || !dragPoint.current) return;
+      const point = dragPoint.current;
+      const edge = Math.min(100, window.innerHeight / 4);
+      const distance =
+        point.y < edge
+          ? point.y - edge
+          : point.y > window.innerHeight - edge
+            ? point.y - (window.innerHeight - edge)
+            : 0;
+      if (!distance) return;
+      const speed =
+        Math.sign(distance) * Math.min(20, Math.max(2, Math.abs(distance) / 4));
+      window.scrollBy(0, speed);
+      const target = document
+        .elementFromPoint(point.x, point.y)
+        ?.closest("[data-property-id]");
+      setDropTarget(target?.dataset.propertyId || null);
+      scrollFrame.current = requestAnimationFrame(scroll);
+    }
+    scrollFrame.current = requestAnimationFrame(scroll);
+  }
+  function finishDrag(targetId) {
+    stopDragScroll();
+    const sourceId = draggedProperty.current;
+    draggedProperty.current = null;
+    setDropTarget(null);
+    if (!sourceId || !targetId) return;
+    const from = items.findIndex((item) => item.id === sourceId);
+    const to = items.findIndex((item) => item.id === targetId);
+    if (from >= 0 && to >= 0) moveProperty(from, to);
+  }
+  function touchTarget(event) {
+    const touch = event.changedTouches[0];
+    return document
+      .elementFromPoint(touch.clientX, touch.clientY)
+      ?.closest("[data-property-id]")?.dataset.propertyId;
+  }
   async function removeProperty() {
     if (deleting) return;
     setDeleting(true);
@@ -348,6 +479,10 @@ export default function AdminApp() {
       setItems((current) =>
         current.filter((item) => item.id !== deleteTarget.id),
       );
+      savedOrderRef.current = savedOrderRef.current.filter(
+        (id) => id !== deleteTarget.id,
+      );
+      setSavedOrder(savedOrderRef.current);
       setDeleteTarget(null);
       setNotice("Propiedad eliminada correctamente.");
     } catch (error) {
@@ -420,6 +555,7 @@ export default function AdminApp() {
               <button
                 ref={newPropertyRef}
                 className="primary"
+                disabled={ordering}
                 onClick={() => {
                   openEditor(empty);
                 }}
@@ -488,8 +624,84 @@ export default function AdminApp() {
         )}
         {logged && adminView === "properties" && (
           <div className="admin-list">
-            {items.map((p) => (
-              <article key={p.id}>
+            <p>
+              Arrastrá las publicaciones o usá las flechas para ordenarlas en el
+              catálogo. Guardá el nuevo orden para publicarlo.
+            </p>
+            {orderDirty && (
+              <button
+                type="button"
+                className="save-property-order"
+                disabled={ordering}
+                onClick={savePropertyOrder}
+              >
+                <Save size={18} aria-hidden="true" />{" "}
+                {ordering ? "Guardando…" : "Guardar nuevo orden"}
+              </button>
+            )}
+            <p role="status" aria-live="polite">
+              {orderNotice}
+            </p>
+            {items.map((p, index) => (
+              <article
+                key={p.id}
+                data-property-id={p.id}
+                className={
+                  dropTarget === p.id
+                    ? `property-drop-target ${items.findIndex((item) => item.id === draggedProperty.current) < index ? "drop-after" : "drop-before"}`
+                    : undefined
+                }
+                onDragOver={(event) => {
+                  if (!draggedProperty.current || ordering) return;
+                  event.preventDefault();
+                  event.dataTransfer.dropEffect = "move";
+                  setDropTarget(p.id);
+                }}
+                onDrop={(event) => {
+                  event.preventDefault();
+                  finishDrag(p.id);
+                }}
+              >
+                <span
+                  className="property-position"
+                  aria-label={`Posición ${index + 1}`}
+                >
+                  {index + 1}
+                </span>
+                <button
+                  type="button"
+                  className="property-drag-handle"
+                  aria-label={`Arrastrar ${p.title} para ordenar`}
+                  title="Arrastrar para ordenar"
+                  disabled={ordering}
+                  draggable={!ordering}
+                  onDragStart={(event) => {
+                    draggedProperty.current = p.id;
+                    event.dataTransfer.effectAllowed = "move";
+                    event.dataTransfer.setData("text/plain", p.id);
+                  }}
+                  onDragEnd={() => {
+                    stopDragScroll();
+                    draggedProperty.current = null;
+                    setDropTarget(null);
+                  }}
+                  onTouchStart={() => {
+                    draggedProperty.current = p.id;
+                  }}
+                  onTouchMove={(event) => {
+                    const touch = event.changedTouches[0];
+                    updateDragScroll(touch.clientX, touch.clientY);
+                    setDropTarget(touchTarget(event) || null);
+                  }}
+                  onTouchEnd={(event) => finishDrag(touchTarget(event))}
+                  onTouchCancel={() => {
+                    stopDragScroll();
+                    draggedProperty.current = null;
+                    setDropTarget(null);
+                  }}
+                >
+                  <span aria-hidden="true">⠿</span>
+                </button>
                 <PropertyImage
                   token={token}
                   src={p.image?.startsWith("/api/") ? API + p.image : p.image}
@@ -507,12 +719,29 @@ export default function AdminApp() {
                 </div>
                 <div className="admin-actions">
                   <button
+                    type="button"
+                    disabled={ordering || index === 0}
+                    onClick={() => moveProperty(index, index - 1)}
+                    aria-label={`Subir ${p.title} en el catálogo`}
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    disabled={ordering || index === items.length - 1}
+                    onClick={() => moveProperty(index, index + 1)}
+                    aria-label={`Bajar ${p.title} en el catálogo`}
+                  >
+                    ↓
+                  </button>
+                  <button
                     onClick={() => setPreview(p)}
                     aria-label={`Vista previa de ${p.title}`}
                   >
                     Vista previa
                   </button>
                   <button
+                    disabled={ordering}
                     onClick={() => {
                       openEditor(p);
                     }}
@@ -522,6 +751,7 @@ export default function AdminApp() {
                   </button>
                   <button
                     className="danger"
+                    disabled={ordering}
                     onClick={() => {
                       setNotice("");
                       setDeleteError("");

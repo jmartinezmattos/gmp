@@ -118,6 +118,196 @@ async function openAdmin() {
   return user;
 }
 
+it("guarda el orden de las publicaciones desde el panel", async () => {
+  const user = await openAdmin();
+  expect(
+    screen.queryByRole("button", { name: "Guardar nuevo orden" }),
+  ).not.toBeInTheDocument();
+  expect(
+    within(
+      screen.getByText(samples[1].title).closest("article"),
+    ).getByLabelText("Posición 2"),
+  ).toHaveTextContent("2");
+  await user.click(
+    screen.getByRole("button", {
+      name: "Subir Proyecto nuevo en Pocitos en el catálogo",
+    }),
+  );
+  expect(
+    vi
+      .mocked(fetch)
+      .mock.calls.some(([url]) => url === "/api/admin/property-order"),
+  ).toBe(false);
+  expect(
+    within(
+      screen.getByText(samples[1].title).closest("article"),
+    ).getByLabelText("Posición 1"),
+  ).toHaveTextContent("1");
+  await user.click(screen.getByRole("button", { name: "Guardar nuevo orden" }));
+  await screen.findByText("Orden guardado en el catálogo.");
+  expect(
+    screen.queryByRole("button", { name: "Guardar nuevo orden" }),
+  ).not.toBeInTheDocument();
+  const request = vi
+    .mocked(fetch)
+    .mock.calls.find(([url]) => url === "/api/admin/property-order");
+  expect(JSON.parse(request[1].body)).toEqual({ ids: ["b", "a", "c"] });
+  const titles = screen.getAllByRole("heading", { level: 3 });
+  expect(titles.map((title) => title.textContent)).toEqual(
+    samples
+      .map((p) => p.title)
+      .toSpliced(0, 2, samples[1].title, samples[0].title),
+  );
+});
+
+it("permite arrastrar una publicación y guardar su nueva posición", async () => {
+  const user = await openAdmin();
+  const handle = screen.getByRole("button", {
+    name: "Arrastrar Casa luminosa en Pocitos para ordenar",
+  });
+  const target = screen
+    .getByText("Tierra para nuevo desarrollo")
+    .closest("article");
+  const dataTransfer = { setData: vi.fn(), effectAllowed: "", dropEffect: "" };
+  fireEvent.dragStart(handle, { dataTransfer });
+  fireEvent.dragOver(target, { dataTransfer });
+  expect(target).toHaveClass("property-drop-target");
+  fireEvent.drop(target, { dataTransfer });
+  await user.click(screen.getByRole("button", { name: "Guardar nuevo orden" }));
+  await screen.findByText("Orden guardado en el catálogo.");
+  const request = vi
+    .mocked(fetch)
+    .mock.calls.find(([url]) => url === "/api/admin/property-order");
+  expect(JSON.parse(request[1].body)).toEqual({ ids: ["b", "c", "a"] });
+});
+
+it("oculta el botón si se restablece el orden original sin guardar", async () => {
+  const user = await openAdmin();
+  await user.click(
+    screen.getByRole("button", {
+      name: "Subir Proyecto nuevo en Pocitos en el catálogo",
+    }),
+  );
+  expect(
+    screen.getByRole("button", { name: "Guardar nuevo orden" }),
+  ).toBeVisible();
+  await user.click(
+    screen.getByRole("button", {
+      name: "Bajar Proyecto nuevo en Pocitos en el catálogo",
+    }),
+  );
+  expect(
+    screen.queryByRole("button", { name: "Guardar nuevo orden" }),
+  ).not.toBeInTheDocument();
+  expect(
+    vi
+      .mocked(fetch)
+      .mock.calls.some(([url]) => url === "/api/admin/property-order"),
+  ).toBe(false);
+});
+
+it("conserva el orden pendiente si falla el guardado", async () => {
+  const user = await openAdmin();
+  await user.click(
+    screen.getByRole("button", {
+      name: "Subir Proyecto nuevo en Pocitos en el catálogo",
+    }),
+  );
+  vi.mocked(fetch).mockResolvedValueOnce({
+    ok: false,
+    status: 409,
+    json: async () => ({
+      detail: "La lista cambió. Actualizá la página e intentá nuevamente.",
+    }),
+  });
+  await user.click(screen.getByRole("button", { name: "Guardar nuevo orden" }));
+  expect(
+    await screen.findByText(
+      "La lista cambió. Actualizá la página e intentá nuevamente.",
+    ),
+  ).toBeVisible();
+  expect(
+    screen.getByRole("button", { name: "Guardar nuevo orden" }),
+  ).toBeVisible();
+  expect(
+    within(
+      screen.getByText(samples[1].title).closest("article"),
+    ).getByLabelText("Posición 1"),
+  ).toBeVisible();
+});
+
+it("desplaza la página al arrastrar cerca del borde y se detiene al soltar", async () => {
+  await openAdmin();
+  let nextFrame;
+  const frame = vi
+    .spyOn(window, "requestAnimationFrame")
+    .mockImplementation((callback) => {
+      nextFrame = callback;
+      return 42;
+    });
+  const cancel = vi
+    .spyOn(window, "cancelAnimationFrame")
+    .mockImplementation(() => {});
+  const scroll = vi.spyOn(window, "scrollBy").mockImplementation(() => {});
+  const handle = screen.getByRole("button", {
+    name: "Arrastrar Casa luminosa en Pocitos para ordenar",
+  });
+  const target = screen
+    .getByText("Tierra para nuevo desarrollo")
+    .closest("article");
+  Object.defineProperty(document, "elementFromPoint", {
+    configurable: true,
+    value: vi.fn(() => target),
+  });
+  fireEvent.touchStart(handle, {
+    changedTouches: [{ clientX: 10, clientY: 1 }],
+  });
+  fireEvent.touchMove(handle, {
+    changedTouches: [{ clientX: 10, clientY: 1 }],
+  });
+  expect(frame).toHaveBeenCalled();
+  nextFrame();
+  expect(scroll).toHaveBeenCalledWith(0, expect.any(Number));
+  expect(scroll.mock.calls[0][1]).toBeLessThan(0);
+  fireEvent.touchMove(handle, {
+    changedTouches: [{ clientX: 10, clientY: window.innerHeight - 1 }],
+  });
+  nextFrame();
+  expect(scroll.mock.calls.at(-1)[1]).toBeGreaterThan(0);
+  fireEvent.touchCancel(handle);
+  expect(cancel).toHaveBeenCalledWith(42);
+});
+
+it("permite soltar una publicación con un gesto táctil", async () => {
+  const user = await openAdmin();
+  const handle = screen.getByRole("button", {
+    name: "Arrastrar Casa luminosa en Pocitos para ordenar",
+  });
+  const target = screen
+    .getByText("Tierra para nuevo desarrollo")
+    .closest("article");
+  Object.defineProperty(document, "elementFromPoint", {
+    configurable: true,
+    value: vi.fn(() => target),
+  });
+  fireEvent.touchStart(handle, {
+    changedTouches: [{ clientX: 10, clientY: 10 }],
+  });
+  fireEvent.touchMove(handle, {
+    changedTouches: [{ clientX: 10, clientY: 30 }],
+  });
+  expect(target).toHaveClass("property-drop-target");
+  fireEvent.touchEnd(handle, {
+    changedTouches: [{ clientX: 10, clientY: 30 }],
+  });
+  await user.click(screen.getByRole("button", { name: "Guardar nuevo orden" }));
+  await screen.findByText("Orden guardado en el catálogo.");
+  const request = vi
+    .mocked(fetch)
+    .mock.calls.find(([url]) => url === "/api/admin/property-order");
+  expect(JSON.parse(request[1].body)).toEqual({ ids: ["b", "c", "a"] });
+});
+
 it("rechaza credenciales administrativas inválidas sin revelar el panel", async () => {
   history.replaceState({}, "", "/admin");
   const user = userEvent.setup();

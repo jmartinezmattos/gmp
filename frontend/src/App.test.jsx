@@ -9,6 +9,7 @@ import {
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vitest";
 import App from "./App";
+import { propertyMessage } from "./property-utils.js";
 
 const samples = [
   {
@@ -57,6 +58,17 @@ const samples = [
     published: true,
   },
 ];
+
+it("incluye un enlace por ID sin exponer la referencia en WhatsApp", () => {
+  const message = propertyMessage(
+    { ...samples[0], reference: "REF-123" },
+    "https://gmp.uy",
+  );
+  expect(message).not.toContain("REF-123");
+  expect(message).toContain(
+    "https://gmp.uy/propiedades/a/casa-luminosa-en-pocitos",
+  );
+});
 beforeEach(() => {
   history.replaceState({}, "", "/");
   Object.defineProperty(URL, "createObjectURL", {
@@ -221,7 +233,7 @@ it("muestra el estado vacío y permite restablecer la búsqueda", async () => {
   ).toBeInTheDocument();
 });
 
-it("restaura filtros y una ficha desde la URL y comparte referencia y enlace por WhatsApp", async () => {
+it("restaura filtros y comparte la ficha por WhatsApp sin mostrar la referencia", async () => {
   history.replaceState({}, "", "/?operation=Alquiler&beds=2&propiedad=b");
   const user = userEvent.setup();
   render(<App />);
@@ -230,7 +242,8 @@ it("restaura filtros y una ficha desde la URL y comparte referencia y enlace por
     name: "Consultar por WhatsApp",
   });
   const message = new URL(contact.href).searchParams.get("text");
-  expect(message).toContain("Referencia: b");
+  expect(within(dialog).queryByText(/Referencia:/i)).not.toBeInTheDocument();
+  expect(message).not.toContain("Referencia:");
   expect(message).toContain(
     `${location.origin}/propiedades/b/proyecto-nuevo-en-pocitos`,
   );

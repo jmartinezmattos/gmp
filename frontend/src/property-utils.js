@@ -45,7 +45,7 @@ export const ownerMessage =
   "Hola, tengo una propiedad para vender o alquilar y quisiera asesoramiento.";
 
 export function propertyMessage(p, origin = "", visit = false) {
-  return `Hola, ${visit ? "quisiera solicitar una visita para" : "quisiera consultar por"} ${p.title} en ${p.location}. Referencia: ${propertyKey(p)}. ${origin}${propertyPath(p)}${visit ? " Entiendo que la visita queda pendiente de confirmación." : ""}`;
+  return `Hola, ${visit ? "quisiera solicitar una visita para" : "quisiera consultar por"} ${p.title} en ${p.location}. ${origin}${propertyPath({ ...p, reference: null })}${visit ? " Entiendo que la visita queda pendiente de confirmación." : ""}`;
 }
 
 export function imageVariant(path, api = "", width = 480) {

@@ -84,6 +84,8 @@ neon deploy
 
 En otro checkout, usar `neon link` con los mismos identificadores y rama. No crear un proyecto sustituto. Variables del servidor: `DATABASE_URL` agrupada para la app, `DATABASE_URL_UNPOOLED` directa para migraciones, `AWS_ENDPOINT_URL_S3`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION` y opcionalmente `S3_BUCKET=uploads`. Se conservan SQLAlchemy con psycopg 3 y boto3 con direccionamiento S3 por ruta. `ADMIN_TOKEN` y `ALLOWED_ORIGINS` son configuración propia de GMP; ver `.env.example`.
 
+El orden manual de publicaciones está publicado en el panel: se puede arrastrar cada propiedad o usar las flechas y luego seleccionar «Guardar nuevo orden» para actualizar el catálogo, mientras que el público puede seguir ordenando por precio. La migración `005_property_order.sql` se ensayó en la rama local y se aplicó en producción. Backend `dpl_8CgUV3JakJ6qqdNEDEz4VeaPnr7n` y panel `dpl_ErkRKUGAxCVQEjPRvzdgbvX9KiBx`, ambos comprobados antes de su promoción. Se verificaron el catálogo público y el rechazo de acceso administrativo anónimo; queda pendiente comprobar el flujo con una sesión administrativa real.
+
 Migraciones SQL versionadas en `backend/migrations/`, registradas con checksum en PostgreSQL. No se ejecutan automáticamente al iniciar:
 
 ```powershell
@@ -208,4 +210,4 @@ El proyecto Vercel `gmp-frontend-admin` tiene raíz `frontend_admin`, incluye lo
 
 ### Rama de prueba local para barrios
 
-La API local puede usar una rama de Neon mediante `.env.local-branch`, ignorado por Git. `npm run dev:backend` prioriza ese archivo para la base de datos y mantiene el resto de la configuración del servidor. La rama `prueba-barrios-local` tiene aplicada la migración 003 y 22 ubicaciones iniciales; es una copia de los datos existentes, aislada de los cambios posteriores de producción. Mientras está configurada, la carga de fotos se deshabilita para evitar escrituras en el almacenamiento de producción; las fotos existentes siguen disponibles. Quitar ese archivo desactiva la configuración de prueba en el próximo inicio. Producción tiene aplicada la migración 003.
+La API local puede usar una rama de Neon mediante `.env.local-branch`, ignorado por Git. `npm run dev:backend` prioriza ese archivo para la base de datos y mantiene el resto de la configuración del servidor. La rama `prueba-barrios-local` tiene aplicadas las migraciones hasta la 005 y 22 ubicaciones iniciales; es una copia de los datos existentes, aislada de los cambios posteriores de producción. Mientras está configurada, la carga de fotos se deshabilita para evitar escrituras en el almacenamiento de producción; las fotos existentes siguen disponibles. Quitar ese archivo desactiva la configuración de prueba en el próximo inicio. Producción también tiene aplicada la migración 005.

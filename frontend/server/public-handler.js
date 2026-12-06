@@ -188,7 +188,7 @@ export async function handlePublic(
     title = "Página no encontrada | GMP";
   }
   const description = property
-    ? `${property.operation}: ${property.title}. ${property.location}. Referencia ${propertyKey(property)}. ${property.description || ""}`
+    ? `${property.operation}: ${property.title}. ${property.location}. ${property.description || ""}`
         .replace(/\s+/g, " ")
         .slice(0, 165)
     : city

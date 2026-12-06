@@ -4,7 +4,6 @@ import PropertyGallery from "./PropertyGallery.jsx";
 import { API } from "./api.js";
 import {
   money,
-  propertyKey,
   propertyMessage,
   propertyPath,
   whatsapp,
@@ -143,7 +142,6 @@ export default function PropertyDetail({
           {money(p)}
           {p.operation === "Alquiler" && <small> / mes</small>}
         </p>
-        <p className="property-reference">Referencia: {propertyKey(p)}</p>
       </div>
       <div className="detail-body property-content">
         {fields.length > 0 && (

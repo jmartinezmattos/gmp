@@ -147,6 +147,11 @@ class PropertyOutput(PropertyInput):
     id: str
 
 
+class PropertyOrderInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    ids: list[str] = Field(max_length=500)
+
+
 app = FastAPI(
     title="Gonzalo Martínez Propiedades",
     docs_url=None if os.getenv("VERCEL") else "/docs",
@@ -315,7 +320,7 @@ def properties(session: Session = Depends(db)):
         select(Property)
         .options(selectinload(Property.photos))
         .where(Property.published.is_(True), Property.availability.in_(PUBLIC_STATES))
-        .order_by(Property.id)
+        .order_by(Property.display_order, Property.id)
         .limit(200)
     ).all()
     return [
@@ -335,8 +340,33 @@ def properties(session: Session = Depends(db)):
 )
 def admin_properties(session: Session = Depends(db)):
     return session.scalars(
-        select(Property).options(selectinload(Property.photos)).order_by(Property.id).limit(500)
+        select(Property)
+        .options(selectinload(Property.photos))
+        .order_by(Property.display_order, Property.id)
+        .limit(500)
     ).all()
+
+
+@app.put("/api/admin/property-order", dependencies=[Depends(admin)])
+def reorder_properties(
+    payload: PropertyOrderInput, session: Session = Depends(db), actor: str = Depends(admin)
+):
+    rows = session.scalars(select(Property).order_by(Property.id).with_for_update()).all()
+    by_id = {row.id: row for row in rows}
+    if len(payload.ids) != len(by_id) or set(payload.ids) != set(by_id):
+        raise HTTPException(409, "La lista cambió. Actualizá la página e intentá nuevamente.")
+    for position, property_id in enumerate(payload.ids):
+        by_id[property_id].display_order = position
+    session.add(
+        AuditEvent(
+            actor=actor,
+            action="property_order_updated",
+            reference="catalog",
+            fields=["display_order"],
+        )
+    )
+    session.commit()
+    return {"status": "ok"}
 
 
 @app.get(
@@ -475,6 +505,8 @@ def apply_property(item, payload):
 def create(payload: PropertyInput, session: Session = Depends(db), actor: str = Depends(admin)):
     item = Property()
     apply_property(item, payload)
+    existing_order = session.scalars(select(Property.display_order)).all()
+    item.display_order = max(existing_order, default=-1) + 1
     session.add(item)
     session.flush()
     session.add(
