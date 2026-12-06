@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { MessageCircle, Search } from "lucide-react";
 import { Analytics } from "@vercel/analytics/react";
+import { SpeedInsights } from "@vercel/speed-insights/react";
 import "./style.css";
 import "./fonts.css";
 import "./commerce.css";
@@ -507,6 +508,7 @@ export default function App({ initialData = null, initialUrl = "" }) {
         </Modal>
       )}
       <Analytics />
+      <SpeedInsights />
     </>
   );
 }
